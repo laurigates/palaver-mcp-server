@@ -30,8 +30,9 @@ dependencies = [
 ]
 
 [project.scripts]
-# Only the new command. The `pal-mcp-server` command comes from the tombstone
-# package in packaging/pal-mcp-server-tombstone/, which depends on this one;
+# Only the new command. The `pal-mcp-server` command comes from the
+# pal-mcp-server 13.0.0 tombstone on PyPI (its source was removed once it
+# shipped, #95), which depends on this one;
 # two installed distributions shipping the same console script overwrite each
 # other's launcher.
 palaver-mcp-server = "server:run"
