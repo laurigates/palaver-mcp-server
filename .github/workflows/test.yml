@@ -100,11 +100,10 @@ jobs:
       # Dockerfile's `--frozen` means "don't update the lock" rather than
       # "assert it is current", so drift is invisible without this.
       #
-      # No release-please exception on purpose: release-lock.yml relocks that
-      # PR in place. This step can go red once on the release PR's first run,
-      # before the relock push lands. That red does not linger — checks are
-      # evaluated against the head SHA, so once the relock lands the PR shows
-      # only the new green run, and the failed one stays in the Actions tab.
+      # No release-please exception on purpose: release-please-config.json
+      # bumps the project's own version in uv.lock (a toml extra-file), so the
+      # release PR arrives with a current lock. If this goes red on a release
+      # PR, that updater's jsonpath has stopped matching.
       - name: Verify lockfile is current
         run: uv lock --check
 
