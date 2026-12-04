@@ -12,9 +12,9 @@ on:
   push:
     tags: ['v*.*.*']
 
-# The release PR gets two pushes — release-please's, then release-lock.yml's
-# relock — and both would build the same :next-<version> tag. Without this the
-# two runs race, and the one that *finishes* last wins, which is not
+# release-please force-pushes the release PR each time a commit lands on main,
+# and every push would build the same :next-<version> tag. Without this the
+# runs race, and the one that *finishes* last wins, which is not
 # necessarily the one built from the newer tree. A stale winner then fails the
 # release job's build-context freshness check and forces a full rebuild,
 # silently losing the promote path. A tag push has its own github.ref, so the
@@ -40,8 +40,7 @@ jobs:
     # push is rejected regardless of the permissions block above.
     # Exact match, not a prefix: release-please-config.json has one unnamed
     # root package, so the branch name is fixed. startsWith would also match a
-    # --components-- suffixed branch that release-lock.yml would not relock,
-    # leaving lint red on that PR with no automated way out.
+    # --components-- suffixed branch, which this config never produces.
     if: >-
       github.event_name == 'pull_request' &&
       github.event.pull_request.head.repo.full_name == github.repository &&

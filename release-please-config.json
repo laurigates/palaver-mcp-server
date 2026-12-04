@@ -4,7 +4,8 @@
     ".": {
       "release-type": "python",
       "extra-files": [
-        {"type": "json", "path": "manifest.json", "jsonpath": "$.version"}
+        {"type": "json", "path": "manifest.json", "jsonpath": "$.version"},
+        {"type": "toml", "path": "uv.lock", "jsonpath": "$.package[?(@.name==='palaver-mcp-server' || @.name.value==='palaver-mcp-server')].version"}
       ],
       "changelog-sections": [
         {"type": "feat", "section": "Features"},
