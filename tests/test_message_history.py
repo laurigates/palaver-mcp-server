@@ -84,6 +84,58 @@ class TestBuildHistoryMessages:
         assert build_history_messages(_context([_turn("user", "q1")]), tool_name="chat") is None
 
 
+class TestCompaction:
+    """Message mode trims old exchanges the way the rendered history does (#283).
+
+    Exchanges (a sent prompt and its reply) are the unit: dropping half of one
+    would leave a reply without its question. ``_compaction_start`` drops the
+    oldest down to 60% of the budget in one step, so consecutive requests keep
+    appending until the next compaction.
+    """
+
+    @staticmethod
+    def _thread(n, size=10):
+        turns = []
+        for i in range(n):
+            turns += [_turn("user", f"q{i}"), _turn("assistant", "a" * size, sent="s" * size)]
+        return _context(turns + [_turn("user", "next")])
+
+    @staticmethod
+    def _length(text):
+        return len(text)
+
+    def test_no_budget_keeps_every_exchange(self):
+        assert len(build_history_messages(self._thread(5), tool_name="chat")) == 10
+
+    def test_under_budget_keeps_every_exchange(self):
+        messages = build_history_messages(
+            self._thread(5), tool_name="chat", history_budget=100, estimate_tokens=self._length
+        )
+        assert len(messages) == 10
+
+    def test_over_budget_drops_oldest_exchanges_to_the_keep_ratio(self):
+        # 6 exchanges of 20 tokens against a budget of 100: the sixth overflows,
+        # and compaction keeps the newest 3 (60 tokens = 60% of the budget).
+        messages = build_history_messages(
+            self._thread(6), tool_name="chat", history_budget=100, estimate_tokens=self._length
+        )
+        assert len(messages) == 6
+        assert [m["role"] for m in messages] == ["user", "assistant"] * 3
+
+    def test_requests_between_compactions_are_strict_appends(self):
+        kwargs = {"tool_name": "chat", "history_budget": 100, "estimate_tokens": self._length}
+        after_compaction = build_history_messages(self._thread(6), **kwargs)
+        next_request = build_history_messages(self._thread(7), **kwargs)
+        assert next_request[: len(after_compaction)] == after_compaction
+        assert len(next_request) == len(after_compaction) + 2
+
+    def test_a_single_exchange_over_budget_is_dropped(self):
+        messages = build_history_messages(
+            self._thread(1, size=80), tool_name="chat", history_budget=100, estimate_tokens=self._length
+        )
+        assert messages == []
+
+
 class TestEnabled:
     def test_off_by_default(self, monkeypatch):
         monkeypatch.delenv("PAL_MESSAGE_HISTORY", raising=False)
