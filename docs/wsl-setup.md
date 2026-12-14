@@ -30,8 +30,8 @@ npm install -g @anthropic-ai/claude-code
    cd ~
    
    # Clone the repository
-   git clone https://github.com/BeehiveInnovations/pal-mcp-server.git
-   cd pal-mcp-server
+   git clone https://github.com/laurigates/palaver-mcp-server.git
+   cd palaver-mcp-server
    ```
 
 2. **Run the setup script**:
