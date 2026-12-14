@@ -36,16 +36,14 @@ jobs:
       # of which only Python exists here.
       file-patterns: '**/*.py'
 
-  # This server brokers credentials for a dozen providers, so this one scans
-  # every changed file, not just Python.
+  # gitleaks only (#213): it scans every commit of every PR deterministically,
+  # bot PRs included, and its canary proved this repo's .gitleaks.toml loads
+  # rules on #292. The Claude scan stopped at 50 files and cost a model run
+  # per human PR. Only fork PRs are skipped: they get no secrets.
   secrets-scan:
-    if: >-
-      github.event.pull_request.user.type != 'Bot' &&
-      github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event.pull_request.head.repo.full_name == github.repository
     uses: laurigates/.github/.github/workflows/reusable-security-secrets.yml@main
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
     with:
-      # Same as upstream's current default; pinned so the comment above stays
-      # true if that default ever narrows.
-      file-patterns: '**/*'
+      claude-scan: false
