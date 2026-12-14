@@ -16,7 +16,7 @@
 > server key; the tools stay `mcp__pal__*`, and the `PAL_*` environment
 > variables and `~/.local/state/pal-mcp-server` state directory are unchanged.
 
-A Model Context Protocol server that connects AI CLIs to multiple AI models. It works with Claude Code, Gemini CLI, Codex CLI, Qwen Code CLI, and Cursor, and supports providers including Gemini, OpenAI, Anthropic, Ollama, OpenRouter, and OpenCode Go.
+A Model Context Protocol server that connects AI CLIs to multiple AI models. It works with Claude Code, Gemini CLI, Codex CLI, Qwen Code CLI, and Cursor, and supports providers including Gemini, OpenAI, OpenRouter (which also reaches Claude models), OpenCode Go, and Ollama or any other OpenAI-compatible local server.
 
 ---
 
@@ -299,7 +299,7 @@ See the [Advanced Usage Guide](docs/advanced-usage.md) for complex workflows, mo
 | Layer | Choice |
 |---|---|
 | Language | Python 3.10+ |
-| Protocol | [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk) (`mcp~=1.29`) |
+| Protocol | [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk) (`mcp~=2.1`) |
 | Packaging / env | [uv](https://docs.astral.sh/uv/) with `uv.lock`, setuptools build backend |
 | Lint & format | [ruff](https://docs.astral.sh/ruff/) |
 | Type check | [ty](https://github.com/astral-sh/ty) (pre-1.0, advisory) |

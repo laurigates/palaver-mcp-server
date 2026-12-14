@@ -307,21 +307,13 @@ class VersionTool(BaseTool):
 
         # Check for configured providers
         try:
-            from providers.registry import ModelProviderRegistry
-            from providers.shared import ProviderType
+            from providers.registry import PROVIDER_CLASS_BY_TYPE, ModelProviderRegistry
 
             provider_status = []
 
-            # Check each provider type
-            provider_types = [
-                ProviderType.GOOGLE,
-                ProviderType.OPENAI,
-                ProviderType.OPENROUTER,
-                ProviderType.CUSTOM,
-            ]
-            provider_names = ["Google Gemini", "OpenAI", "OpenRouter", "Custom/Local"]
-
-            for provider_type, provider_name in zip(provider_types, provider_names, strict=True):
+            # Derived from the registry so a new provider cannot be left out
+            for provider_type in ModelProviderRegistry.PROVIDER_PRIORITY_ORDER:
+                provider_name = PROVIDER_CLASS_BY_TYPE[provider_type].display_label()
                 provider = ModelProviderRegistry.get_provider(provider_type)
                 status = "✅ Configured" if provider is not None else "❌ Not configured"
                 provider_status.append(f"- **{provider_name}**: {status}")
