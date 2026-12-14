@@ -3,12 +3,12 @@ Version Tool - Display PAL MCP Server version and system information
 
 This tool provides version information about the PAL MCP Server including
 version number, last update date, author, and basic system information.
-It also checks for updates from the GitHub repository.
+It also checks PyPI for a newer release.
 """
 
+import json
 import logging
 import platform
-import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -79,48 +79,49 @@ def compare_versions(current: str, remote: str) -> int:
         return 0
 
 
-def fetch_github_version() -> tuple[str, str] | None:
+PYPI_JSON_URL = "https://pypi.org/pypi/palaver-mcp-server/json"
+
+
+def fetch_latest_version() -> tuple[str, str] | None:
     """
-    Fetch the latest version information from GitHub repository.
+    Fetch the latest released version of this project from PyPI.
+
+    PyPI is where ``uvx palaver-mcp-server@latest`` resolves from, so its
+    ``info.version`` is the version a user would get by updating.
 
     Returns:
-        Tuple of (version, last_updated) if successful, None if failed
+        Tuple of (version, release_date) if successful, None if failed.
+        release_date is ``YYYY-MM-DD``, or "Unknown" when PyPI lists no upload.
     """
     if not HAS_URLLIB:
         logger.warning("urllib not available, cannot check for updates")
         return None
 
-    github_url = "https://raw.githubusercontent.com/BeehiveInnovations/pal-mcp-server/main/config.py"
-
     try:
-        # Set a 10-second timeout
-        with urlopen(github_url, timeout=10) as response:
+        with urlopen(PYPI_JSON_URL, timeout=10) as response:
             if response.status != 200:
-                logger.warning(f"HTTP error while checking GitHub: {response.status}")
+                logger.warning(f"HTTP error while checking PyPI: {response.status}")
                 return None
+            metadata = json.loads(response.read().decode("utf-8"))
 
-            content = response.read().decode("utf-8")
-
-            # Extract version using regex
-            version_match = re.search(r'__version__\s*=\s*["\']([^"\']+)["\']', content)
-            updated_match = re.search(r'__updated__\s*=\s*["\']([^"\']+)["\']', content)
-
-            if version_match:
-                remote_version = version_match.group(1)
-                remote_updated = updated_match.group(1) if updated_match else "Unknown"
-                return (remote_version, remote_updated)
-            else:
-                logger.warning("Could not parse version from GitHub config.py")
-                return None
+        remote_version = metadata["info"]["version"]
+        if not isinstance(remote_version, str) or not remote_version:
+            raise ValueError("empty version")
+        uploads = metadata.get("releases", {}).get(remote_version) or []
+        uploaded = uploads[0].get("upload_time_iso_8601", "") if uploads else ""
+        return (remote_version, uploaded[:10] or "Unknown")
 
     except HTTPError as e:
-        logger.warning(f"HTTP error while checking GitHub: {e.code}")
+        logger.warning(f"HTTP error while checking PyPI: {e.code}")
         return None
     except URLError as e:
-        logger.warning(f"URL error while checking GitHub: {e.reason}")
+        logger.warning(f"URL error while checking PyPI: {e.reason}")
+        return None
+    except (ValueError, KeyError, TypeError, AttributeError) as e:
+        logger.warning(f"Could not parse version from PyPI metadata: {e}")
         return None
     except Exception as e:
-        logger.warning(f"Error checking GitHub for updates: {e}")
+        logger.warning(f"Error checking PyPI for updates: {e}")
         return None
 
 
@@ -249,17 +250,17 @@ class VersionTool(BaseTool):
         output_lines.append("Reference `listmodels` when users ask about model availability or capabilities.")
         output_lines.append("")
 
-        # Check for updates from GitHub
+        # Check PyPI for a newer release
         output_lines.append("## Update Status")
 
         try:
-            github_info = fetch_github_version()
+            latest_info = fetch_latest_version()
 
-            if github_info:
-                remote_version, remote_updated = github_info
+            if latest_info:
+                remote_version, remote_updated = latest_info
                 comparison = compare_versions(__version__, remote_version)
 
-                output_lines.append(f"**Latest Version (GitHub)**: {remote_version}")
+                output_lines.append(f"**Latest Version (PyPI)**: {remote_version}")
                 output_lines.append(f"**Latest Updated**: {remote_updated}")
 
                 if comparison < 0:
@@ -270,11 +271,10 @@ class VersionTool(BaseTool):
                         f"Your version `{__version__}` is older than the latest version `{remote_version}`"
                     )
                     output_lines.append("")
-                    output_lines.append("**To update:**")
-                    output_lines.append("```bash")
-                    output_lines.append(f"cd {current_path}")
-                    output_lines.append("git pull")
-                    output_lines.append("```")
+                    output_lines.append(
+                        "**To update:** launch with `uvx palaver-mcp-server@latest` "
+                        "(or run `git pull` in a source checkout)."
+                    )
                     output_lines.append("")
                     output_lines.append("*Note: Restart your session after updating to use the new version.*")
                 elif comparison == 0:
@@ -292,7 +292,7 @@ class VersionTool(BaseTool):
                     output_lines.append("You may be running a development or custom build.")
             else:
                 output_lines.append("❌ **Could not check for updates**")
-                output_lines.append("Unable to connect to GitHub or parse version information.")
+                output_lines.append("Unable to reach PyPI or parse its version information.")
                 output_lines.append("Check your internet connection or try again later.")
 
         except Exception as e:
