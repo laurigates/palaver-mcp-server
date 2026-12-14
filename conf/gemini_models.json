@@ -396,6 +396,16 @@
       "supports_function_calling": true,
       "supports_extended_thinking": true,
       "enabled_by_default": false
+    },
+    {
+      "model_name": "gemini-4-neon",
+      "description": "Gemini 4 Neon",
+      "context_window": 1048576,
+      "max_output_tokens": 65536,
+      "supports_images": true,
+      "supports_function_calling": true,
+      "supports_extended_thinking": true,
+      "enabled_by_default": false
     }
   ]
 }
