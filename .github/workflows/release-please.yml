@@ -50,10 +50,10 @@ jobs:
       # PyPI exchanges for a short-lived upload credential.
       id-token: write
     steps:
-      - uses: actions/checkout@v4.4.0
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v6.8.0
+        uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
         with:
           # Keep in step with [tool.uv] required-version in pyproject.toml and
           # the uv base image in Dockerfile — three places, not two.
@@ -68,7 +68,7 @@ jobs:
 
       # No `password:` -- omitting it is what selects trusted publishing.
       - name: Publish to PyPI
-        uses: pypa/gh-action-pypi-publish@release/v1
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
 
   # Claude Desktop extension bundle (.mcpb), attached to the GitHub release.
   # Built from the release tag so it matches the PyPI package of the same
@@ -81,12 +81,12 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4.4.0
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ needs.release-please.outputs.tag_name }}
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v6.8.0
+        uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
         with:
           # Keep in step with [tool.uv] required-version in pyproject.toml and
           # the uv base image in Dockerfile — three places, not two.
