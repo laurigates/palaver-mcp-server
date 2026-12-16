@@ -148,7 +148,7 @@ available models. The hierarchy:
   (alias resolution, restriction checks, token counting) has sensible defaults.
 - **`providers/openai_compatible.py::OpenAICompatibleProvider`** extends the
   base for any backend speaking the OpenAI chat-completions wire format. Most
-  providers (`openai`, `custom`, `openrouter`) inherit from it
+  providers (`openai`, `custom`, `opencode_go`, `openrouter`) inherit from it
   and only customise base URL plus `MODEL_CAPABILITIES`.
 - **`providers/gemini.py::GeminiModelProvider`** is a full `ModelProvider`
   using the Google Generative AI SDK directly.
@@ -160,8 +160,8 @@ that:
 
 - Maps `ProviderType` enum values to provider classes via
   `register_provider()`.
-- Maintains `PROVIDER_PRIORITY_ORDER` (Google → OpenAI →
-  Custom → OpenRouter). `get_provider_for_model(model_name)` walks this list
+- Maintains `PROVIDER_PRIORITY_ORDER` (Google → OpenAI → Custom →
+  OpenCode Go → OpenRouter), the order of `REGISTERED_PROVIDER_CLASSES`. `get_provider_for_model(model_name)` walks this list
   and returns the first provider whose capabilities include the requested
   model.
 - Owns `get_preferred_fallback_model(category)` — what `model="auto"` resolves

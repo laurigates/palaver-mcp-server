@@ -1,7 +1,7 @@
 {
   "_README": {
     "description": "Model metadata for Google's Gemini API access.",
-    "documentation": "https://github.com/BeehiveInnovations/pal-mcp-server/blob/main/docs/custom_models.md",
+    "documentation": "https://github.com/laurigates/palaver-mcp-server/blob/main/docs/custom_models.md",
     "usage": "Models listed here are exposed directly through the Gemini provider. Aliases are case-insensitive.",
     "field_notes": "Matches providers/shared/model_capabilities.py.",
     "field_descriptions": {
@@ -390,6 +390,16 @@
     {
       "model_name": "gemini-4-hydrogen",
       "description": "Gemini 4 Hydrogen",
+      "context_window": 1048576,
+      "max_output_tokens": 65536,
+      "supports_images": true,
+      "supports_function_calling": true,
+      "supports_extended_thinking": true,
+      "enabled_by_default": false
+    },
+    {
+      "model_name": "gemini-4-neon",
+      "description": "Gemini 4 Neon",
       "context_window": 1048576,
       "max_output_tokens": 65536,
       "supports_images": true,

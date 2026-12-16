@@ -547,7 +547,7 @@ class ModelProviderRegistry:
 
     @classmethod
     def allowed_models_env_vars(cls, provider_type: ProviderType) -> tuple[str, ...]:
-        """Allow-list env vars for a provider, most specific first."""
+        """Allow-list env vars for a provider: one, derived from its type."""
         provider_cls = PROVIDER_CLASS_BY_TYPE.get(provider_type)
         if provider_cls is not None:
             return provider_cls.allowed_models_env_vars()

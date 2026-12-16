@@ -31,7 +31,6 @@ class ModelProvider(ABC):
     API_KEY_PLACEHOLDER: ClassVar[str | None] = None
     REQUIRED_ENV: ClassVar[tuple[str, ...]] = ()
     OPTIONAL_ENV: ClassVar[tuple[str, ...]] = ()
-    ALLOWED_MODELS_ENV: ClassVar[tuple[str, ...]] = ()
 
     MODEL_CAPABILITIES: dict[str, Any] = {}
     MAX_RETRIES: ClassVar[int] = 4
@@ -63,8 +62,6 @@ class ModelProvider(ABC):
 
     @classmethod
     def allowed_models_env_vars(cls) -> tuple[str, ...]:
-        if cls.ALLOWED_MODELS_ENV:
-            return cls.ALLOWED_MODELS_ENV
         return (f"{cls.provider_type().value.upper()}_ALLOWED_MODELS",)
 
     def _allowed_models_env_vars(self) -> tuple[str, ...]:
@@ -72,11 +69,8 @@ class ModelProvider(ABC):
 
         Resolves through ``self.get_provider_type()`` so ad-hoc subclasses
         (notably the test doubles that override the instance method but
-        declare no ``PROVIDER_TYPE``) keep the historical derivation.
+        declare no ``PROVIDER_TYPE``) keep the same derivation.
         """
-        declared = type(self).ALLOWED_MODELS_ENV
-        if declared:
-            return declared
         return (f"{self.get_provider_type().value.upper()}_ALLOWED_MODELS",)
 
     @classmethod

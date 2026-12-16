@@ -97,7 +97,7 @@ class TestOpenRouterModelRegistry:
             ("opus4.1", "anthropic/claude-opus-4.1"),  # 4.1 still accessible
             ("sonnet", "anthropic/claude-sonnet-5"),
             ("haiku", "anthropic/claude-haiku-4.5"),
-            ("o3", "openai/o3"),
+            ("codex", "openai/gpt-5.3-codex"),
             ("deepseek", "deepseek/deepseek-r1-0528"),
             ("mistral", "mistralai/mistral-large-2512"),
         ]
@@ -116,9 +116,9 @@ class TestOpenRouterModelRegistry:
         assert config is not None
         assert config.model_name == "anthropic/claude-opus-4.1"
 
-        config = registry.resolve("openai/o3")
+        config = registry.resolve("openai/gpt-5.3-codex")
         assert config is not None
-        assert config.model_name == "openai/o3"
+        assert config.model_name == "openai/gpt-5.3-codex"
 
     def test_unknown_model_resolution(self):
         """Test resolution of unknown models."""

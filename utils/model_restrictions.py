@@ -9,10 +9,9 @@ standardization purposes.
 Environment Variables:
     Every registered provider has one, and they are NOT enumerated here -- an
     enumeration in this file is exactly the drift that made three providers
-    silently unrestrictable. Each provider class declares its own via
-    ``ALLOWED_MODELS_ENV``, defaulting to
-    ``f"{provider_type.value.upper()}_ALLOWED_MODELS"``. Ask the code:
-    ``ModelProviderRegistry.allowed_models_env_vars(provider_type)``.
+    silently unrestrictable. Each provider's variable is derived from its
+    type: ``f"{provider_type.value.upper()}_ALLOWED_MODELS"``. Ask the code:
+    ``ModelRestrictionService.env_vars_for(provider_type)``.
 
     An unset or empty value means "no restriction", not "allow nothing".
 
@@ -114,25 +113,8 @@ class ModelRestrictionService:
 
     @staticmethod
     def env_vars_for(provider_type: ProviderType) -> tuple[str, ...]:
-        """Allow-list env vars for a provider, most specific first."""
-        try:
-            from providers.registry import ModelProviderRegistry
-
-            return ModelProviderRegistry.allowed_models_env_vars(provider_type)
-        except (ImportError, AttributeError, NameError) as exc:
-            # Policy must never fail to load, but it must not degrade silently
-            # either: the fallback drops any provider-declared allow-list name
-            # (ALLOWED_MODELS_ENV), and the service is a process-lifetime
-            # singleton, so one unlucky early call would bake that in.
-            fallback = f"{provider_type.value.upper()}_ALLOWED_MODELS"
-            logger.warning(
-                "Could not resolve the allow-list variable for %s from the provider registry (%s); "
-                "falling back to %s. A provider-declared override would be ignored.",
-                provider_type.value,
-                exc,
-                fallback,
-            )
-            return (fallback,)
+        """Allow-list env vars for a provider: one, derived from its type."""
+        return (f"{provider_type.value.upper()}_ALLOWED_MODELS",)
 
     def __init__(self):
         """Initialize the restriction service by loading from environment."""
