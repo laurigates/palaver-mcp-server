@@ -83,7 +83,7 @@ class TestOpenCodeGoProvider:
         provider = OpenCodeGoProvider("test-key")
         assert provider.validate_model_name("glm-5.3") is True
         assert provider.validate_model_name("deepseek-v4.1-flash") is True
-        assert provider.validate_model_name("kimi-k2.7-code") is True
+        assert provider.validate_model_name("kimi-k3") is True
         # aliases
         assert provider.validate_model_name("glm") is True
         assert provider.validate_model_name("deepseek") is True
@@ -97,7 +97,7 @@ class TestOpenCodeGoProvider:
         provider = OpenCodeGoProvider("test-key")
         assert provider._resolve_model_name("glm") == "glm-5.3"
         assert provider._resolve_model_name("deepseek") == "deepseek-v4-pro"
-        assert provider._resolve_model_name("kimi") == "kimi-k2.7-code"
+        assert provider._resolve_model_name("kimi") == "kimi-k3"
         assert provider._resolve_model_name("minimax") == "minimax-m3"
         # canonical passthrough
         assert provider._resolve_model_name("glm-5.3") == "glm-5.3"
@@ -117,8 +117,8 @@ class TestOpenCodeGoProvider:
 
     def test_capabilities_image_support_tracks_attachment(self):
         provider = OpenCodeGoProvider("test-key")
-        # kimi-k2.7-code has attachment=true on models.dev
-        assert provider.get_capabilities("kimi-k2.7-code").supports_images is True
+        # kimi-k3 has attachment=true on models.dev
+        assert provider.get_capabilities("kimi-k3").supports_images is True
         # glm-5.3 has attachment=false
         assert provider.get_capabilities("glm-5.3").supports_images is False
 
@@ -130,9 +130,9 @@ class TestOpenCodeGoProvider:
     def test_catalogue_size(self):
         provider = OpenCodeGoProvider("test-key")
         caps = provider.get_all_model_capabilities()
-        # 13 curated models listed by the OpenCode Go gateway (/models and docs);
+        # 11 curated models listed by the OpenCode Go gateway (/models and docs);
         # the rest of the catalog is present but disabled by default (#149)
-        assert len([c for c in caps.values() if c.enabled_by_default]) == 13
+        assert len([c for c in caps.values() if c.enabled_by_default]) == 11
         assert all(c.provider == ProviderType.OPENCODE_GO for c in caps.values())
 
     def test_withdrawn_and_delisted_models(self):

@@ -1,7 +1,7 @@
 {
   "_README": {
     "description": "Model metadata for OpenRouter-backed providers.",
-    "documentation": "https://github.com/BeehiveInnovations/pal-mcp-server/blob/main/docs/custom_models.md",
+    "documentation": "https://github.com/laurigates/palaver-mcp-server/blob/main/docs/custom_models.md",
     "usage": "Models listed here are exposed through OpenRouter. Aliases are case-insensitive.",
     "field_notes": "Matches providers/shared/model_capabilities.py.",
     "field_descriptions": {
@@ -293,38 +293,6 @@
       "intelligence_score": 18
     },
     {
-      "model_name": "google/gemini-2.5-pro",
-      "aliases": [
-        "gemini-2.5",
-        "pro-2.5-openrouter"
-      ],
-      "context_window": 1048576,
-      "max_output_tokens": 65536,
-      "supports_extended_thinking": true,
-      "supports_json_mode": true,
-      "supports_function_calling": true,
-      "supports_images": true,
-      "max_image_size_mb": 20.0,
-      "allow_code_generation": true,
-      "description": "Google's Gemini 2.5 Pro via OpenRouter with vision (OpenRouter expires it 2026-10-20; use google/gemini-4-argon)",
-      "intelligence_score": 18
-    },
-    {
-      "model_name": "google/gemini-2.5-flash",
-      "aliases": [
-        "flash2.5-openrouter"
-      ],
-      "context_window": 1048576,
-      "max_output_tokens": 65535,
-      "supports_extended_thinking": true,
-      "supports_json_mode": true,
-      "supports_function_calling": true,
-      "supports_images": true,
-      "max_image_size_mb": 15.0,
-      "description": "Google's Gemini 2.5 Flash via OpenRouter with vision (OpenRouter expires it 2026-10-20; use google/gemini-3.8-flash)",
-      "intelligence_score": 10
-    },
-    {
       "model_name": "moonshotai/kimi-k3",
       "aliases": [
         "kimi",
@@ -368,7 +336,7 @@
         "llama3-openrouter"
       ],
       "context_window": 131072,
-      "max_output_tokens": 115200,
+      "max_output_tokens": 32768,
       "supports_extended_thinking": false,
       "supports_json_mode": true,
       "supports_function_calling": true,
@@ -456,76 +424,6 @@
       "allow_code_generation": true,
       "description": "GPT-5.6 Terra (1.05M context, 128K output) - balanced tier of the GPT-5.6 series for everyday coding and reasoning",
       "intelligence_score": 17
-    },
-    {
-      "model_name": "openai/o3",
-      "aliases": [
-        "o3"
-      ],
-      "context_window": 200000,
-      "max_output_tokens": 100000,
-      "supports_extended_thinking": false,
-      "supports_json_mode": true,
-      "supports_function_calling": true,
-      "supports_images": true,
-      "max_image_size_mb": 20.0,
-      "supports_temperature": false,
-      "temperature_constraint": "fixed",
-      "description": "OpenAI's o3 model - well-rounded and powerful across domains with vision OpenRouter retires this slug on 2026-12-11.",
-      "intelligence_score": 14
-    },
-    {
-      "model_name": "openai/o3-mini",
-      "aliases": [
-        "o3-mini",
-        "o3mini"
-      ],
-      "context_window": 200000,
-      "max_output_tokens": 100000,
-      "supports_extended_thinking": false,
-      "supports_json_mode": true,
-      "supports_function_calling": true,
-      "supports_images": true,
-      "max_image_size_mb": 20.0,
-      "supports_temperature": false,
-      "temperature_constraint": "fixed",
-      "description": "OpenAI's o3-mini model - balanced performance and speed with vision",
-      "intelligence_score": 12
-    },
-    {
-      "model_name": "openai/o3-pro",
-      "aliases": [
-        "o3pro"
-      ],
-      "context_window": 200000,
-      "max_output_tokens": 100000,
-      "supports_extended_thinking": false,
-      "supports_json_mode": true,
-      "supports_function_calling": true,
-      "supports_images": true,
-      "max_image_size_mb": 20.0,
-      "supports_temperature": false,
-      "temperature_constraint": "fixed",
-      "description": "OpenAI's o3-pro model - professional-grade reasoning and analysis with vision OpenRouter retires this slug on 2026-12-11.",
-      "intelligence_score": 15
-    },
-    {
-      "model_name": "openai/o4-mini",
-      "aliases": [
-        "o4-mini",
-        "o4mini"
-      ],
-      "context_window": 200000,
-      "max_output_tokens": 100000,
-      "supports_extended_thinking": false,
-      "supports_json_mode": true,
-      "supports_function_calling": true,
-      "supports_images": true,
-      "max_image_size_mb": 20.0,
-      "supports_temperature": false,
-      "temperature_constraint": "fixed",
-      "description": "OpenAI's o4-mini model - optimized for shorter contexts with rapid reasoning and vision",
-      "intelligence_score": 11
     },
     {
       "model_name": "openai/gpt-5.5",
@@ -830,32 +728,12 @@
       "enabled_by_default": false
     },
     {
-      "model_name": "amazon/nova-premier-v1",
-      "description": "Amazon: Nova Premier 1.0",
-      "context_window": 1000000,
-      "max_output_tokens": 32000,
-      "supports_images": true,
-      "supports_function_calling": true,
-      "supports_extended_thinking": false,
-      "enabled_by_default": false
-    },
-    {
       "model_name": "amazon/nova-pro-v1",
       "description": "Amazon: Nova Pro 1.0",
       "context_window": 300000,
       "max_output_tokens": 5120,
       "supports_images": true,
       "supports_function_calling": true,
-      "supports_extended_thinking": false,
-      "enabled_by_default": false
-    },
-    {
-      "model_name": "anthracite-org/magnum-v4-72b",
-      "description": "Magnum v4 72B",
-      "context_window": 32768,
-      "max_output_tokens": 4096,
-      "supports_images": false,
-      "supports_function_calling": false,
       "supports_extended_thinking": false,
       "enabled_by_default": false
     },
@@ -1057,7 +935,7 @@
       "model_name": "deepseek/deepseek-v4-flash-vision-exp",
       "description": "DeepSeek: DeepSeek V4 Flash Vision Exp",
       "context_window": 1048576,
-      "max_output_tokens": 943717,
+      "max_output_tokens": 262144,
       "supports_images": true,
       "supports_function_calling": true,
       "supports_extended_thinking": true,
@@ -1077,7 +955,7 @@
       "model_name": "deepseek/deepseek-v4-pro-0813",
       "description": "DeepSeek: DeepSeek V4 Pro 0813",
       "context_window": 1048576,
-      "max_output_tokens": 943718,
+      "max_output_tokens": 393216,
       "supports_images": false,
       "supports_function_calling": true,
       "supports_extended_thinking": true,
@@ -1177,7 +1055,7 @@
       "model_name": "google/gemma-3-27b-it",
       "description": "Google: Gemma 3 27B",
       "context_window": 131072,
-      "max_output_tokens": 117964,
+      "max_output_tokens": 16384,
       "supports_images": true,
       "supports_function_calling": true,
       "supports_extended_thinking": false,
@@ -1236,7 +1114,7 @@
     {
       "model_name": "gryphe/mythomax-l2-13b",
       "description": "MythoMax 13B",
-      "context_window": 8192,
+      "context_window": 4096,
       "max_output_tokens": 3686,
       "supports_images": false,
       "supports_function_calling": false,
@@ -1265,7 +1143,7 @@
     },
     {
       "model_name": "inclusionai/ling-3.0-flash-vl",
-      "description": "inclusionAI: Ling 3.0 Flash VL",
+      "description": "inclusionAI: Ling 3.0 Flash VL OpenRouter retires this slug on 2026-12-15.",
       "context_window": 131072,
       "max_output_tokens": 32768,
       "supports_images": true,
@@ -1294,26 +1172,6 @@
       "enabled_by_default": false
     },
     {
-      "model_name": "mancer/weaver",
-      "description": "Mancer: Weaver (alpha)",
-      "context_window": 8000,
-      "max_output_tokens": 6000,
-      "supports_images": false,
-      "supports_function_calling": false,
-      "supports_extended_thinking": false,
-      "enabled_by_default": false
-    },
-    {
-      "model_name": "meituan/longcat-2.0",
-      "description": "Meituan: LongCat 2.0",
-      "context_window": 1048756,
-      "max_output_tokens": 262144,
-      "supports_images": false,
-      "supports_function_calling": true,
-      "supports_extended_thinking": true,
-      "enabled_by_default": false
-    },
-    {
       "model_name": "meta-llama/llama-3.1-70b-instruct",
       "description": "Meta: Llama 3.1 70B Instruct",
       "context_window": 131072,
@@ -1330,16 +1188,6 @@
       "max_output_tokens": 16384,
       "supports_images": false,
       "supports_function_calling": true,
-      "supports_extended_thinking": false,
-      "enabled_by_default": false
-    },
-    {
-      "model_name": "meta-llama/llama-3.2-1b-instruct",
-      "description": "Meta: Llama 3.2 1B Instruct OpenRouter retires this slug on 2026-11-20.",
-      "context_window": 60000,
-      "max_output_tokens": 54000,
-      "supports_images": false,
-      "supports_function_calling": false,
       "supports_extended_thinking": false,
       "enabled_by_default": false
     },
@@ -1435,7 +1283,7 @@
     },
     {
       "model_name": "microsoft/phi-4",
-      "description": "Microsoft: Phi 4",
+      "description": "Microsoft: Phi 4 OpenRouter retires this slug on 2026-12-31.",
       "context_window": 16384,
       "max_output_tokens": 14745,
       "supports_images": false,
@@ -1446,8 +1294,8 @@
     {
       "model_name": "minimax/minimax-m2.5",
       "description": "MiniMax: MiniMax M2.5",
-      "context_window": 198000,
-      "max_output_tokens": 176947,
+      "context_window": 65536,
+      "max_output_tokens": 58982,
       "supports_images": false,
       "supports_function_calling": true,
       "supports_extended_thinking": true,
@@ -1457,7 +1305,7 @@
       "model_name": "minimax/minimax-m2.7",
       "description": "MiniMax: MiniMax M2.7",
       "context_window": 196608,
-      "max_output_tokens": 176947,
+      "max_output_tokens": 131072,
       "supports_images": false,
       "supports_function_calling": true,
       "supports_extended_thinking": true,
@@ -1475,19 +1323,9 @@
     },
     {
       "model_name": "mistralai/codestral-2508",
-      "description": "Mistral: Codestral 2508",
+      "description": "Mistral: Codestral 2508 OpenRouter retires this slug on 2026-12-31.",
       "context_window": 256000,
       "max_output_tokens": 204800,
-      "supports_images": false,
-      "supports_function_calling": true,
-      "supports_extended_thinking": false,
-      "enabled_by_default": false
-    },
-    {
-      "model_name": "mistralai/devstral-2512",
-      "description": "Mistral: Devstral 2 2512",
-      "context_window": 262144,
-      "max_output_tokens": 209715,
       "supports_images": false,
       "supports_function_calling": true,
       "supports_extended_thinking": false,
@@ -1524,36 +1362,6 @@
       "enabled_by_default": false
     },
     {
-      "model_name": "mistralai/mistral-large",
-      "description": "Mistral Large",
-      "context_window": 128000,
-      "max_output_tokens": 102400,
-      "supports_images": false,
-      "supports_function_calling": true,
-      "supports_extended_thinking": false,
-      "enabled_by_default": false
-    },
-    {
-      "model_name": "mistralai/mistral-large-2407",
-      "description": "Mistral Large 2407",
-      "context_window": 131072,
-      "max_output_tokens": 104857,
-      "supports_images": false,
-      "supports_function_calling": true,
-      "supports_extended_thinking": false,
-      "enabled_by_default": false
-    },
-    {
-      "model_name": "mistralai/mistral-medium-3",
-      "description": "Mistral: Mistral Medium 3",
-      "context_window": 131072,
-      "max_output_tokens": 104857,
-      "supports_images": true,
-      "supports_function_calling": true,
-      "supports_extended_thinking": false,
-      "enabled_by_default": false
-    },
-    {
       "model_name": "mistralai/mistral-medium-3-5",
       "description": "Mistral: Mistral Medium 3.5",
       "context_window": 262144,
@@ -1564,30 +1372,10 @@
       "enabled_by_default": false
     },
     {
-      "model_name": "mistralai/mistral-medium-3.1",
-      "description": "Mistral: Mistral Medium 3.1",
-      "context_window": 131072,
-      "max_output_tokens": 104857,
-      "supports_images": true,
-      "supports_function_calling": true,
-      "supports_extended_thinking": false,
-      "enabled_by_default": false
-    },
-    {
       "model_name": "mistralai/mistral-nemo",
       "description": "Mistral: Mistral Nemo",
       "context_window": 131072,
       "max_output_tokens": 16384,
-      "supports_images": false,
-      "supports_function_calling": true,
-      "supports_extended_thinking": false,
-      "enabled_by_default": false
-    },
-    {
-      "model_name": "mistralai/mistral-saba",
-      "description": "Mistral: Saba",
-      "context_window": 32768,
-      "max_output_tokens": 26214,
       "supports_images": false,
       "supports_function_calling": true,
       "supports_extended_thinking": false,
@@ -1626,19 +1414,9 @@
     {
       "model_name": "mistralai/mistral-small-3.2-24b-instruct",
       "description": "Mistral: Mistral Small 3.2 24B",
-      "context_window": 256000,
-      "max_output_tokens": 26214,
+      "context_window": 131072,
+      "max_output_tokens": 16384,
       "supports_images": true,
-      "supports_function_calling": true,
-      "supports_extended_thinking": false,
-      "enabled_by_default": false
-    },
-    {
-      "model_name": "mistralai/mixtral-8x22b-instruct",
-      "description": "Mistral: Mixtral 8x22B Instruct",
-      "context_window": 65536,
-      "max_output_tokens": 52428,
-      "supports_images": false,
       "supports_function_calling": true,
       "supports_extended_thinking": false,
       "enabled_by_default": false
@@ -1651,36 +1429,6 @@
       "supports_images": false,
       "supports_function_calling": true,
       "supports_extended_thinking": false,
-      "enabled_by_default": false
-    },
-    {
-      "model_name": "moonshotai/kimi-k2",
-      "description": "MoonshotAI: Kimi K2 0711",
-      "context_window": 131072,
-      "max_output_tokens": 98304,
-      "supports_images": false,
-      "supports_function_calling": true,
-      "supports_extended_thinking": false,
-      "enabled_by_default": false
-    },
-    {
-      "model_name": "moonshotai/kimi-k2-0905",
-      "description": "MoonshotAI: Kimi K2 0905",
-      "context_window": 262144,
-      "max_output_tokens": 98304,
-      "supports_images": false,
-      "supports_function_calling": true,
-      "supports_extended_thinking": false,
-      "enabled_by_default": false
-    },
-    {
-      "model_name": "moonshotai/kimi-k2-thinking",
-      "description": "MoonshotAI: Kimi K2 Thinking",
-      "context_window": 262144,
-      "max_output_tokens": 98304,
-      "supports_images": false,
-      "supports_function_calling": true,
-      "supports_extended_thinking": true,
       "enabled_by_default": false
     },
     {
@@ -1774,63 +1522,13 @@
       "enabled_by_default": false
     },
     {
-      "model_name": "nvidia/nemotron-3.5-content-safety",
-      "description": "NVIDIA: Nemotron 3.5 Content Safety",
-      "context_window": 131072,
-      "max_output_tokens": 117964,
-      "supports_images": true,
-      "supports_function_calling": false,
-      "supports_extended_thinking": true,
-      "enabled_by_default": false
-    },
-    {
       "model_name": "nvidia/nemotron-3.5-lightning",
       "description": "NVIDIA: Nemotron 3.5 Lightning",
-      "context_window": 262144,
+      "context_window": 1048576,
       "max_output_tokens": 235929,
       "supports_images": false,
       "supports_function_calling": true,
       "supports_extended_thinking": true,
-      "enabled_by_default": false
-    },
-    {
-      "model_name": "openai/gpt-3.5-turbo-0613",
-      "description": "OpenAI: GPT-3.5 Turbo (older v0613)",
-      "context_window": 4095,
-      "max_output_tokens": 3685,
-      "supports_images": false,
-      "supports_function_calling": true,
-      "supports_extended_thinking": false,
-      "enabled_by_default": false
-    },
-    {
-      "model_name": "openai/gpt-3.5-turbo-16k",
-      "description": "OpenAI: GPT-3.5 Turbo 16k",
-      "context_window": 16385,
-      "max_output_tokens": 4096,
-      "supports_images": false,
-      "supports_function_calling": true,
-      "supports_extended_thinking": false,
-      "enabled_by_default": false
-    },
-    {
-      "model_name": "openai/gpt-4",
-      "description": "OpenAI: GPT-4",
-      "context_window": 8191,
-      "max_output_tokens": 4096,
-      "supports_images": false,
-      "supports_function_calling": true,
-      "supports_extended_thinking": false,
-      "enabled_by_default": false
-    },
-    {
-      "model_name": "openai/gpt-4-turbo",
-      "description": "OpenAI: GPT-4 Turbo",
-      "context_window": 128000,
-      "max_output_tokens": 4096,
-      "supports_images": true,
-      "supports_function_calling": true,
-      "supports_extended_thinking": false,
       "enabled_by_default": false
     },
     {
@@ -1875,7 +1573,7 @@
     },
     {
       "model_name": "openai/gpt-4o-2024-05-13",
-      "description": "OpenAI: GPT-4o (2024-05-13)",
+      "description": "OpenAI: GPT-4o (2024-05-13) OpenRouter retires this slug on 2027-01-13.",
       "context_window": 128000,
       "max_output_tokens": 4096,
       "supports_images": true,
@@ -1921,18 +1619,6 @@
       "supports_images": true,
       "supports_function_calling": true,
       "supports_extended_thinking": false,
-      "enabled_by_default": false
-    },
-    {
-      "model_name": "openai/gpt-5-pro",
-      "description": "OpenAI: GPT-5 Pro OpenRouter retires this slug on 2026-12-11.",
-      "context_window": 400000,
-      "max_output_tokens": 128000,
-      "supports_images": true,
-      "supports_function_calling": true,
-      "supports_extended_thinking": true,
-      "supports_temperature": false,
-      "temperature_constraint": "fixed",
       "enabled_by_default": false
     },
     {
@@ -2393,7 +2079,7 @@
       "model_name": "qwen/qwen3-235b-a22b-2507",
       "description": "Qwen: Qwen3 235B A22B Instruct 2507",
       "context_window": 262144,
-      "max_output_tokens": 117964,
+      "max_output_tokens": 16384,
       "supports_images": false,
       "supports_function_calling": true,
       "supports_extended_thinking": false,
@@ -2483,7 +2169,7 @@
       "model_name": "qwen/qwen3-vl-235b-a22b-instruct",
       "description": "Qwen: Qwen3 VL 235B A22B Instruct",
       "context_window": 262144,
-      "max_output_tokens": 32768,
+      "max_output_tokens": 16384,
       "supports_images": true,
       "supports_function_calling": true,
       "supports_extended_thinking": false,
@@ -2533,7 +2219,7 @@
       "model_name": "qwen/qwen3.5-397b-a17b",
       "description": "Qwen: Qwen3.5 397B A17B",
       "context_window": 262144,
-      "max_output_tokens": 81920,
+      "max_output_tokens": 64000,
       "supports_images": true,
       "supports_function_calling": true,
       "supports_extended_thinking": true,
@@ -2593,7 +2279,7 @@
       "model_name": "qwen/qwen3.6-35b-a3b",
       "description": "Qwen: Qwen3.6 35B A3B",
       "context_window": 262144,
-      "max_output_tokens": 235929,
+      "max_output_tokens": 65536,
       "supports_images": true,
       "supports_function_calling": true,
       "supports_extended_thinking": true,
@@ -2652,7 +2338,7 @@
     {
       "model_name": "qwen/qwen3.8-2.4t-a95b",
       "description": "Qwen: Qwen3.8 2.4T A95B",
-      "context_window": 1048576,
+      "context_window": 1000000,
       "max_output_tokens": 131072,
       "supports_images": false,
       "supports_function_calling": true,
@@ -2663,7 +2349,7 @@
       "model_name": "qwen/qwen3.8-27b",
       "description": "Qwen: Qwen3.8 27B",
       "context_window": 1024000,
-      "max_output_tokens": 235929,
+      "max_output_tokens": 131072,
       "supports_images": true,
       "supports_function_calling": true,
       "supports_extended_thinking": true,
@@ -2810,19 +2496,9 @@
       "enabled_by_default": false
     },
     {
-      "model_name": "sao10k/l3.1-euryale-70b",
-      "description": "Sao10K: Llama 3.1 Euryale 70B v2.2",
-      "context_window": 131072,
-      "max_output_tokens": 16384,
-      "supports_images": false,
-      "supports_function_calling": true,
-      "supports_extended_thinking": false,
-      "enabled_by_default": false
-    },
-    {
       "model_name": "stepfun/step-3.7-flash",
       "description": "StepFun: Step 3.7 Flash",
-      "context_window": 262144,
+      "context_window": 256000,
       "max_output_tokens": 230400,
       "supports_images": true,
       "supports_function_calling": true,
@@ -2860,36 +2536,6 @@
       "enabled_by_default": false
     },
     {
-      "model_name": "tencent/hy3",
-      "description": "Tencent: Hy3",
-      "context_window": 262144,
-      "max_output_tokens": 128000,
-      "supports_images": false,
-      "supports_function_calling": true,
-      "supports_extended_thinking": true,
-      "enabled_by_default": false
-    },
-    {
-      "model_name": "tencent/hy3-preview",
-      "description": "Tencent: Hy3 preview",
-      "context_window": 262144,
-      "max_output_tokens": 235929,
-      "supports_images": false,
-      "supports_function_calling": true,
-      "supports_extended_thinking": true,
-      "enabled_by_default": false
-    },
-    {
-      "model_name": "tencent/hy4-preview",
-      "description": "Tencent: Hy4 preview",
-      "context_window": 1048576,
-      "max_output_tokens": 64000,
-      "supports_images": false,
-      "supports_function_calling": true,
-      "supports_extended_thinking": true,
-      "enabled_by_default": false
-    },
-    {
       "model_name": "thedrummer/cydonia-24b-v4.1",
       "description": "TheDrummer: Cydonia 24B V4.1",
       "context_window": 131072,
@@ -2922,8 +2568,8 @@
     {
       "model_name": "thinkingmachines/inkling",
       "description": "Thinking Machines: Inkling",
-      "context_window": 524288,
-      "max_output_tokens": 471859,
+      "context_window": 1048576,
+      "max_output_tokens": 262144,
       "supports_images": true,
       "supports_function_calling": true,
       "supports_extended_thinking": true,
@@ -2947,26 +2593,6 @@
       "supports_images": true,
       "supports_function_calling": false,
       "supports_extended_thinking": false,
-      "enabled_by_default": false
-    },
-    {
-      "model_name": "undi95/remm-slerp-l2-13b",
-      "description": "ReMM SLERP 13B",
-      "context_window": 6144,
-      "max_output_tokens": 5529,
-      "supports_images": false,
-      "supports_function_calling": false,
-      "supports_extended_thinking": false,
-      "enabled_by_default": false
-    },
-    {
-      "model_name": "upstage/solar-mini4",
-      "description": "Upstage: Solar Mini 4",
-      "context_window": 524288,
-      "max_output_tokens": 131072,
-      "supports_images": false,
-      "supports_function_calling": true,
-      "supports_extended_thinking": true,
       "enabled_by_default": false
     },
     {
@@ -3040,39 +2666,9 @@
       "enabled_by_default": false
     },
     {
-      "model_name": "x-ai/grok-build-0.1",
-      "description": "SpaceXAI: Grok Build 0.1",
-      "context_window": 256000,
-      "max_output_tokens": 230400,
-      "supports_images": true,
-      "supports_function_calling": true,
-      "supports_extended_thinking": true,
-      "enabled_by_default": false
-    },
-    {
-      "model_name": "xiaomi/mimo-v2.5",
-      "description": "Xiaomi: MiMo-V2.5",
-      "context_window": 1000000,
-      "max_output_tokens": 65536,
-      "supports_images": true,
-      "supports_function_calling": true,
-      "supports_extended_thinking": true,
-      "enabled_by_default": false
-    },
-    {
-      "model_name": "xiaomi/mimo-v2.5-pro",
-      "description": "Xiaomi: MiMo-V2.5-Pro",
-      "context_window": 1024000,
-      "max_output_tokens": 131072,
-      "supports_images": false,
-      "supports_function_calling": true,
-      "supports_extended_thinking": true,
-      "enabled_by_default": false
-    },
-    {
       "model_name": "xiaomi/mimo-v2.6-flash",
       "description": "Xiaomi: MiMo-V2.6-Flash",
-      "context_window": 1050000,
+      "context_window": 1048576,
       "max_output_tokens": 131072,
       "supports_images": true,
       "supports_function_calling": true,
@@ -3082,7 +2678,7 @@
     {
       "model_name": "xiaomi/mimo-v2.6-pro",
       "description": "Xiaomi: MiMo-V2.6-Pro",
-      "context_window": 1050000,
+      "context_window": 1048576,
       "max_output_tokens": 131072,
       "supports_images": true,
       "supports_function_calling": true,
@@ -3132,7 +2728,7 @@
     {
       "model_name": "z-ai/glm-4.6",
       "description": "Z.ai: GLM 4.6",
-      "context_window": 204800,
+      "context_window": 202752,
       "max_output_tokens": 131072,
       "supports_images": false,
       "supports_function_calling": true,
@@ -3151,8 +2747,8 @@
     },
     {
       "model_name": "z-ai/glm-4.7",
-      "description": "Z.ai: GLM 4.7",
-      "context_window": 204800,
+      "description": "Z.ai: GLM 4.7 OpenRouter retires this slug on 2026-12-31.",
+      "context_window": 202752,
       "max_output_tokens": 131072,
       "supports_images": false,
       "supports_function_calling": true,
@@ -3162,7 +2758,7 @@
     {
       "model_name": "z-ai/glm-4.7-flash",
       "description": "Z.ai: GLM 4.7 Flash",
-      "context_window": 200000,
+      "context_window": 131072,
       "max_output_tokens": 117964,
       "supports_images": false,
       "supports_function_calling": true,
@@ -3193,7 +2789,7 @@
       "model_name": "z-ai/glm-5.1",
       "description": "Z.ai: GLM 5.1 OpenRouter retires this slug on 2026-11-20.",
       "context_window": 204800,
-      "max_output_tokens": 182476,
+      "max_output_tokens": 131072,
       "supports_images": false,
       "supports_function_calling": true,
       "supports_extended_thinking": true,
@@ -3297,7 +2893,7 @@
       "model_name": "deepseek/deepseek-v3.2",
       "description": "DeepSeek: DeepSeek V3.2",
       "context_window": 163840,
-      "max_output_tokens": 147456,
+      "max_output_tokens": 65536,
       "supports_images": false,
       "supports_function_calling": true,
       "supports_extended_thinking": true,
@@ -3317,7 +2913,7 @@
       "model_name": "deepseek/deepseek-v4.1-flash-1017",
       "description": "DeepSeek: DeepSeek V4.1 Flash 1017",
       "context_window": 1048576,
-      "max_output_tokens": 393216,
+      "max_output_tokens": 384000,
       "supports_images": true,
       "supports_function_calling": true,
       "supports_extended_thinking": true,
@@ -3356,7 +2952,7 @@
     {
       "model_name": "inclusionai/ling-3.1-flash",
       "description": "inclusionAI: Ling 3.1 Flash",
-      "context_window": 1000000,
+      "context_window": 1048576,
       "max_output_tokens": 262144,
       "supports_images": false,
       "supports_function_calling": true,
@@ -3414,46 +3010,6 @@
       "enabled_by_default": false
     },
     {
-      "model_name": "moondream/moondream3-preview",
-      "description": "Moondream: Moondream 3 Preview",
-      "context_window": 32000,
-      "max_output_tokens": 4096,
-      "supports_images": true,
-      "supports_function_calling": false,
-      "supports_extended_thinking": true,
-      "enabled_by_default": false
-    },
-    {
-      "model_name": "moondream/moondream3.1-9b-a2b",
-      "description": "Moondream: Moondream 3.1",
-      "context_window": 32000,
-      "max_output_tokens": 4096,
-      "supports_images": true,
-      "supports_function_calling": false,
-      "supports_extended_thinking": true,
-      "enabled_by_default": false
-    },
-    {
-      "model_name": "nex-agi/nex-n2.5-mini",
-      "description": "Nex AGI: Nex-N2.5-Mini",
-      "context_window": 262144,
-      "max_output_tokens": 235929,
-      "supports_images": true,
-      "supports_function_calling": false,
-      "supports_extended_thinking": true,
-      "enabled_by_default": false
-    },
-    {
-      "model_name": "nex-agi/nex-n2.5-pro",
-      "description": "Nex AGI: Nex-N2.5-Pro",
-      "context_window": 262144,
-      "max_output_tokens": 235929,
-      "supports_images": true,
-      "supports_function_calling": true,
-      "supports_extended_thinking": true,
-      "enabled_by_default": false
-    },
-    {
       "model_name": "nvidia/nemotron-3.5-super-vl",
       "description": "NVIDIA: Nemotron 3.5 Super VL",
       "context_window": 1048576,
@@ -3497,16 +3053,6 @@
       "enabled_by_default": false
     },
     {
-      "model_name": "qwen/qwen3-235b-a22b-thinking-2507",
-      "description": "Qwen: Qwen3 235B A22B Thinking 2507",
-      "context_window": 128000,
-      "max_output_tokens": 16384,
-      "supports_images": false,
-      "supports_function_calling": true,
-      "supports_extended_thinking": true,
-      "enabled_by_default": false
-    },
-    {
       "model_name": "qwen/qwen3-vl-8b-instruct",
       "description": "Qwen: Qwen3 VL 8B Instruct",
       "context_window": 262144,
@@ -3520,7 +3066,7 @@
       "model_name": "reflection/beam-1.0-501b-a23b",
       "description": "Reflection: Beam 1.0 501B A23B",
       "context_window": 1048576,
-      "max_output_tokens": 943718,
+      "max_output_tokens": 131072,
       "supports_images": false,
       "supports_function_calling": true,
       "supports_extended_thinking": true,
@@ -3548,36 +3094,6 @@
       "supports_extended_thinking": false,
       "supports_temperature": false,
       "temperature_constraint": "fixed",
-      "enabled_by_default": false
-    },
-    {
-      "model_name": "stepfun/step-5-preview",
-      "description": "StepFun: Step 5 Preview",
-      "context_window": 1000000,
-      "max_output_tokens": 64000,
-      "supports_images": true,
-      "supports_function_calling": true,
-      "supports_extended_thinking": true,
-      "enabled_by_default": false
-    },
-    {
-      "model_name": "unbiased/pareto-26.10",
-      "description": "Pareto 26.10",
-      "context_window": 1048576,
-      "max_output_tokens": 131072,
-      "supports_images": true,
-      "supports_function_calling": true,
-      "supports_extended_thinking": false,
-      "enabled_by_default": false
-    },
-    {
-      "model_name": "unbiased/pareto-26.9",
-      "description": "Pareto 26.9",
-      "context_window": 262144,
-      "max_output_tokens": 131072,
-      "supports_images": true,
-      "supports_function_calling": true,
-      "supports_extended_thinking": false,
       "enabled_by_default": false
     },
     {
@@ -3643,16 +3159,6 @@
       "enabled_by_default": false
     },
     {
-      "model_name": "inclusionai/ling-3.0-tiny",
-      "description": "inclusionAI: Ling 3.0 Tiny",
-      "context_window": 262144,
-      "max_output_tokens": 250000,
-      "supports_images": false,
-      "supports_function_calling": true,
-      "supports_extended_thinking": true,
-      "enabled_by_default": false
-    },
-    {
       "model_name": "kt/midm-k-3.0-pro",
       "description": "KT: Mi:dm K 3.0 Pro",
       "context_window": 261795,
@@ -3686,7 +3192,7 @@
       "model_name": "moonshotai/kimi-k3.1-pro",
       "description": "MoonshotAI: Kimi K3.1 Pro",
       "context_window": 1048576,
-      "max_output_tokens": 943718,
+      "max_output_tokens": 693000,
       "supports_images": true,
       "supports_function_calling": true,
       "supports_extended_thinking": true,
@@ -3698,16 +3204,6 @@
       "context_window": 262144,
       "max_output_tokens": 235929,
       "supports_images": false,
-      "supports_function_calling": true,
-      "supports_extended_thinking": true,
-      "enabled_by_default": false
-    },
-    {
-      "model_name": "nex-agi/nex-n2.6",
-      "description": "Nex AGI: Nex-N2.6",
-      "context_window": 262144,
-      "max_output_tokens": 235929,
-      "supports_images": true,
       "supports_function_calling": true,
       "supports_extended_thinking": true,
       "enabled_by_default": false
@@ -3779,8 +3275,8 @@
     {
       "model_name": "ricursiveai/ripple-65b-preview",
       "description": "Ricursive: Ripple 65B Preview",
-      "context_window": 1048576,
-      "max_output_tokens": 131072,
+      "context_window": 131072,
+      "max_output_tokens": 117964,
       "supports_images": false,
       "supports_function_calling": true,
       "supports_extended_thinking": true,
@@ -3807,20 +3303,308 @@
       "enabled_by_default": false
     },
     {
-      "model_name": "unbiased/pareto-26.10-preview",
-      "description": "Pareto 26.10 Preview",
-      "context_window": 1048576,
-      "max_output_tokens": 131072,
-      "supports_images": true,
-      "supports_function_calling": true,
-      "supports_extended_thinking": false,
-      "enabled_by_default": false
-    },
-    {
       "model_name": "z-ai/glm-5.3-flashx-legal",
       "description": "Z.ai: GLM 5.3 FlashX Legal",
       "context_window": 1048576,
       "max_output_tokens": 131072,
+      "supports_images": true,
+      "supports_function_calling": true,
+      "supports_extended_thinking": true,
+      "enabled_by_default": false
+    },
+    {
+      "model_name": "amazon/ergo-1.0",
+      "description": "Amazon Ergo",
+      "context_window": 1048576,
+      "max_output_tokens": 131072,
+      "supports_images": false,
+      "supports_function_calling": true,
+      "supports_extended_thinking": true,
+      "enabled_by_default": false
+    },
+    {
+      "model_name": "anthropic/claude-mythos-5",
+      "description": "Anthropic: Claude Mythos 5",
+      "context_window": 1000000,
+      "max_output_tokens": 128000,
+      "supports_images": true,
+      "supports_function_calling": true,
+      "supports_extended_thinking": true,
+      "supports_temperature": false,
+      "temperature_constraint": "fixed",
+      "enabled_by_default": false
+    },
+    {
+      "model_name": "anthropic/claude-mythos-5.1",
+      "description": "Anthropic: Claude Mythos 5.1",
+      "context_window": 1000000,
+      "max_output_tokens": 128000,
+      "supports_images": true,
+      "supports_function_calling": true,
+      "supports_extended_thinking": true,
+      "supports_temperature": false,
+      "temperature_constraint": "fixed",
+      "enabled_by_default": false
+    },
+    {
+      "model_name": "anthropic/claude-mythos-5.2",
+      "description": "Anthropic: Claude Mythos 5.2",
+      "context_window": 1000000,
+      "max_output_tokens": 128000,
+      "supports_images": true,
+      "supports_function_calling": true,
+      "supports_extended_thinking": true,
+      "supports_temperature": false,
+      "temperature_constraint": "fixed",
+      "enabled_by_default": false
+    },
+    {
+      "model_name": "baidu/ernie-5.5-flash-preview",
+      "description": "Baidu: ERNIE-5.5-Flash-Preview",
+      "context_window": 1024000,
+      "max_output_tokens": 921600,
+      "supports_images": false,
+      "supports_function_calling": true,
+      "supports_extended_thinking": true,
+      "enabled_by_default": false
+    },
+    {
+      "model_name": "deepseek/deepseek-v4.1-flash-1214",
+      "description": "DeepSeek: DeepSeek V4.1 Flash 1214",
+      "context_window": 1048576,
+      "max_output_tokens": 393216,
+      "supports_images": true,
+      "supports_function_calling": true,
+      "supports_extended_thinking": true,
+      "enabled_by_default": false
+    },
+    {
+      "model_name": "google/gemini-4-neon",
+      "description": "Google: Gemini 4 Neon",
+      "context_window": 1048576,
+      "max_output_tokens": 943718,
+      "supports_images": true,
+      "supports_function_calling": true,
+      "supports_extended_thinking": true,
+      "enabled_by_default": false
+    },
+    {
+      "model_name": "google/gemini-nano-banana-3",
+      "description": "Google: Nano Banana 3",
+      "context_window": 131072,
+      "max_output_tokens": 65536,
+      "supports_images": true,
+      "supports_function_calling": true,
+      "supports_extended_thinking": true,
+      "enabled_by_default": false
+    },
+    {
+      "model_name": "inclusionai/ling-3.2-air",
+      "description": "inclusionAI: Ling 3.2 Air",
+      "context_window": 262144,
+      "max_output_tokens": 32768,
+      "supports_images": true,
+      "supports_function_calling": true,
+      "supports_extended_thinking": true,
+      "enabled_by_default": false
+    },
+    {
+      "model_name": "inclusionai/ling-3.2-flash",
+      "description": "inclusionAI: Ling 3.2 Flash",
+      "context_window": 262144,
+      "max_output_tokens": 235929,
+      "supports_images": true,
+      "supports_function_calling": true,
+      "supports_extended_thinking": true,
+      "enabled_by_default": false
+    },
+    {
+      "model_name": "minimax/minimax-m4",
+      "description": "MiniMax: MiniMax M4",
+      "context_window": 1000000,
+      "max_output_tokens": 524288,
+      "supports_images": true,
+      "supports_function_calling": true,
+      "supports_extended_thinking": true,
+      "enabled_by_default": false
+    },
+    {
+      "model_name": "mistralai/pixtral-large-2502",
+      "description": "Mistral: Pixtral Large 2502",
+      "context_window": 128000,
+      "max_output_tokens": 102400,
+      "supports_images": true,
+      "supports_function_calling": false,
+      "supports_extended_thinking": false,
+      "enabled_by_default": false
+    },
+    {
+      "model_name": "openai/gpt-5.6-cyber",
+      "description": "OpenAI: GPT-5.6 Cyber",
+      "context_window": 400000,
+      "max_output_tokens": 128000,
+      "supports_images": true,
+      "supports_function_calling": true,
+      "supports_extended_thinking": true,
+      "supports_temperature": false,
+      "temperature_constraint": "fixed",
+      "enabled_by_default": false
+    },
+    {
+      "model_name": "openai/gpt-6.2-astra",
+      "description": "OpenAI: GPT-6.2 Astra",
+      "context_window": 1050000,
+      "max_output_tokens": 128000,
+      "supports_images": true,
+      "supports_function_calling": true,
+      "supports_extended_thinking": true,
+      "supports_temperature": false,
+      "temperature_constraint": "fixed",
+      "enabled_by_default": false
+    },
+    {
+      "model_name": "openai/gpt-6.2-astra-pro",
+      "description": "OpenAI: GPT-6.2 Astra Pro",
+      "context_window": 1050000,
+      "max_output_tokens": 128000,
+      "supports_images": true,
+      "supports_function_calling": true,
+      "supports_extended_thinking": true,
+      "supports_temperature": false,
+      "temperature_constraint": "fixed",
+      "enabled_by_default": false
+    },
+    {
+      "model_name": "openai/gpt-6.2-sol",
+      "description": "OpenAI: GPT-6.2 Sol",
+      "context_window": 1050000,
+      "max_output_tokens": 128000,
+      "supports_images": true,
+      "supports_function_calling": true,
+      "supports_extended_thinking": true,
+      "supports_temperature": false,
+      "temperature_constraint": "fixed",
+      "enabled_by_default": false
+    },
+    {
+      "model_name": "openai/gpt-6.2-sol-pro",
+      "description": "OpenAI: GPT-6.2 Sol Pro",
+      "context_window": 1050000,
+      "max_output_tokens": 128000,
+      "supports_images": true,
+      "supports_function_calling": true,
+      "supports_extended_thinking": true,
+      "supports_temperature": false,
+      "temperature_constraint": "fixed",
+      "enabled_by_default": false
+    },
+    {
+      "model_name": "openai/gpt-6.3-astra",
+      "description": "OpenAI: GPT-6.3 Astra",
+      "context_window": 1050000,
+      "max_output_tokens": 128000,
+      "supports_images": true,
+      "supports_function_calling": true,
+      "supports_extended_thinking": true,
+      "supports_temperature": false,
+      "temperature_constraint": "fixed",
+      "enabled_by_default": false
+    },
+    {
+      "model_name": "qwen/qwen4-35b-a3b",
+      "description": "Qwen: Qwen4 35B A3B",
+      "context_window": 1048576,
+      "max_output_tokens": 65536,
+      "supports_images": true,
+      "supports_function_calling": true,
+      "supports_extended_thinking": true,
+      "enabled_by_default": false
+    },
+    {
+      "model_name": "radixark/daisyrose-27b",
+      "description": "RadixArk: DaisyRose 27B",
+      "context_window": 262144,
+      "max_output_tokens": 235929,
+      "supports_images": true,
+      "supports_function_calling": true,
+      "supports_extended_thinking": true,
+      "enabled_by_default": false
+    },
+    {
+      "model_name": "stepfun/step-5",
+      "description": "StepFun: Step 5",
+      "context_window": 1048576,
+      "max_output_tokens": 64000,
+      "supports_images": true,
+      "supports_function_calling": true,
+      "supports_extended_thinking": true,
+      "enabled_by_default": false
+    },
+    {
+      "model_name": "tencent/hy4-flash",
+      "description": "Tencent: Hy4 flash",
+      "context_window": 1048576,
+      "max_output_tokens": 65536,
+      "supports_images": true,
+      "supports_function_calling": true,
+      "supports_extended_thinking": true,
+      "enabled_by_default": false
+    },
+    {
+      "model_name": "thinkingmachines/inkling-2-mini",
+      "description": "Thinking Machines: Inkling 2 Mini",
+      "context_window": 1048576,
+      "max_output_tokens": 943718,
+      "supports_images": true,
+      "supports_function_calling": true,
+      "supports_extended_thinking": true,
+      "enabled_by_default": false
+    },
+    {
+      "model_name": "tngtech/deepseek-r1t2-chimera",
+      "description": "TNG: DeepSeek R1T2 Chimera",
+      "context_window": 131072,
+      "max_output_tokens": 32768,
+      "supports_images": false,
+      "supports_function_calling": false,
+      "supports_extended_thinking": true,
+      "enabled_by_default": false
+    },
+    {
+      "model_name": "upstage/solar-mini-4-5",
+      "description": "Upstage: Solar Mini 4.5",
+      "context_window": 524288,
+      "max_output_tokens": 131072,
+      "supports_images": false,
+      "supports_function_calling": true,
+      "supports_extended_thinking": true,
+      "enabled_by_default": false
+    },
+    {
+      "model_name": "upstage/solar-pro-4-contributor",
+      "description": "Upstage: Solar Pro 4 Contributor",
+      "context_window": 524288,
+      "max_output_tokens": 131072,
+      "supports_images": false,
+      "supports_function_calling": true,
+      "supports_extended_thinking": true,
+      "enabled_by_default": false
+    },
+    {
+      "model_name": "xiaomi/mimo-v2.6-flash-mopd",
+      "description": "Xiaomi: MiMo-V2.6-Flash-MOPD",
+      "context_window": 1048576,
+      "max_output_tokens": 32768,
+      "supports_images": true,
+      "supports_function_calling": true,
+      "supports_extended_thinking": true,
+      "enabled_by_default": false
+    },
+    {
+      "model_name": "z-ai/glm-5.4",
+      "description": "Z.ai: GLM 5.4",
+      "context_window": 1048576,
+      "max_output_tokens": 943718,
       "supports_images": true,
       "supports_function_calling": true,
       "supports_extended_thinking": true,

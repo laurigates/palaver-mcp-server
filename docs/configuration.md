@@ -82,7 +82,7 @@ DEFAULT_MODEL=auto  # Claude picks best model for each task (recommended)
   |----------|-----------------|-----------------|
   | OpenAI | `gpt-6-astra`, `gpt-6.1-sol`, `gpt-6-sol`, `gpt-6-luna`, `gpt-5.6-sol`, `gpt-5.6-terra`, `gpt-5.6-luna`, `gpt-5.5-pro`, `gpt-5.5`, `gpt-5.3-codex`, `gpt-5.3-codex-spark`, `gpt-5.2`, `gpt-5.2-pro`, `gpt-5`, `gpt-5-mini`, `gpt-5-nano`, `gpt-4.1`, `o3`, `o3-pro` | `astra`, `gpt6`, `sol`, `gpt6.1`, `luna`, `terra`, `gpt5.6`, `5.6`, `codex`, `codex-5.3`, `codex-spark`, `gpt5.2`, `5.2`, `gpt5pro`, `mini`, `nano`, `o3pro` |
   | Gemini | `gemini-4-argon`, `gemini-3.8-flash`, `gemini-3.7-flash`, `gemini-3.6-flash`, `gemini-3.5-flash`, `gemini-3.5-flash-lite`, `gemini-3.1-pro-preview`, `gemini-2.5-pro`, `gemini-2.5-flash` | `flash`, `flash3.8`, `flash3.7`, `flash-lite`, `pro`, `gemini-pro`, `argon`, `pro3.1`, `flash2.5` |
-  | OpenCode Go | `glm-5.3`, `qwen3.8-max`, `mimo-v2.6-pro`, `deepseek-v4-pro`, `deepseek-v4.1-flash`, `kimi-k2.7-code`, `minimax-m3`, … (13 models) | `glm`, `glm-flash`, `qwen`, `qwen-flash`, `mimo`, `mimo-flash`, `deepseek`, `deepseek-flash`, `kimi`, `minimax` |
+  | OpenCode Go | `glm-5.3`, `qwen3.8-max`, `mimo-v2.6-pro`, `deepseek-v4-pro`, `deepseek-v4.1-flash`, `kimi-k3`, `minimax-m3`, … (11 models) | `glm`, `glm-flash`, `qwen`, `qwen-flash`, `mimo`, `mimo-flash`, `deepseek`, `deepseek-flash`, `kimi`, `minimax` |
   | OpenRouter | See `conf/openrouter_models.json` for the continually evolving catalogue | e.g., `opus`, `sonnet`, `flash`, `pro`, `mistral` |
   | Custom | User-managed entries such as `llama3.2` | Define your own aliases per entry |
 
@@ -178,7 +178,7 @@ OPENAI_ALLOWED_MODELS=gpt-5.3-codex-spark,gpt-5-mini,gpt-5.6-terra,mini
 GOOGLE_ALLOWED_MODELS=flash,pro
 
 # OpenCode Go model restrictions
-OPENCODE_GO_ALLOWED_MODELS=glm-5.2,deepseek-v4-pro,deepseek-v4.1-flash
+OPENCODE_GO_ALLOWED_MODELS=glm-5.3,deepseek-v4-pro,deepseek-v4.1-flash
 
 # OpenRouter model restrictions (affects models via custom provider)
 OPENROUTER_ALLOWED_MODELS=opus,sonnet,mistral

@@ -18,9 +18,10 @@ back to the rendered history.
 from __future__ import annotations
 
 import os
+from collections.abc import Callable
 from typing import Any
 
-from utils.conversation_memory import ThreadContext
+from utils.conversation_memory import ThreadContext, _compaction_start
 
 MESSAGE_HISTORY_ENV = "PAL_MESSAGE_HISTORY"
 #: model_metadata key holding the user message exactly as it was sent for that reply.
@@ -33,11 +34,22 @@ def message_history_enabled(provider: Any) -> bool:
     return bool(getattr(provider, "SUPPORTS_MESSAGE_HISTORY", False))
 
 
-def build_history_messages(context: ThreadContext, *, tool_name: str) -> list[dict[str, str]] | None:
+def build_history_messages(
+    context: ThreadContext,
+    *,
+    tool_name: str,
+    history_budget: int | None = None,
+    estimate_tokens: Callable[[str], int] | None = None,
+) -> list[dict[str, str]] | None:
     """The thread's earlier exchanges as ``user``/``assistant`` messages, or None to fall back.
 
     The last user turn (the request being answered) is not included: the caller
     sends it as the new input.
+
+    With ``history_budget`` and ``estimate_tokens``, the oldest exchanges are
+    compacted away by ``_compaction_start``, the same replayed rule the rendered
+    history uses (#195, #283). An exchange (sent prompt plus reply) is dropped
+    whole, and between compactions each request still extends the previous one.
     """
     if context.parent_thread_id:
         return None
@@ -51,4 +63,11 @@ def build_history_messages(context: ThreadContext, *, tool_name: str) -> list[di
             return None
         messages.append({"role": "user", "content": sent})
         messages.append({"role": "assistant", "content": reply.content})
-    return messages
+    if history_budget is None or estimate_tokens is None:
+        return messages
+    exchange_tokens = [
+        estimate_tokens(messages[i]["content"]) + estimate_tokens(messages[i + 1]["content"])
+        for i in range(0, len(messages), 2)
+    ]
+    start = _compaction_start(exchange_tokens, history_budget)
+    return messages[2 * start :]

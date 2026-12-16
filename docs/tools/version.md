@@ -27,6 +27,7 @@ The tool provides:
 - Build timestamp and commit information
 - MCP protocol version compatibility
 - Python runtime version
+- Latest `palaver-mcp-server` release on PyPI, and whether an update is available
 
 **Configuration Summary:**
 - Active providers and their status

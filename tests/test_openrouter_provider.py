@@ -58,10 +58,10 @@ class TestOpenRouterProvider:
         provider = OpenRouterProvider(api_key="test-key")
 
         # Test with a model in the registry (using alias)
-        caps = provider.get_capabilities("o3")
+        caps = provider.get_capabilities("codex")
         assert caps.provider == ProviderType.OPENROUTER
-        assert caps.model_name == "openai/o3"  # Resolved name
-        assert caps.friendly_name == "OpenRouter (openai/o3)"
+        assert caps.model_name == "openai/gpt-5.3-codex"  # Resolved name
+        assert caps.friendly_name == "OpenRouter (openai/gpt-5.3-codex)"
 
         # Test with a model not in registry - should raise error
         with pytest.raises(ValueError, match="Unsupported model 'unknown-model' for provider openrouter"):
@@ -88,11 +88,9 @@ class TestOpenRouterProvider:
         assert provider._resolve_model_name("sonnet4.6") == "anthropic/claude-sonnet-4.6"
         assert provider._resolve_model_name("sonnet4.5") == "anthropic/claude-sonnet-4.5"
         assert provider._resolve_model_name("sonnet4.1") == "anthropic/claude-sonnet-5"
-        assert provider._resolve_model_name("o3") == "openai/o3"
-        assert provider._resolve_model_name("o3-mini") == "openai/o3-mini"
-        assert provider._resolve_model_name("o3mini") == "openai/o3-mini"
-        assert provider._resolve_model_name("o4-mini") == "openai/o4-mini"
-        assert provider._resolve_model_name("o4-mini") == "openai/o4-mini"
+        assert provider._resolve_model_name("codex") == "openai/gpt-5.3-codex"
+        assert provider._resolve_model_name("codex-mini") == "openai/gpt-5.1-codex-mini"
+        assert provider._resolve_model_name("terra") == "openai/gpt-5.6-terra"
         assert provider._resolve_model_name("haiku") == "anthropic/claude-haiku-4.5"
         assert provider._resolve_model_name("haiku4.5") == "anthropic/claude-haiku-4.5"
         assert provider._resolve_model_name("haiku3.5") == "anthropic/claude-haiku-4.5"
@@ -106,7 +104,7 @@ class TestOpenRouterProvider:
         # Test case-insensitive
         assert provider._resolve_model_name("OPUS") == "anthropic/claude-opus-5"
         assert provider._resolve_model_name("SONNET") == "anthropic/claude-sonnet-5"
-        assert provider._resolve_model_name("O3") == "openai/o3"
+        assert provider._resolve_model_name("CODEX") == "openai/gpt-5.3-codex"
         assert provider._resolve_model_name("Mistral") == "mistralai/mistral-large-2512"
 
         # Test direct model names (should pass through unchanged)
@@ -298,13 +296,13 @@ class TestOpenRouterRegistry:
         models = registry.list_models()
         assert len(models) > 0
         assert "anthropic/claude-opus-4.1" in models
-        assert "openai/o3" in models
+        assert "openai/gpt-5.3-codex" in models
 
         # Should have loaded aliases
         aliases = registry.list_aliases()
         assert len(aliases) > 0
         assert "opus" in aliases
-        assert "o3" in aliases
+        assert "codex" in aliases
         assert "sonnet" in aliases
 
     def test_registry_capabilities(self):

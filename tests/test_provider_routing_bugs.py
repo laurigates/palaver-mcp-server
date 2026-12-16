@@ -92,7 +92,7 @@ class TestProviderRoutingBugs:
             )
 
             # Test common aliases that should all route to OpenRouter
-            test_models = ["flash", "pro", "o3", "o3-mini", "o4-mini"]
+            test_models = ["flash", "pro", "codex", "codex-mini", "terra"]
             for model_name in test_models:
                 provider = tool.get_model_provider(model_name)
                 assert provider is not None, f"Should find provider for '{model_name}'"
@@ -261,7 +261,7 @@ class TestOpenRouterAliasRestrictions:
             os.environ.pop("GEMINI_API_KEY", None)
             os.environ.pop("OPENAI_API_KEY", None)
             os.environ["OPENROUTER_API_KEY"] = "test-key"
-            os.environ["OPENROUTER_ALLOWED_MODELS"] = "o3-mini,pro,gpt4.1,flash,o4-mini,o3"  # User's exact config
+            os.environ["OPENROUTER_ALLOWED_MODELS"] = "codex-mini,pro,gpt4.1,flash,terra,codex"  # User's config shape
 
             # Register OpenRouter provider
             from providers.openrouter import OpenRouterProvider
@@ -273,19 +273,19 @@ class TestOpenRouterAliasRestrictions:
 
             # ASSERTION: Should have models available, not 0
             assert len(available_models) > 0, (
-                f"Expected models available with alias restrictions 'o3-mini,pro,gpt4.1,flash,o4-mini,o3', "
+                f"Expected models available with alias restrictions 'codex-mini,pro,gpt4.1,flash,terra,codex', "
                 f"but got {len(available_models)} models. Available: {list(available_models.keys())}"
             )
 
             # Expected aliases that should resolve to models:
-            # o3-mini -> openai/o3-mini
-            # pro -> google/gemini-2.5-pro
-            # flash -> google/gemini-2.5-flash
-            # o4-mini -> openai/o4-mini
-            # o3 -> openai/o3
+            # codex-mini -> openai/gpt-5.1-codex-mini
+            # pro -> google/gemini-4-argon
+            # flash -> google/gemini-3.8-flash
+            # terra -> openai/gpt-5.6-terra
+            # codex -> openai/gpt-5.3-codex
             # gpt4.1 -> should not exist (expected to be filtered out)
 
-            expected_models = {"o3-mini", "pro", "flash", "o4-mini", "o3"}
+            expected_models = {"codex-mini", "pro", "flash", "terra", "codex"}
 
             available_model_names = set(available_models.keys())
 
@@ -327,7 +327,7 @@ class TestOpenRouterAliasRestrictions:
             os.environ.pop("GEMINI_API_KEY", None)
             os.environ.pop("OPENAI_API_KEY", None)
             os.environ["OPENROUTER_API_KEY"] = "test-key"
-            os.environ["OPENROUTER_ALLOWED_MODELS"] = "o3-mini,anthropic/claude-opus-4.1,flash"
+            os.environ["OPENROUTER_ALLOWED_MODELS"] = "codex-mini,anthropic/claude-opus-4.1,flash"
 
             # Register OpenRouter provider
             from providers.openrouter import OpenRouterProvider
@@ -338,8 +338,8 @@ class TestOpenRouterAliasRestrictions:
             available_models = ModelProviderRegistry.get_available_models(respect_restrictions=True)
 
             expected_models = {
-                "o3-mini",  # alias
-                "openai/o3-mini",  # canonical
+                "codex-mini",  # alias
+                "openai/gpt-5.1-codex-mini",  # canonical
                 "anthropic/claude-opus-4.1",  # full name
                 "flash",  # alias
                 "google/gemini-3.8-flash",  # canonical

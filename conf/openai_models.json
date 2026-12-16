@@ -1,7 +1,7 @@
 {
   "_README": {
     "description": "Model metadata for native OpenAI API access.",
-    "documentation": "https://github.com/BeehiveInnovations/pal-mcp-server/blob/main/docs/custom_models.md",
+    "documentation": "https://github.com/laurigates/palaver-mcp-server/blob/main/docs/custom_models.md",
     "usage": "Models listed here are exposed directly through the OpenAI provider. Aliases are case-insensitive.",
     "field_notes": "Matches providers/shared/model_capabilities.py.",
     "field_descriptions": {
@@ -626,6 +626,122 @@
       "supports_images": true,
       "supports_function_calling": true,
       "supports_extended_thinking": true,
+      "enabled_by_default": false
+    },
+    {
+      "model_name": "gpt-6-astra-healthcare",
+      "description": "GPT-6 Astra Healthcare",
+      "context_window": 1050000,
+      "max_output_tokens": 128000,
+      "supports_images": true,
+      "supports_function_calling": true,
+      "supports_extended_thinking": true,
+      "supports_temperature": false,
+      "temperature_constraint": "fixed",
+      "enabled_by_default": false
+    },
+    {
+      "model_name": "gpt-6-luna-healthcare",
+      "description": "GPT-6 Luna Healthcare",
+      "context_window": 1050000,
+      "max_output_tokens": 128000,
+      "supports_images": true,
+      "supports_function_calling": true,
+      "supports_extended_thinking": true,
+      "enabled_by_default": false
+    },
+    {
+      "model_name": "gpt-6.1-sol-healthcare",
+      "description": "GPT-6.1 Sol Healthcare",
+      "context_window": 1050000,
+      "max_output_tokens": 128000,
+      "supports_images": true,
+      "supports_function_calling": true,
+      "supports_extended_thinking": true,
+      "supports_temperature": false,
+      "temperature_constraint": "fixed",
+      "enabled_by_default": false
+    },
+    {
+      "model_name": "gpt-6.1-terra-healthcare",
+      "description": "GPT-6.1 Terra Healthcare",
+      "context_window": 1050000,
+      "max_output_tokens": 128000,
+      "supports_images": true,
+      "supports_function_calling": true,
+      "supports_extended_thinking": true,
+      "enabled_by_default": false
+    },
+    {
+      "model_name": "gpt-6.2-astra",
+      "description": "GPT-6.2 Astra",
+      "context_window": 1050000,
+      "max_output_tokens": 128000,
+      "supports_images": true,
+      "supports_function_calling": true,
+      "supports_extended_thinking": true,
+      "supports_temperature": false,
+      "temperature_constraint": "fixed",
+      "enabled_by_default": false
+    },
+    {
+      "model_name": "gpt-6.2-astra-healthcare",
+      "description": "GPT-6.2 Astra Healthcare",
+      "context_window": 1050000,
+      "max_output_tokens": 128000,
+      "supports_images": true,
+      "supports_function_calling": true,
+      "supports_extended_thinking": true,
+      "supports_temperature": false,
+      "temperature_constraint": "fixed",
+      "enabled_by_default": false
+    },
+    {
+      "model_name": "gpt-6.2-sol",
+      "description": "GPT-6.2 Sol",
+      "context_window": 1050000,
+      "max_output_tokens": 128000,
+      "supports_images": true,
+      "supports_function_calling": true,
+      "supports_extended_thinking": true,
+      "supports_temperature": false,
+      "temperature_constraint": "fixed",
+      "enabled_by_default": false
+    },
+    {
+      "model_name": "gpt-6.2-sol-healthcare",
+      "description": "GPT-6.2 Sol Healthcare",
+      "context_window": 1050000,
+      "max_output_tokens": 128000,
+      "supports_images": true,
+      "supports_function_calling": true,
+      "supports_extended_thinking": true,
+      "supports_temperature": false,
+      "temperature_constraint": "fixed",
+      "enabled_by_default": false
+    },
+    {
+      "model_name": "gpt-6.3-astra",
+      "description": "GPT-6.3 Astra",
+      "context_window": 1050000,
+      "max_output_tokens": 128000,
+      "supports_images": true,
+      "supports_function_calling": true,
+      "supports_extended_thinking": true,
+      "supports_temperature": false,
+      "temperature_constraint": "fixed",
+      "enabled_by_default": false
+    },
+    {
+      "model_name": "gpt-6.3-astra-healthcare",
+      "description": "GPT-6.3 Astra Healthcare",
+      "context_window": 1050000,
+      "max_output_tokens": 128000,
+      "supports_images": true,
+      "supports_function_calling": true,
+      "supports_extended_thinking": true,
+      "supports_temperature": false,
+      "temperature_constraint": "fixed",
       "enabled_by_default": false
     }
   ]
