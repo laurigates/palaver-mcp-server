@@ -203,3 +203,22 @@ def test_every_provider_type_has_a_resolvable_allowlist_env_var():
         env_vars = ModelRestrictionService.env_vars_for(provider_type)
         assert env_vars, provider_type
         assert all(var.endswith("_ALLOWED_MODELS") for var in env_vars), (provider_type, env_vars)
+
+
+def test_allowlist_env_var_is_derived_from_the_provider_type():
+    """One allow-list variable per provider, named from its type (#269).
+
+    The ``ALLOWED_MODELS_ENV`` override existed for Azure alone; with Azure
+    removed nothing set it, and nothing tested the override chain. Every
+    lookup (class, registry, restriction service) now gives the derived name.
+    """
+    from providers.base import ModelProvider
+    from providers.registry import PROVIDER_CLASS_BY_TYPE, ModelProviderRegistry
+    from utils.model_restrictions import ModelRestrictionService
+
+    assert not hasattr(ModelProvider, "ALLOWED_MODELS_ENV")
+    for provider_type in ProviderType:
+        expected = (f"{provider_type.value.upper()}_ALLOWED_MODELS",)
+        assert ModelRestrictionService.env_vars_for(provider_type) == expected
+        assert ModelProviderRegistry.allowed_models_env_vars(provider_type) == expected
+        assert PROVIDER_CLASS_BY_TYPE[provider_type].allowed_models_env_vars() == expected

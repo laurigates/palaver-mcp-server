@@ -4,8 +4,8 @@
 
 | Version | Supported          |
 | ------- | ------------------ |
-| 9.x.x   | :white_check_mark: |
-| < 9.0   | :x:                |
+| 13.x.x  | :white_check_mark: |
+| < 13.0  | :x:                |
 
 ## Important Disclaimer
 
@@ -24,7 +24,7 @@ PAL MCP is an open-source Model Context Protocol (MCP) server that acts as middl
 
 ### Preferred Method
 
-Use [GitHub Security Advisories](https://github.com/BeehiveInnovations/pal-mcp-server/security/advisories/new) to report vulnerabilities privately.
+Use [GitHub Security Advisories](https://github.com/laurigates/palaver-mcp-server/security/advisories/new) to report vulnerabilities privately.
 
 ### What to Include
 
