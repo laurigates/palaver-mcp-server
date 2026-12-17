@@ -30,7 +30,7 @@ class AcmeProvider(OpenAICompatibleProvider):
     API_KEY_PLACEHOLDER = "your_acme_api_key_here"  # the .env.example value to reject
     REQUIRED_ENV = ()  # non-key vars that gate activation
     OPTIONAL_ENV = ("ACME_MODELS_CONFIG_PATH",)  # honoured when present
-    ALLOWED_MODELS_ENV = ()  # empty => ACME_ALLOWED_MODELS
+    # The allow-list variable is derived: ACME_ALLOWED_MODELS
     ACCEPTS_UNLISTED_MODELS = False  # True if you serve models beyond
     # your manifest (see OpenRouter)
 ```
@@ -335,7 +335,7 @@ needs additional alias handling beyond the shared behaviour.
 - [ ] Created provider class, implementing `generate_content()`
 - [ ] Declared the metadata block: `PROVIDER_TYPE`, `FRIENDLY_NAME`, `API_KEY_ENV`,
       `API_KEY_PLACEHOLDER`, and any of `DISPLAY_NAME` / `HELP_SUMMARY` /
-      `REQUIRED_ENV` / `OPTIONAL_ENV` / `ALLOWED_MODELS_ENV` that apply
+      `REQUIRED_ENV` / `OPTIONAL_ENV` that apply
 - [ ] Appended the class to `_build_registered_provider_classes()` in `providers/registry.py`
       (list position is the priority; OpenRouter stays last)
 - [ ] `uv run pytest tests/test_provider_metadata.py` passes — the drift guards

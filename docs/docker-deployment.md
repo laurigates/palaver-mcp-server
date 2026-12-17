@@ -6,8 +6,8 @@ This guide covers deploying PAL MCP Server using Docker and Docker Compose for p
 
 1. **Clone the repository**:
    ```bash
-   git clone https://github.com/BeehiveInnovations/pal-mcp-server.git
-   cd pal-mcp-server
+   git clone https://github.com/laurigates/palaver-mcp-server.git
+   cd palaver-mcp-server
    ```
 
 2. **Configure environment variables**:

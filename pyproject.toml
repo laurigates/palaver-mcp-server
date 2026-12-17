@@ -52,12 +52,11 @@ include = ["tools*", "providers*", "systemprompts*", "utils*", "conf*", "clink*"
 [tool.setuptools]
 py-modules = ["server", "config"]
 
+# Keyed per package: globs resolve relative to the package directory, so a
+# "*" key with "conf/..." paths matched nothing (#275).
 [tool.setuptools.package-data]
-"*" = [
-    "conf/*.json",
-    "conf/cli_clients/*.json",
-    "systemprompts/clink/*.txt",
-]
+conf = ["*.json", "cli_clients/*.json"]
+systemprompts = ["clink/*.txt"]
 
 [tool.setuptools.data-files]
 "conf" = [

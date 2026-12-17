@@ -14,6 +14,9 @@ from .shared import (
     RangeTemperatureConstraint,
 )
 
+#: Sent as HTTP-Referer unless OPENROUTER_REFERER overrides it; OpenRouter attributes usage by it.
+DEFAULT_REFERER = "https://github.com/laurigates/palaver-mcp-server"
+
 
 class OpenRouterProvider(OpenAICompatibleProvider):
     """Client for OpenRouter's multi-model aggregation service.
@@ -42,8 +45,7 @@ class OpenRouterProvider(OpenAICompatibleProvider):
 
     # Custom headers required by OpenRouter
     DEFAULT_HEADERS = {
-        "HTTP-Referer": get_env("OPENROUTER_REFERER", "https://github.com/BeehiveInnovations/pal-mcp-server")
-        or "https://github.com/BeehiveInnovations/pal-mcp-server",
+        "HTTP-Referer": get_env("OPENROUTER_REFERER", DEFAULT_REFERER) or DEFAULT_REFERER,
         "X-Title": get_env("OPENROUTER_TITLE", "PAL MCP Server") or "PAL MCP Server",
     }
 
