@@ -34,6 +34,7 @@ Regardless of your default configuration, you can specify models per request:
 | Model | Provider | Context | Strengths | Auto Mode Usage |
 |-------|----------|---------|-----------|------------------|
 | **`pro`** (resolves to `gemini-4-argon`) | Google | 1M tokens | Extended thinking — see [Thinking Modes](#thinking-modes), deep analysis | Complex architecture, security reviews, deep debugging |
+| **`helium`** (resolves to `gemini-helium`) | Google | 1M tokens | Fast coding and agentic tool use, minimal to high thinking | Subagent-style work, everyday coding |
 | **`flash`** (resolves to `gemini-3.8-flash`) | Google | 1M tokens | Fast responses with extended thinking — see [Thinking Modes](#thinking-modes) | Quick checks, formatting, simple analysis |
 | **`flashlite`** (resolves to `gemini-3.5-flash-lite`) | Google | 1M tokens | Lightweight model, supports extended thinking — see [Thinking Modes](#thinking-modes) | Fast, high-volume text/image processing |
 | **`o3`** | OpenAI | 200K tokens | Strong logical reasoning | Debugging logic errors, systematic analysis |

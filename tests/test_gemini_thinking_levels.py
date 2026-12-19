@@ -165,3 +165,36 @@ class TestGemini4ArgonRegistry:
             ToolModelCategory.EXTENDED_REASONING, ["gemini-2.5-pro", "gemini-3.1-pro-preview", "gemini-3.8-flash"]
         )
         assert preferred == "gemini-3.1-pro-preview"
+
+
+class TestGeminiHeliumRegistry:
+    """Gemini Helium (2026-12-18) is the first Gemini id with no generation number,
+    so thinking control cannot be inferred from ``gemini-<N>`` in the name."""
+
+    def test_helium_is_enabled_with_catalog_limits(self):
+        provider = _provider()
+        capabilities = provider.get_capabilities("helium")
+        assert capabilities.model_name == "gemini-helium"
+        assert capabilities.context_window == 1048576
+        assert capabilities.max_output_tokens == 65536
+        assert capabilities.supported_thinking_levels == ["minimal", "low", "medium", "high"]
+
+    def test_helium_minimal_sends_minimal_thinking_level(self):
+        provider = _provider()
+        capabilities = provider.get_capabilities("gemini-helium")
+        config = provider._thinking_config("gemini-helium", "minimal", capabilities)
+        assert config is not None
+        assert config.thinking_level == types.ThinkingLevel.MINIMAL
+        assert config.thinking_budget is None
+
+    def test_unnumbered_model_with_recorded_levels_uses_thinking_level(self):
+        """A recorded level set selects thinking_level even when the id carries no generation number."""
+        provider = _provider()
+        config = provider._thinking_config(
+            "gemini-helium",
+            "max",
+            _capabilities("gemini-helium", supported_thinking_levels=["low", "high"]),
+        )
+        assert config is not None
+        assert config.thinking_level == types.ThinkingLevel.HIGH
+        assert config.thinking_budget is None
