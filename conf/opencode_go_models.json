@@ -435,6 +435,26 @@
       "supports_temperature": false,
       "temperature_constraint": "fixed",
       "enabled_by_default": false
+    },
+    {
+      "model_name": "deepseek-v4.1-flash-fast",
+      "description": "DeepSeek V4.1 Flash 1214 Fast",
+      "context_window": 1000000,
+      "max_output_tokens": 384000,
+      "supports_images": true,
+      "supports_function_calling": true,
+      "supports_extended_thinking": true,
+      "enabled_by_default": false
+    },
+    {
+      "model_name": "muse-ember-1.1",
+      "description": "Muse Ember 1.1",
+      "context_window": 1048576,
+      "max_output_tokens": 270000,
+      "supports_images": true,
+      "supports_function_calling": true,
+      "supports_extended_thinking": true,
+      "enabled_by_default": false
     }
   ]
 }

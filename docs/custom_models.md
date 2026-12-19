@@ -55,6 +55,7 @@ The curated defaults in `conf/openrouter_models.json` include popular entries su
 | `haiku` | `anthropic/claude-haiku-4.5` | Fast Claude option with vision |
 | `pro`, `gemini`, `argon` | `google/gemini-4-argon` | Flagship Gemini reasoning model with extended thinking |
 | `gemini3` | `google/gemini-3.1-pro-preview` | Previous-generation Gemini Pro |
+| `helium` | `google/gemini-helium` | Fast Gemini for coding and agentic tool use |
 | `flash`, `gemini-flash` | `google/gemini-3.8-flash` | Ultra-fast multimodal Gemini |
 | `mistral`, `mistral-large` | `mistralai/mistral-large-2512` | Frontier Mistral (Large 3) with vision |
 | `llama`, `llama3` | `meta-llama/llama-3.3-70b-instruct` | Large open-weight text model |

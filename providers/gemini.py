@@ -214,9 +214,11 @@ class GeminiModelProvider(RegistryBackedProviderMixin, ModelProvider):
         self, resolved_model_name: str, thinking_mode: str, model_config: ModelCapabilities | None
     ) -> types.ThinkingConfig | None:
         """Map a PAL thinking mode onto the control this model generation accepts."""
+        # A recorded level set means the model takes thinking_level, whatever its
+        # id looks like: gemini-helium carries no generation number to match.
+        supported_levels = model_config.supported_thinking_levels if model_config else None
         generation = _GEMINI_GENERATION.match(resolved_model_name)
-        if generation and int(generation.group(1)) >= 3:
-            supported_levels = model_config.supported_thinking_levels if model_config else None
+        if supported_levels or (generation and int(generation.group(1)) >= 3):
             if supported_levels:
                 level_name = self._clamp_thinking_level(thinking_mode, supported_levels)
                 if level_name is None:

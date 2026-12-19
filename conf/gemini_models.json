@@ -406,6 +406,31 @@
       "supports_function_calling": true,
       "supports_extended_thinking": true,
       "enabled_by_default": false
+    },
+    {
+      "model_name": "gemini-helium",
+      "friendly_name": "Gemini Helium",
+      "aliases": [
+        "helium"
+      ],
+      "intelligence_score": 17,
+      "description": "Gemini Helium (1M context) - Google's fast, efficient model for coding, agentic tool use and parallel subagents, with a minimal thinking level (released December 2026)",
+      "context_window": 1048576,
+      "max_output_tokens": 65536,
+      "supports_extended_thinking": true,
+      "supported_thinking_levels": [
+        "minimal",
+        "low",
+        "medium",
+        "high"
+      ],
+      "supports_system_prompts": true,
+      "supports_streaming": true,
+      "supports_function_calling": true,
+      "supports_json_mode": true,
+      "supports_images": true,
+      "supports_temperature": true,
+      "allow_code_generation": true
     }
   ]
 }
