@@ -127,13 +127,13 @@ class TestReferences:
     @pytest.mark.parametrize(
         ("text", "name", "hit"),
         [
-            ('"gpt5"', "gpt5", True),
-            ('"gpt5nano"', "gpt5", False),
-            ('"gpt5-nano"', "gpt5", False),
-            ("openai/gpt-5-nano", "openai/gpt-5", False),
-            ("use openai/gpt-5 here", "openai/gpt-5", True),
-            ("OPENAI/GPT-5", "openai/gpt-5", True),
-            ("z-ai/glm-4.5v", "z-ai/glm-4.5", False),
+            ('"fakemdl9"', "fakemdl9", True),
+            ('"fakemdl9nano"', "fakemdl9", False),
+            ('"fakemdl9-nano"', "fakemdl9", False),
+            ("vendorq/fake-9-nano", "vendorq/fake-9", False),
+            ("use vendorq/fake-9 here", "vendorq/fake-9", True),
+            ("VENDORQ/FAKE-9", "vendorq/fake-9", True),
+            ("vendorq/fake-4.5v", "vendorq/fake-4.5", False),
         ],
     )
     def test_whole_token_matching(self, text, name, hit):
@@ -213,3 +213,13 @@ def test_repo_config_round_trips_in_the_format_prune_writes():
     formatting ever differs, every prune PR would carry a reformat."""
     text = (REPO_ROOT / "conf" / "openrouter_models.json").read_text()
     assert json.dumps(json.loads(text), indent=2, ensure_ascii=False) + "\n" == text
+
+
+def test_this_file_names_no_configured_model():
+    """The reference scan reads every tracked file, this one included, so a
+    real model id or alias used as a fixture here would stop that model from
+    ever being pruned. Fixtures use invented ids (`v/...`, `vendorq/...`)."""
+    own = Path(__file__).read_text()
+    config = json.loads((REPO_ROOT / "conf" / "openrouter_models.json").read_text())
+    names = [n for m in config["models"] for n in (m["model_name"], *m.get("aliases", []))]
+    assert [n for n in names if prune._mentions(own, n)] == []
