@@ -54,6 +54,8 @@ Simulator options: `--list-tests`, `--individual <name>`, `--verbose`. After cod
 
 `conf/*_models.json` drifts from provider catalogs silently. `just models-audit` diffs it against OpenRouter's live list and models.dev; the `model-registry-audit` skill covers acting on the findings.
 
+The weekly `model-registry-audit.yml` acts on one class of finding itself: `scripts/prune_withdrawn_models.py` removes OpenRouter models whose withdrawal is proven (endpoints API 404 or zero endpoints, or a past `expiration_date`) and that no other tracked file names, and the resulting `fix(models)` PR auto-merges when the required checks pass. A referenced model, a future expiration or any models.dev finding stays in the report PR for a human.
+
 ## Tool surface
 
 Each capability keeps its own MCP tool name. Clients that defer schema loading (Claude Code among them) show tool names first and fetch a tool's `inputSchema` only when the agent decides to call it, so on those clients the name is the whole routing signal. A blind routing benchmark ([#91](https://github.com/laurigates/palaver-mcp-server/issues/91)) put 15 fixed requests through six candidate surfaces with names only: the 19-name surface routed 15/15, every surface that folded names behind an enum on a generic tool lost 4 to 6.5 points, and 38 of those 40 misses were the agent concluding the capability was absent and falling back to its own tools.

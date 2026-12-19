@@ -262,9 +262,18 @@ after `just models-generate`.
 
 `.github/workflows/model-registry-audit.yml` runs this audit weekly and opens
 `chore/model-registry-drift` with the report committed to
-`docs/model-audit/`. It deliberately **does not edit any config** — it stages
-the findings so a human or this skill makes the calls. Rerunning updates the
-same branch rather than stacking a new PR each Monday.
+`docs/model-audit/`. That report PR edits no config — it stages the findings
+so a human or this skill makes the calls. Rerunning updates the same branch
+rather than stacking a new PR each Monday.
+
+One class of finding it fixes itself: `scripts/prune_withdrawn_models.py`
+removes OpenRouter models whose withdrawal is proven (the per-model endpoints
+API answers 404 or lists zero endpoints, or the catalog's `expiration_date` has
+passed) and whose name and aliases no other tracked file mentions. It opens
+`chore/model-registry-prune` as a `fix(models)` PR and enables auto-merge, so
+the required checks are the gate. Its body lists every confirmed deprecation it
+left in place and why; a referenced model there is yours to remove by hand,
+with the tests that name it.
 
 To act on such a PR: check out the branch, read
 `docs/model-audit/latest-audit.txt`, and work through the sections above.
