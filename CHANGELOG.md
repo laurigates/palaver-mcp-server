@@ -2,6 +2,13 @@
 
 <!-- version list -->
 
+## [13.3.0](https://github.com/laurigates/palaver-mcp-server/compare/v13.2.0...v13.3.0) (2026-12-19)
+
+
+### Features
+
+* **models:** add Gemini Helium and nine other untriaged catalog models ([#299](https://github.com/laurigates/palaver-mcp-server/issues/299)) ([e8fd668](https://github.com/laurigates/palaver-mcp-server/commit/e8fd668fa0725353fe2206d46c4e8612c57e3721))
+
 ## [13.2.0](https://github.com/laurigates/palaver-mcp-server/compare/v13.1.0...v13.2.0) (2026-12-16)
 
 
