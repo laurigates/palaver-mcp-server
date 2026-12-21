@@ -1142,16 +1142,6 @@
       "enabled_by_default": false
     },
     {
-      "model_name": "inclusionai/ling-3.0-flash-vl",
-      "description": "inclusionAI: Ling 3.0 Flash VL OpenRouter retires this slug on 2026-12-15.",
-      "context_window": 131072,
-      "max_output_tokens": 32768,
-      "supports_images": true,
-      "supports_function_calling": true,
-      "supports_extended_thinking": true,
-      "enabled_by_default": false
-    },
-    {
       "model_name": "inference-net/schematron-v2-small",
       "description": "Inference.net: Schematron V2 Small",
       "context_window": 128000,
@@ -1252,28 +1242,8 @@
       "enabled_by_default": false
     },
     {
-      "model_name": "meta/muse-spark-1.2-contributor",
-      "description": "Meta: Muse Spark 1.2 Contributor",
-      "context_window": 1048576,
-      "max_output_tokens": 943718,
-      "supports_images": true,
-      "supports_function_calling": true,
-      "supports_extended_thinking": true,
-      "enabled_by_default": false
-    },
-    {
       "model_name": "meta/muse-spark-1.3",
       "description": "Meta: Muse Spark 1.3",
-      "context_window": 1048576,
-      "max_output_tokens": 943718,
-      "supports_images": true,
-      "supports_function_calling": true,
-      "supports_extended_thinking": true,
-      "enabled_by_default": false
-    },
-    {
-      "model_name": "meta/muse-spark-1.3-contributor",
-      "description": "Meta: Muse Spark 1.3 Contributor",
       "context_window": 1048576,
       "max_output_tokens": 943718,
       "supports_images": true,
@@ -2696,31 +2666,11 @@
       "enabled_by_default": false
     },
     {
-      "model_name": "z-ai/glm-4.5",
-      "description": "Z.ai: GLM 4.5 (shuts down on OpenRouter 2026-12-31; no replacement named) OpenRouter retires this slug on 2026-12-31.",
-      "context_window": 131072,
-      "max_output_tokens": 98304,
-      "supports_images": false,
-      "supports_function_calling": true,
-      "supports_extended_thinking": true,
-      "enabled_by_default": false
-    },
-    {
       "model_name": "z-ai/glm-4.5-air",
       "description": "Z.ai: GLM 4.5 Air",
       "context_window": 131072,
       "max_output_tokens": 98304,
       "supports_images": false,
-      "supports_function_calling": true,
-      "supports_extended_thinking": true,
-      "enabled_by_default": false
-    },
-    {
-      "model_name": "z-ai/glm-4.5v",
-      "description": "Z.ai: GLM 4.5V OpenRouter retires this slug on 2026-12-31.",
-      "context_window": 65536,
-      "max_output_tokens": 16384,
-      "supports_images": true,
       "supports_function_calling": true,
       "supports_extended_thinking": true,
       "enabled_by_default": false
@@ -2769,16 +2719,6 @@
       "model_name": "z-ai/glm-5",
       "description": "Z.ai: GLM 5",
       "context_window": 204800,
-      "max_output_tokens": 131072,
-      "supports_images": false,
-      "supports_function_calling": true,
-      "supports_extended_thinking": true,
-      "enabled_by_default": false
-    },
-    {
-      "model_name": "z-ai/glm-5-turbo",
-      "description": "Z.ai: GLM 5 Turbo",
-      "context_window": 202752,
       "max_output_tokens": 131072,
       "supports_images": false,
       "supports_function_calling": true,
