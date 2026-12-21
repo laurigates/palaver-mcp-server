@@ -4,43 +4,32 @@
       "config_file": "openrouter_models.json",
       "label": "OpenRouter",
       "source": "openrouter",
-      "configured": 341,
+      "configured": 330,
       "error": null,
       "reason": "",
-      "catalog": 477,
-      "candidates_total": 9,
-      "candidates_shown": 9
+      "catalog": 482,
+      "candidates_total": 1,
+      "candidates_shown": 1
     },
     {
       "config_file": "gemini_models.json",
       "label": "Gemini",
       "source": "modelsdev",
-      "configured": 24,
+      "configured": 26,
       "error": null,
       "reason": "",
-      "catalog": 39,
-      "candidates_total": 1,
-      "candidates_shown": 1
+      "catalog": 37,
+      "candidates_total": 0,
+      "candidates_shown": 0
     },
     {
       "config_file": "openai_models.json",
       "label": "OpenAI",
       "source": "modelsdev",
-      "configured": 32,
+      "configured": 42,
       "error": null,
       "reason": "",
-      "catalog": 43,
-      "candidates_total": 2,
-      "candidates_shown": 2
-    },
-    {
-      "config_file": "xai_models.json",
-      "label": "xAI",
-      "source": "modelsdev",
-      "configured": 8,
-      "error": null,
-      "reason": "",
-      "catalog": 11,
+      "catalog": 41,
       "candidates_total": 0,
       "candidates_shown": 0
     },
@@ -48,21 +37,12 @@
       "config_file": "opencode_go_models.json",
       "label": "OpenCode Zen (go)",
       "source": "modelsdev",
-      "configured": 32,
+      "configured": 33,
       "error": null,
       "reason": "",
-      "catalog": 43,
-      "candidates_total": 3,
-      "candidates_shown": 3
-    },
-    {
-      "config_file": "dial_models.json",
-      "label": "DIAL",
-      "source": "unverifiable",
-      "configured": 9,
-      "error": null,
-      "reason": "enterprise aggregator, no public keyless catalog",
-      "catalog": 0
+      "catalog": 53,
+      "candidates_total": 2,
+      "candidates_shown": 2
     },
     {
       "config_file": "custom_models.json",
@@ -72,147 +52,84 @@
       "error": null,
       "reason": "user-supplied local endpoints (Ollama, vLLM)",
       "catalog": 0
-    },
-    {
-      "config_file": "azure_models.json",
-      "label": "Azure",
-      "source": "unverifiable",
-      "configured": 0,
-      "error": null,
-      "reason": "per-deployment names chosen by the operator",
-      "catalog": 0
     }
   ],
   "findings": [
     {
-      "kind": "stale",
+      "kind": "deprecated",
       "config_file": "openrouter_models.json",
-      "model_name": "deepseek/deepseek-r1-0528",
-      "detail": "max_output_tokens: configured 32,768 vs catalog 32,000",
+      "model_name": "anthropic/claude-opus-4.1",
+      "detail": "catalog sets expiration_date=2027-01-08",
       "confidence": "confirmed",
-      "field": "max_output_tokens",
-      "configured": 32768,
-      "catalog": 32000
+      "aliases": [
+        "opus4.1"
+      ],
+      "expires": "2027-01-08"
     },
     {
       "kind": "deprecated",
       "config_file": "openrouter_models.json",
-      "model_name": "openai/o3",
-      "detail": "catalog sets expiration_date=2026-12-11",
+      "model_name": "google/gemini-3.7-flash",
+      "detail": "catalog sets expiration_date=2027-01-28",
       "confidence": "confirmed",
       "aliases": [
-        "o3"
+        "flash3.7"
       ],
-      "expires": "2026-12-11"
-    },
-    {
-      "kind": "deprecated",
-      "config_file": "openrouter_models.json",
-      "model_name": "openai/o3-pro",
-      "detail": "catalog sets expiration_date=2026-12-11",
-      "confidence": "confirmed",
-      "aliases": [
-        "o3pro"
-      ],
-      "expires": "2026-12-11"
+      "expires": "2027-01-28"
     },
     {
       "kind": "deprecated",
       "config_file": "openrouter_models.json",
       "model_name": "openai/gpt-5",
-      "detail": "catalog sets expiration_date=2026-12-11",
+      "detail": "catalog sets expiration_date=2027-02-09",
       "confidence": "confirmed",
       "aliases": [
         "gpt5"
       ],
-      "expires": "2026-12-11"
-    },
-    {
-      "kind": "deprecated",
-      "config_file": "openrouter_models.json",
-      "model_name": "openai/gpt-5-mini",
-      "detail": "catalog sets expiration_date=2026-12-11",
-      "confidence": "confirmed",
-      "aliases": [
-        "gpt5mini"
-      ],
-      "expires": "2026-12-11"
+      "expires": "2027-02-09"
     },
     {
       "kind": "deprecated",
       "config_file": "openrouter_models.json",
       "model_name": "openai/gpt-5-nano",
-      "detail": "catalog sets expiration_date=2026-12-11",
+      "detail": "catalog sets expiration_date=2027-02-09",
       "confidence": "confirmed",
       "aliases": [
         "gpt5nano"
       ],
-      "expires": "2026-12-11"
-    },
-    {
-      "kind": "stale",
-      "config_file": "openrouter_models.json",
-      "model_name": "deepseek/deepseek-chat-v3-0324",
-      "detail": "max_output_tokens: configured 115,200 vs catalog 147,456",
-      "confidence": "confirmed",
-      "field": "max_output_tokens",
-      "configured": 115200,
-      "catalog": 147456
-    },
-    {
-      "kind": "stale",
-      "config_file": "openrouter_models.json",
-      "model_name": "deepseek/deepseek-v4-flash-0731",
-      "detail": "max_output_tokens: configured 384,000 vs catalog 943,718",
-      "confidence": "confirmed",
-      "field": "max_output_tokens",
-      "configured": 384000,
-      "catalog": 943718
-    },
-    {
-      "kind": "stale",
-      "config_file": "openrouter_models.json",
-      "model_name": "deepseek/deepseek-v4-flash-vision-exp",
-      "detail": "max_output_tokens: configured 943,717 vs catalog 262,144",
-      "confidence": "confirmed",
-      "field": "max_output_tokens",
-      "configured": 943717,
-      "catalog": 262144
-    },
-    {
-      "kind": "stale",
-      "config_file": "openrouter_models.json",
-      "model_name": "google/gemma-3-27b-it",
-      "detail": "max_output_tokens: configured 117,964 vs catalog 16,384",
-      "confidence": "confirmed",
-      "field": "max_output_tokens",
-      "configured": 117964,
-      "catalog": 16384
-    },
-    {
-      "kind": "stale",
-      "config_file": "openrouter_models.json",
-      "model_name": "google/gemma-3-4b-it",
-      "detail": "max_output_tokens: configured 16,384 vs catalog 117,964",
-      "confidence": "confirmed",
-      "field": "max_output_tokens",
-      "configured": 16384,
-      "catalog": 117964
-    },
-    {
-      "kind": "stale",
-      "config_file": "openrouter_models.json",
-      "model_name": "gryphe/mythomax-l2-13b",
-      "detail": "max_output_tokens: configured 3,686 vs catalog 7,372",
-      "confidence": "confirmed",
-      "field": "max_output_tokens",
-      "configured": 3686,
-      "catalog": 7372
+      "expires": "2027-02-09"
     },
     {
       "kind": "deprecated",
       "config_file": "openrouter_models.json",
-      "model_name": "meituan/longcat-2.0",
+      "model_name": "google/gemini-2.5-pro-preview",
+      "detail": "catalog sets expiration_date=2026-12-28",
+      "confidence": "confirmed",
+      "aliases": [],
+      "expires": "2026-12-28"
+    },
+    {
+      "kind": "deprecated",
+      "config_file": "openrouter_models.json",
+      "model_name": "google/gemini-3.1-flash-lite-preview",
+      "detail": "catalog sets expiration_date=2026-12-28",
+      "confidence": "confirmed",
+      "aliases": [],
+      "expires": "2026-12-28"
+    },
+    {
+      "kind": "deprecated",
+      "config_file": "openrouter_models.json",
+      "model_name": "google/gemini-3.6-flash",
+      "detail": "catalog sets expiration_date=2027-01-28",
+      "confidence": "confirmed",
+      "aliases": [],
+      "expires": "2027-01-28"
+    },
+    {
+      "kind": "deprecated",
+      "config_file": "openrouter_models.json",
+      "model_name": "inclusionai/ling-3.0-flash-vl",
       "detail": "absent from the openrouter catalog",
       "confidence": "confirmed",
       "aliases": []
@@ -220,266 +137,169 @@
     {
       "kind": "deprecated",
       "config_file": "openrouter_models.json",
-      "model_name": "meta-llama/llama-3.2-1b-instruct",
+      "model_name": "meta/muse-spark-1.2-contributor",
       "detail": "absent from the openrouter catalog",
       "confidence": "confirmed",
       "aliases": []
     },
     {
-      "kind": "stale",
+      "kind": "deprecated",
       "config_file": "openrouter_models.json",
-      "model_name": "meta-llama/llama-3.2-3b-instruct",
-      "detail": "max_output_tokens: configured 72,000 vs catalog 117,964",
+      "model_name": "meta/muse-spark-1.3-contributor",
+      "detail": "absent from the openrouter catalog",
       "confidence": "confirmed",
-      "field": "max_output_tokens",
-      "configured": 72000,
-      "catalog": 117964
-    },
-    {
-      "kind": "stale",
-      "config_file": "openrouter_models.json",
-      "model_name": "meta/muse-glimmer-30b",
-      "detail": "max_output_tokens: configured 16,384 vs catalog 117,964",
-      "confidence": "confirmed",
-      "field": "max_output_tokens",
-      "configured": 16384,
-      "catalog": 117964
-    },
-    {
-      "kind": "stale",
-      "config_file": "openrouter_models.json",
-      "model_name": "minimax/minimax-m2.5",
-      "detail": "max_output_tokens: configured 176,947 vs catalog 32,768",
-      "confidence": "confirmed",
-      "field": "max_output_tokens",
-      "configured": 176947,
-      "catalog": 32768
-    },
-    {
-      "kind": "stale",
-      "config_file": "openrouter_models.json",
-      "model_name": "minimax/minimax-m2.7",
-      "detail": "max_output_tokens: configured 176,947 vs catalog 131,072",
-      "confidence": "confirmed",
-      "field": "max_output_tokens",
-      "configured": 176947,
-      "catalog": 131072
+      "aliases": []
     },
     {
       "kind": "deprecated",
       "config_file": "openrouter_models.json",
-      "model_name": "mistralai/mistral-medium-3-5",
-      "detail": "catalog sets expiration_date=2027-01-31",
+      "model_name": "microsoft/phi-4",
+      "detail": "catalog sets expiration_date=2026-12-31",
       "confidence": "confirmed",
       "aliases": [],
-      "expires": "2027-01-31"
-    },
-    {
-      "kind": "stale",
-      "config_file": "openrouter_models.json",
-      "model_name": "mistralai/mistral-small-3.2-24b-instruct",
-      "detail": "max_output_tokens: configured 26,214 vs catalog 16,384",
-      "confidence": "confirmed",
-      "field": "max_output_tokens",
-      "configured": 26214,
-      "catalog": 16384
-    },
-    {
-      "kind": "stale",
-      "config_file": "openrouter_models.json",
-      "model_name": "nvidia/nemotron-3-ultra-550b-a55b",
-      "detail": "max_output_tokens: configured 182,520 vs catalog 16,384",
-      "confidence": "confirmed",
-      "field": "max_output_tokens",
-      "configured": 182520,
-      "catalog": 16384
+      "expires": "2026-12-31"
     },
     {
       "kind": "deprecated",
       "config_file": "openrouter_models.json",
-      "model_name": "nvidia/nemotron-3.5-content-safety",
-      "detail": "catalog sets expiration_date=2026-11-30",
+      "model_name": "mistralai/codestral-2508",
+      "detail": "catalog sets expiration_date=2026-12-31",
       "confidence": "confirmed",
       "aliases": [],
-      "expires": "2026-11-30"
+      "expires": "2026-12-31"
+    },
+    {
+      "kind": "deprecated",
+      "config_file": "openrouter_models.json",
+      "model_name": "moonshotai/kimi-k2.5",
+      "detail": "catalog sets expiration_date=2027-01-26",
+      "confidence": "confirmed",
+      "aliases": [],
+      "expires": "2027-01-26"
     },
     {
       "kind": "stale",
       "config_file": "openrouter_models.json",
       "model_name": "nvidia/nemotron-3.5-lightning",
-      "detail": "context_window: configured 262,144 vs catalog 1,048,576",
+      "detail": "context_window: configured 1,048,576 vs catalog 262,144",
       "confidence": "confirmed",
       "field": "context_window",
-      "configured": 262144,
-      "catalog": 1048576
-    },
-    {
-      "kind": "deprecated",
-      "config_file": "openrouter_models.json",
-      "model_name": "openai/gpt-5-pro",
-      "detail": "catalog sets expiration_date=2026-12-11",
-      "confidence": "confirmed",
-      "aliases": [],
-      "expires": "2026-12-11"
-    },
-    {
-      "kind": "stale",
-      "config_file": "openrouter_models.json",
-      "model_name": "openai/gpt-oss-120b",
-      "detail": "max_output_tokens: configured 65,536 vs catalog 117,964",
-      "confidence": "confirmed",
-      "field": "max_output_tokens",
-      "configured": 65536,
-      "catalog": 117964
-    },
-    {
-      "kind": "stale",
-      "config_file": "openrouter_models.json",
-      "model_name": "qwen/qwen3-next-80b-a3b-instruct",
-      "detail": "max_output_tokens: configured 16,384 vs catalog 235,929",
-      "confidence": "confirmed",
-      "field": "max_output_tokens",
-      "configured": 16384,
-      "catalog": 235929
-    },
-    {
-      "kind": "stale",
-      "config_file": "openrouter_models.json",
-      "model_name": "qwen/qwen3.5-9b",
-      "detail": "max_output_tokens: configured 40,960 vs catalog 235,929",
-      "confidence": "confirmed",
-      "field": "max_output_tokens",
-      "configured": 40960,
-      "catalog": 235929
-    },
-    {
-      "kind": "stale",
-      "config_file": "openrouter_models.json",
-      "model_name": "qwen/qwen3.8-2.4t-a95b",
-      "detail": "max_output_tokens: configured 131,072 vs catalog 65,536",
-      "confidence": "confirmed",
-      "field": "max_output_tokens",
-      "configured": 131072,
-      "catalog": 65536
-    },
-    {
-      "kind": "stale",
-      "config_file": "openrouter_models.json",
-      "model_name": "qwen/qwen3.8-27b",
-      "detail": "max_output_tokens: configured 235,929 vs catalog 131,072",
-      "confidence": "confirmed",
-      "field": "max_output_tokens",
-      "configured": 235929,
-      "catalog": 131072
-    },
-    {
-      "kind": "stale",
-      "config_file": "openrouter_models.json",
-      "model_name": "tencent/hy3",
-      "detail": "max_output_tokens: configured 128,000 vs catalog 235,929",
-      "confidence": "confirmed",
-      "field": "max_output_tokens",
-      "configured": 128000,
-      "catalog": 235929
-    },
-    {
-      "kind": "deprecated",
-      "config_file": "openrouter_models.json",
-      "model_name": "tencent/hy3-preview",
-      "detail": "absent from the openrouter catalog",
-      "confidence": "confirmed",
-      "aliases": []
-    },
-    {
-      "kind": "stale",
-      "config_file": "openrouter_models.json",
-      "model_name": "typesafe/jev-router",
-      "detail": "max_output_tokens: configured 64,000 vs catalog 128,000",
-      "confidence": "confirmed",
-      "field": "max_output_tokens",
-      "configured": 64000,
-      "catalog": 128000
-    },
-    {
-      "kind": "deprecated",
-      "config_file": "openrouter_models.json",
-      "model_name": "x-ai/grok-build-0.1",
-      "detail": "absent from the openrouter catalog",
-      "confidence": "confirmed",
-      "aliases": []
-    },
-    {
-      "kind": "stale",
-      "config_file": "openrouter_models.json",
-      "model_name": "xiaomi/mimo-v2.5-pro",
-      "detail": "context_window: configured 1,024,000 vs catalog 262,144",
-      "confidence": "confirmed",
-      "field": "context_window",
-      "configured": 1024000,
+      "configured": 1048576,
       "catalog": 262144
     },
     {
+      "kind": "deprecated",
+      "config_file": "openrouter_models.json",
+      "model_name": "openai/gpt-4.1-mini",
+      "detail": "catalog sets expiration_date=2027-01-14",
+      "confidence": "confirmed",
+      "aliases": [],
+      "expires": "2027-01-14"
+    },
+    {
+      "kind": "deprecated",
+      "config_file": "openrouter_models.json",
+      "model_name": "openai/gpt-4o-2024-05-13",
+      "detail": "catalog sets expiration_date=2027-01-13",
+      "confidence": "confirmed",
+      "aliases": [],
+      "expires": "2027-01-13"
+    },
+    {
+      "kind": "deprecated",
+      "config_file": "openrouter_models.json",
+      "model_name": "openai/gpt-audio",
+      "detail": "catalog sets expiration_date=2027-01-20",
+      "confidence": "confirmed",
+      "aliases": [],
+      "expires": "2027-01-20"
+    },
+    {
+      "kind": "deprecated",
+      "config_file": "openrouter_models.json",
+      "model_name": "openai/gpt-audio-mini",
+      "detail": "catalog sets expiration_date=2027-01-20",
+      "confidence": "confirmed",
+      "aliases": [],
+      "expires": "2027-01-20"
+    },
+    {
       "kind": "stale",
       "config_file": "openrouter_models.json",
-      "model_name": "xiaomi/mimo-v2.5-pro",
-      "detail": "max_output_tokens: configured 131,072 vs catalog 235,929",
+      "model_name": "qwen/qwen3.6-27b",
+      "detail": "max_output_tokens: configured 81,920 vs catalog 32,768",
       "confidence": "confirmed",
       "field": "max_output_tokens",
-      "configured": 131072,
-      "catalog": 235929
+      "configured": 81920,
+      "catalog": 32768
     },
     {
-      "kind": "stale",
+      "kind": "deprecated",
       "config_file": "openrouter_models.json",
-      "model_name": "xiaomi/mimo-v2.6-flash",
-      "detail": "context_window: configured 1,050,000 vs catalog 1,048,576",
+      "model_name": "thinkingmachines/inkling-small",
+      "detail": "catalog sets expiration_date=2026-12-24",
       "confidence": "confirmed",
-      "field": "context_window",
-      "configured": 1050000,
-      "catalog": 1048576
-    },
-    {
-      "kind": "stale",
-      "config_file": "openrouter_models.json",
-      "model_name": "xiaomi/mimo-v2.6-pro",
-      "detail": "context_window: configured 1,050,000 vs catalog 1,048,576",
-      "confidence": "confirmed",
-      "field": "context_window",
-      "configured": 1050000,
-      "catalog": 1048576
+      "aliases": [],
+      "expires": "2026-12-24"
     },
     {
       "kind": "deprecated",
       "config_file": "openrouter_models.json",
       "model_name": "z-ai/glm-4.5",
-      "detail": "catalog sets expiration_date=2026-12-31",
+      "detail": "absent from the openrouter catalog",
       "confidence": "confirmed",
-      "aliases": [],
-      "expires": "2026-12-31"
+      "aliases": []
     },
     {
       "kind": "deprecated",
       "config_file": "openrouter_models.json",
       "model_name": "z-ai/glm-4.5v",
-      "detail": "catalog sets expiration_date=2026-12-31",
+      "detail": "absent from the openrouter catalog",
       "confidence": "confirmed",
-      "aliases": [],
-      "expires": "2026-12-31"
+      "aliases": []
+    },
+    {
+      "kind": "stale",
+      "config_file": "openrouter_models.json",
+      "model_name": "z-ai/glm-5",
+      "detail": "max_output_tokens: configured 131,072 vs catalog 128,000",
+      "confidence": "confirmed",
+      "field": "max_output_tokens",
+      "configured": 131072,
+      "catalog": 128000
+    },
+    {
+      "kind": "deprecated",
+      "config_file": "openrouter_models.json",
+      "model_name": "z-ai/glm-5-turbo",
+      "detail": "absent from the openrouter catalog",
+      "confidence": "confirmed",
+      "aliases": []
     },
     {
       "kind": "stale",
       "config_file": "openrouter_models.json",
       "model_name": "z-ai/glm-5.1",
-      "detail": "max_output_tokens: configured 182,476 vs catalog 131,072",
+      "detail": "max_output_tokens: configured 131,072 vs catalog 128,000",
       "confidence": "confirmed",
       "field": "max_output_tokens",
-      "configured": 182476,
-      "catalog": 131072
+      "configured": 131072,
+      "catalog": 128000
     },
     {
       "kind": "stale",
       "config_file": "openrouter_models.json",
-      "model_name": "inclusionai/ling-3.1-flash",
+      "model_name": "meta/muse-ember",
+      "detail": "max_output_tokens: configured 943,718 vs catalog 524,288",
+      "confidence": "confirmed",
+      "field": "max_output_tokens",
+      "configured": 943718,
+      "catalog": 524288
+    },
+    {
+      "kind": "stale",
+      "config_file": "openrouter_models.json",
+      "model_name": "minimax/minimax-m4",
       "detail": "context_window: configured 1,000,000 vs catalog 1,048,576",
       "confidence": "confirmed",
       "field": "context_window",
@@ -489,122 +309,56 @@
     {
       "kind": "stale",
       "config_file": "openrouter_models.json",
-      "model_name": "nvidia/nemotron-3.5-super-vl",
-      "detail": "max_output_tokens: configured 235,929 vs catalog 943,718",
-      "confidence": "confirmed",
-      "field": "max_output_tokens",
-      "configured": 235929,
-      "catalog": 943718
-    },
-    {
-      "kind": "stale",
-      "config_file": "openrouter_models.json",
-      "model_name": "reflection/beam-1.0-501b-a23b",
-      "detail": "max_output_tokens: configured 943,718 vs catalog 131,072",
+      "model_name": "thinkingmachines/inkling-2-mini",
+      "detail": "max_output_tokens: configured 943,718 vs catalog 65,536",
       "confidence": "confirmed",
       "field": "max_output_tokens",
       "configured": 943718,
-      "catalog": 131072
-    },
-    {
-      "kind": "stale",
-      "config_file": "openrouter_models.json",
-      "model_name": "openrouter/auto-code",
-      "detail": "max_output_tokens: configured 64,000 vs catalog 128,000",
-      "confidence": "confirmed",
-      "field": "max_output_tokens",
-      "configured": 64000,
-      "catalog": 128000
+      "catalog": 65536
     },
     {
       "kind": "missing",
       "config_file": "openrouter_models.json",
-      "model_name": "thinkingmachines/inkling-2-mini",
-      "detail": "live in catalog (released/created 1795227585), not configured",
-      "confidence": "review",
-      "context_window": 1048576,
-      "max_output_tokens": 65536,
-      "released": 1795227585
-    },
-    {
-      "kind": "missing",
-      "config_file": "openrouter_models.json",
-      "model_name": "radixark/daisyrose-27b",
-      "detail": "live in catalog (released/created 1795222188), not configured",
-      "confidence": "review",
-      "context_window": 262144,
-      "max_output_tokens": 235929,
-      "released": 1795222188
-    },
-    {
-      "kind": "missing",
-      "config_file": "openrouter_models.json",
-      "model_name": "mistralai/pixtral-large-2502",
-      "detail": "live in catalog (released/created 1795135865), not configured",
-      "confidence": "review",
-      "context_window": 128000,
-      "max_output_tokens": 102400,
-      "released": 1795135865
-    },
-    {
-      "kind": "missing",
-      "config_file": "openrouter_models.json",
-      "model_name": "google/gemini-4-neon",
-      "detail": "live in catalog (released/created 1795006977), not configured",
+      "model_name": "meta/muse-glimmer-1.5",
+      "detail": "live in catalog (released/created 1797630757), not configured",
       "confidence": "review",
       "context_window": 1048576,
       "max_output_tokens": 943718,
-      "released": 1795006977
+      "released": 1797630757
     },
     {
-      "kind": "missing",
-      "config_file": "openrouter_models.json",
-      "model_name": "openai/gpt-6.2-astra-pro",
-      "detail": "live in catalog (released/created 1794938432), not configured",
+      "kind": "deprecated",
+      "config_file": "gemini_models.json",
+      "model_name": "gemini-3.7-flash",
+      "detail": "catalog sets status=deprecated",
       "confidence": "review",
-      "context_window": 1050000,
-      "max_output_tokens": 128000,
-      "released": 1794938432
+      "aliases": [
+        "flash3.7"
+      ]
     },
     {
-      "kind": "missing",
-      "config_file": "openrouter_models.json",
-      "model_name": "openai/gpt-6.2-astra",
-      "detail": "live in catalog (released/created 1794938423), not configured",
+      "kind": "deprecated",
+      "config_file": "gemini_models.json",
+      "model_name": "gemini-3.5-flash",
+      "detail": "catalog sets status=deprecated",
       "confidence": "review",
-      "context_window": 1050000,
-      "max_output_tokens": 128000,
-      "released": 1794938423
+      "aliases": [
+        "flash3.5"
+      ]
     },
     {
-      "kind": "missing",
-      "config_file": "openrouter_models.json",
-      "model_name": "openai/gpt-6.2-sol-pro",
-      "detail": "live in catalog (released/created 1794938409), not configured",
+      "kind": "deprecated",
+      "config_file": "gemini_models.json",
+      "model_name": "gemini-4-argon",
+      "detail": "catalog sets status=deprecated",
       "confidence": "review",
-      "context_window": 1050000,
-      "max_output_tokens": 128000,
-      "released": 1794938409
-    },
-    {
-      "kind": "missing",
-      "config_file": "openrouter_models.json",
-      "model_name": "openai/gpt-6.2-sol",
-      "detail": "live in catalog (released/created 1794938371), not configured",
-      "confidence": "review",
-      "context_window": 1050000,
-      "max_output_tokens": 128000,
-      "released": 1794938371
-    },
-    {
-      "kind": "missing",
-      "config_file": "openrouter_models.json",
-      "model_name": "tencent/hy4-flash",
-      "detail": "live in catalog (released/created 1794838706), not configured",
-      "confidence": "review",
-      "context_window": 1048576,
-      "max_output_tokens": 65536,
-      "released": 1794838706
+      "aliases": [
+        "pro",
+        "gemini-pro",
+        "argon",
+        "gemini4",
+        "gemini-4"
+      ]
     },
     {
       "kind": "stale",
@@ -617,14 +371,44 @@
       "catalog": 32768
     },
     {
-      "kind": "missing",
+      "kind": "deprecated",
       "config_file": "gemini_models.json",
-      "model_name": "gemini-4-neon",
-      "detail": "live in catalog (released/created 2026-11-18), not configured",
+      "model_name": "gemini-2.5-pro",
+      "detail": "catalog sets status=deprecated",
       "confidence": "review",
-      "context_window": 1048576,
-      "max_output_tokens": 65536,
-      "released": "2026-11-18"
+      "aliases": [
+        "gemini-pro-2.5"
+      ]
+    },
+    {
+      "kind": "deprecated",
+      "config_file": "gemini_models.json",
+      "model_name": "gemini-2.5-flash",
+      "detail": "catalog sets status=deprecated",
+      "confidence": "review",
+      "aliases": [
+        "flash2.5"
+      ]
+    },
+    {
+      "kind": "stale",
+      "config_file": "gemini_models.json",
+      "model_name": "lyria-3-clip-preview",
+      "detail": "context_window: configured 1,048,576 vs catalog 131,072",
+      "confidence": "review",
+      "field": "context_window",
+      "configured": 1048576,
+      "catalog": 131072
+    },
+    {
+      "kind": "stale",
+      "config_file": "gemini_models.json",
+      "model_name": "lyria-3-pro-preview",
+      "detail": "context_window: configured 1,048,576 vs catalog 131,072",
+      "confidence": "review",
+      "field": "context_window",
+      "configured": 1048576,
+      "catalog": 131072
     },
     {
       "kind": "deprecated",
@@ -668,7 +452,7 @@
       "kind": "deprecated",
       "config_file": "openai_models.json",
       "model_name": "gpt-5",
-      "detail": "catalog sets status=deprecated",
+      "detail": "absent from the modelsdev catalog",
       "confidence": "review",
       "aliases": [
         "gpt5",
@@ -679,7 +463,7 @@
       "kind": "deprecated",
       "config_file": "openai_models.json",
       "model_name": "gpt-5-mini",
-      "detail": "catalog sets status=deprecated",
+      "detail": "absent from the modelsdev catalog",
       "confidence": "review",
       "aliases": [
         "gpt5-mini",
@@ -691,7 +475,7 @@
       "kind": "deprecated",
       "config_file": "openai_models.json",
       "model_name": "gpt-5-nano",
-      "detail": "catalog sets status=deprecated",
+      "detail": "absent from the modelsdev catalog",
       "confidence": "review",
       "aliases": [
         "gpt5nano",
@@ -703,7 +487,7 @@
       "kind": "deprecated",
       "config_file": "openai_models.json",
       "model_name": "o3",
-      "detail": "catalog sets status=deprecated",
+      "detail": "absent from the modelsdev catalog",
       "confidence": "review",
       "aliases": []
     },
@@ -711,7 +495,7 @@
       "kind": "deprecated",
       "config_file": "openai_models.json",
       "model_name": "o3-pro",
-      "detail": "catalog sets status=deprecated",
+      "detail": "absent from the modelsdev catalog",
       "confidence": "review",
       "aliases": [
         "o3pro"
@@ -771,7 +555,7 @@
       "kind": "deprecated",
       "config_file": "openai_models.json",
       "model_name": "gpt-5-pro",
-      "detail": "catalog sets status=deprecated",
+      "detail": "absent from the modelsdev catalog",
       "confidence": "review",
       "aliases": []
     },
@@ -784,67 +568,51 @@
       "aliases": []
     },
     {
-      "kind": "missing",
+      "kind": "deprecated",
       "config_file": "openai_models.json",
-      "model_name": "gpt-6.2-astra",
-      "detail": "live in catalog (released/created 2026-11-17), not configured",
+      "model_name": "gpt-daybreak-blue-latest",
+      "detail": "catalog sets status=deprecated",
       "confidence": "review",
-      "context_window": 1050000,
-      "max_output_tokens": 128000,
-      "released": "2026-11-17"
-    },
-    {
-      "kind": "missing",
-      "config_file": "openai_models.json",
-      "model_name": "gpt-6.2-sol",
-      "detail": "live in catalog (released/created 2026-11-17), not configured",
-      "confidence": "review",
-      "context_window": 1050000,
-      "max_output_tokens": 128000,
-      "released": "2026-11-17"
+      "aliases": []
     },
     {
       "kind": "deprecated",
-      "config_file": "xai_models.json",
-      "model_name": "grok-build-0.1",
-      "detail": "absent from the modelsdev catalog",
+      "config_file": "openai_models.json",
+      "model_name": "gpt-daybreak-red-latest",
+      "detail": "catalog sets status=deprecated",
       "confidence": "review",
-      "aliases": [
-        "grok-build",
-        "grok-build-0.1",
-        "grok-code"
-      ]
+      "aliases": []
+    },
+    {
+      "kind": "deprecated",
+      "config_file": "opencode_go_models.json",
+      "model_name": "muse-spark-1.2-contributor",
+      "detail": "catalog sets status=deprecated",
+      "confidence": "review",
+      "aliases": []
+    },
+    {
+      "kind": "deprecated",
+      "config_file": "opencode_go_models.json",
+      "model_name": "muse-spark-1.3-contributor",
+      "detail": "catalog sets status=deprecated",
+      "confidence": "review",
+      "aliases": []
     },
     {
       "kind": "stale",
       "config_file": "opencode_go_models.json",
-      "model_name": "kimi-k3",
-      "detail": "max_output_tokens: configured 131,072 vs catalog 1,048,576",
+      "model_name": "iceman-contributor-free",
+      "detail": "context_window: configured 262,144 vs catalog 1,048,576",
       "confidence": "review",
-      "field": "max_output_tokens",
-      "configured": 131072,
+      "field": "context_window",
+      "configured": 262144,
       "catalog": 1048576
     },
     {
       "kind": "deprecated",
       "config_file": "opencode_go_models.json",
-      "model_name": "glm-5.2",
-      "detail": "catalog sets status=deprecated",
-      "confidence": "review",
-      "aliases": []
-    },
-    {
-      "kind": "deprecated",
-      "config_file": "opencode_go_models.json",
-      "model_name": "longcat-2.0",
-      "detail": "catalog sets status=deprecated",
-      "confidence": "review",
-      "aliases": []
-    },
-    {
-      "kind": "deprecated",
-      "config_file": "opencode_go_models.json",
-      "model_name": "longcat-2.5-free",
+      "model_name": "muse-ember-1.1-free",
       "detail": "catalog sets status=deprecated",
       "confidence": "review",
       "aliases": []
@@ -852,32 +620,22 @@
     {
       "kind": "missing",
       "config_file": "opencode_go_models.json",
-      "model_name": "longcat-2.5",
-      "detail": "live in catalog (released/created 2026-11-02), not configured",
-      "confidence": "review",
-      "context_window": 1000000,
-      "max_output_tokens": 262144,
-      "released": "2026-11-02"
-    },
-    {
-      "kind": "missing",
-      "config_file": "opencode_go_models.json",
-      "model_name": "mimo-v2.5-pro",
-      "detail": "live in catalog (released/created 2026-04-22), not configured",
+      "model_name": "kimi-k3.1-pro-fast",
+      "detail": "live in catalog (released/created 2026-12-20), not configured",
       "confidence": "review",
       "context_window": 1048576,
-      "max_output_tokens": 128000,
-      "released": "2026-04-22"
+      "max_output_tokens": 1048576,
+      "released": "2026-12-20"
     },
     {
       "kind": "missing",
       "config_file": "opencode_go_models.json",
-      "model_name": "mimo-v2.5",
-      "detail": "live in catalog (released/created 2026-04-22), not configured",
+      "model_name": "glm-5.3-fast",
+      "detail": "live in catalog (released/created 2026-12-20), not configured",
       "confidence": "review",
       "context_window": 1000000,
-      "max_output_tokens": 128000,
-      "released": "2026-04-22"
+      "max_output_tokens": 131072,
+      "released": "2026-12-20"
     }
   ]
 }
