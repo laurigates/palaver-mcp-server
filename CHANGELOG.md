@@ -2,6 +2,13 @@
 
 <!-- version list -->
 
+## [13.3.1](https://github.com/laurigates/palaver-mcp-server/compare/v13.3.0...v13.3.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **models:** remove withdrawn OpenRouter models ([#303](https://github.com/laurigates/palaver-mcp-server/issues/303)) ([c1778ad](https://github.com/laurigates/palaver-mcp-server/commit/c1778adbf9fb38fff32d52c9b92bc7364c4c6a03))
+
 ## [13.3.0](https://github.com/laurigates/palaver-mcp-server/compare/v13.2.0...v13.3.0) (2026-12-19)
 
 
