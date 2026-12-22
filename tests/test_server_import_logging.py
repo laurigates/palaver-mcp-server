@@ -27,6 +27,19 @@ import server
 assert capture in root.handlers, "importing server dropped a capture handler"
 assert console not in root.handlers, "a second console handler would print lines twice"
 assert sum(type(h) is logging.StreamHandler for h in root.handlers) == 1
+
+# Several tests reload server; its own handlers must not pile up.
+import importlib
+from logging.handlers import RotatingFileHandler
+
+first = [h for h in root.handlers if isinstance(h, RotatingFileHandler)]
+importlib.reload(server)
+second = [h for h in root.handlers if isinstance(h, RotatingFileHandler)]
+assert len(first) == len(second) == 1, (first, second)
+assert first[0] is not second[0]
+assert first[0].stream is None, "the replaced log file was left open"
+assert capture in root.handlers
+assert sum(type(h) is logging.StreamHandler for h in root.handlers) == 1
 """
 
 
