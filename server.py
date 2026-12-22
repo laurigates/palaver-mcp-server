@@ -113,9 +113,13 @@ class LocalTimeFormatter(logging.Formatter):
 # Configure both console and file logging
 log_format = "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
 
-# Clear any existing handlers first
+# Remove plain console handlers a dependency may have installed, so lines are not
+# printed twice. Other handlers stay: clearing them all dropped pytest's caplog
+# handler when a test did its first `import server` in the test body (issue #270).
 root_logger = logging.getLogger()
-root_logger.handlers.clear()
+for handler in root_logger.handlers[:]:
+    if type(handler) is logging.StreamHandler:
+        root_logger.removeHandler(handler)
 
 # Create and configure stderr handler explicitly
 stderr_handler = logging.StreamHandler(sys.stderr)
