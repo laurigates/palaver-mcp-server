@@ -100,6 +100,46 @@ class TestGeminiTokenUsage(unittest.TestCase):
         # Should return empty dict when attributes are missing
         self.assertEqual(usage, {})
 
+    # -- thinking tokens (issue #258) --------------------------------------
+
+    def _response(self, **counts):
+        response = Mock()
+        response.usage_metadata = Mock(spec=list(counts), **counts)
+        return response
+
+    def test_extract_usage_counts_thinking_tokens_as_output(self):
+        """The live gemini-2.5-flash call from #258: 1 reply token, 1,292 thinking tokens."""
+        usage = self.provider._extract_usage(
+            self._response(
+                prompt_token_count=8182,
+                candidates_token_count=1,
+                thoughts_token_count=1292,
+                total_token_count=9475,
+            )
+        )
+
+        self.assertEqual(usage["input_tokens"], 8182)
+        self.assertEqual(usage["output_tokens"], 1293)
+        self.assertEqual(usage["total_tokens"], 9475)
+
+    def test_extract_usage_thinking_without_candidates(self):
+        """A reply cut off while thinking still used output tokens."""
+        usage = self.provider._extract_usage(
+            self._response(prompt_token_count=100, candidates_token_count=None, thoughts_token_count=40)
+        )
+
+        self.assertEqual(usage["output_tokens"], 40)
+        self.assertEqual(usage["total_tokens"], 140)
+
+    def test_extract_usage_prefers_the_reported_total(self):
+        """total_token_count also covers counts that are not recorded separately."""
+        usage = self.provider._extract_usage(
+            self._response(prompt_token_count=100, candidates_token_count=50, total_token_count=175)
+        )
+
+        self.assertEqual(usage["output_tokens"], 50)
+        self.assertEqual(usage["total_tokens"], 175)
+
     # -- prompt-cache fields (issue #193) ---------------------------------
 
     def test_extract_usage_reads_cached_content_token_count(self):

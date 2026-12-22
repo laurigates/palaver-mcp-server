@@ -384,7 +384,18 @@ class GeminiModelProvider(RegistryBackedProviderMixin, ModelProvider):
                         usage["output_tokens"] = value
                 except (AttributeError, TypeError):
                     pass
-                if input_tokens is not None and output_tokens is not None:
+                # Gemini reports thinking tokens apart from the candidates but bills
+                # them as output, so count them there, as OpenAI's own output counts
+                # do (issue #258). A reply cut off while thinking has only these.
+                thoughts = int_field(metadata, "thoughts_token_count")
+                if thoughts:
+                    output_tokens = (output_tokens or 0) + thoughts
+                    usage["output_tokens"] = output_tokens
+                # The provider's total also covers tool-use prompt tokens.
+                total_tokens = int_field(metadata, "total_token_count")
+                if total_tokens is not None:
+                    usage["total_tokens"] = total_tokens
+                elif input_tokens is not None and output_tokens is not None:
                     usage["total_tokens"] = input_tokens + output_tokens
                 # The SDK omits cached_content_token_count on a cache miss, so a
                 # response that reported counts but not this field is a miss: 0,

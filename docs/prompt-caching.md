@@ -435,8 +435,9 @@ called through the `google-genai` SDK, and the response was passed to PAL's
 
 On both models `prompt_token_count` was the same on the miss and the hit, so it
 includes cached tokens, and the hit ratio's denominator needs no correction on
-the Gemini API path. Thinking tokens (`thoughts_token_count`) are missing from
-PAL's output and total counts: #258.
+the Gemini API path. PAL counts thinking tokens (`thoughts_token_count`) as output
+and takes the total from `total_token_count` (#258); calls recorded before that fix
+under-count both.
 
 Offline baseline, `just cache-prefix` on the Stage 0 code: every gate (G0–G5, G7)
 fails, as described above. Consecutive chat continuations share 5,799 characters
