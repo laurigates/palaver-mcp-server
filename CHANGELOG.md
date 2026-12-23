@@ -2,6 +2,13 @@
 
 <!-- version list -->
 
+## [13.3.3](https://github.com/laurigates/palaver-mcp-server/compare/v13.3.2...v13.3.3) (2026-12-23)
+
+
+### Bug Fixes
+
+* **models:** replace the OpenAI models shut down on 2026-12-11 ([#307](https://github.com/laurigates/palaver-mcp-server/issues/307)) ([1b0c478](https://github.com/laurigates/palaver-mcp-server/commit/1b0c47889e9916e548408412896875b3fda433b0))
+
 ## [13.3.2](https://github.com/laurigates/palaver-mcp-server/compare/v13.3.1...v13.3.2) (2026-12-22)
 
 
