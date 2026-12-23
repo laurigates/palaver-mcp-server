@@ -25,7 +25,7 @@ This section focuses on **advanced model usage patterns** for power users:
 Regardless of your default configuration, you can specify models per request:
 - "Use **pro** for deep security analysis of auth.py"
 - "Use **flash** to quickly format this code"
-- "Use **o3** to debug this logic error"
+- "Use **sol** to debug this logic error"
 - "Review with **terra** for balanced analysis"
 - "Use **gpt4.1** for comprehensive codebase analysis"
 
@@ -37,17 +37,13 @@ Regardless of your default configuration, you can specify models per request:
 | **`helium`** (resolves to `gemini-helium`) | Google | 1M tokens | Fast coding and agentic tool use, minimal to high thinking | Subagent-style work, everyday coding |
 | **`flash`** (resolves to `gemini-3.8-flash`) | Google | 1M tokens | Fast responses with extended thinking — see [Thinking Modes](#thinking-modes) | Quick checks, formatting, simple analysis |
 | **`flashlite`** (resolves to `gemini-3.5-flash-lite`) | Google | 1M tokens | Lightweight model, supports extended thinking — see [Thinking Modes](#thinking-modes) | Fast, high-volume text/image processing |
-| **`o3`** | OpenAI | 200K tokens | Strong logical reasoning | Debugging logic errors, systematic analysis |
 | **`gpt4.1`** | OpenAI | 1M tokens | Latest GPT-4 with extended context | Large codebase analysis, comprehensive reviews |
 | **`gpt5.2`** (GPT-5.2) | OpenAI | 400K tokens | Flagship reasoning model with configurable thinking effort | Complex problems, balanced agent/coding flows |
-| **`sol`** (GPT-6.1 Sol) | OpenAI | 1.05M tokens | Frontier reasoning tier (Responses API) | Hardest problems, structured code generation |
-| **`terra`** (GPT-5.6 Terra) | OpenAI | 1.05M tokens | Balanced 5.6 tier | Everyday agent and coding flows |
-| **`luna`** (GPT-5.6 Luna) | OpenAI | 1.05M tokens | Cost-efficient 5.6 tier | High-volume work |
+| **`sol`** (GPT-6.2 Sol) | OpenAI | 1.05M tokens | Frontier reasoning tier (Responses API) | Hardest problems, logic errors, structured code generation |
+| **`terra`**, **`mini`** (GPT-6.1 Terra) | OpenAI | 1.05M tokens | Balanced GPT-6 tier | Everyday agent and coding flows |
+| **`luna`**, **`nano`** (GPT-6 Luna) | OpenAI | 1.05M tokens | Cost-efficient GPT-6 tier | High-volume work, summarization, classification |
 | **`codex`** (GPT-5.3 Codex) | OpenAI | 400K tokens | Agentic coding specialization (Responses API) | Advanced coding tasks, structured code generation |
 | **`codex-spark`** (GPT-5.3 Codex Spark) | OpenAI | 128K tokens | Cost-efficient Codex variant | Balanced coding tasks, cost-conscious development |
-| **`gpt5`** (GPT-5) | OpenAI | 400K tokens | Advanced model with reasoning support | Complex problems requiring advanced reasoning |
-| **`gpt5-mini`** (GPT-5 Mini) | OpenAI | 400K tokens | Efficient variant with reasoning | Balanced performance and capability |
-| **`gpt5-nano`** (GPT-5 Nano) | OpenAI | 400K tokens | Fastest, cheapest GPT-5 variant | Summarization and classification tasks |
 | **`llama`** (Llama 3.2) | Custom/Local | 128K tokens | Local inference, privacy | On-device analysis, cost-free processing |
 | **Any model** | OpenRouter | Varies | Access to GPT-4, Claude, Llama, etc. | User-specified or based on task requirements |
 
@@ -59,16 +55,15 @@ cloud models (expensive/powerful) AND local models (free/private) in the same co
   - **`pro`** (resolves to `gemini-4-argon`): Deep analysis, extended thinking
   - **`flash`** (resolves to `gemini-3.8-flash`): Fast responses, extended thinking, multimodal input
   - **`flashlite`** (resolves to `gemini-3.5-flash-lite`): Lightweight model, extended thinking support
-- **O3 Models**: Excellent reasoning, systematic analysis, 200K context
+- **GPT-6 Series**: Current OpenAI reasoning models, 1.05M context, vision
+  - **GPT-6.2 Sol**: Frontier reasoning
+  - **GPT-6.1 Terra**: Balanced efficiency and capability
+  - **GPT-6 Luna**: Fast, low-cost tasks
 - **GPT-4.1**: Extended context window (1M tokens), general capabilities
 - **GPT-5.2 Series**: Latest flagship reasoning models, 400K context
   - **GPT-5.2**: Flagship model with configurable thinking effort and vision
   - **GPT-5.1 Codex**: Agentic coding specialization (Responses API, non-streaming)
   - **GPT-5.1 Codex mini**: Cost-efficient Codex variant with streaming support
-- **GPT-5 Series**: Advanced reasoning models, 400K context
-  - **GPT-5**: Full-featured with reasoning support and vision
-  - **GPT-5 Mini**: Balanced efficiency and capability
-  - **GPT-5 Nano**: Optimized for fast, low-cost tasks
 
 ## Model Usage Restrictions
 
@@ -80,7 +75,7 @@ cloud models (expensive/powerful) AND local models (free/private) in the same co
 ```env
 # Development: Allow experimentation
 GOOGLE_ALLOWED_MODELS=flash,pro
-OPENAI_ALLOWED_MODELS=terra,gpt5-mini
+OPENAI_ALLOWED_MODELS=terra,luna
 
 # Production: Cost-optimized  
 GOOGLE_ALLOWED_MODELS=flash
@@ -88,7 +83,7 @@ OPENAI_ALLOWED_MODELS=terra
 
 # High-performance: Quality over cost
 GOOGLE_ALLOWED_MODELS=pro
-OPENAI_ALLOWED_MODELS=o3,terra
+OPENAI_ALLOWED_MODELS=sol,terra
 ```
 
 **Important Notes:**
@@ -176,7 +171,7 @@ All tools that work with files support **both individual files and entire direct
 **`analyze`** - Analyze files or directories
 - `files`: List of file paths or directories (required)
 - `question`: What to analyze (required)  
-- `model`: auto|pro|flash|flash-lite|o3|gpt4.1|gpt5.2|sol|terra|luna|codex|codex-spark|gpt5|gpt5-mini|gpt5-nano (default: server default)
+- `model`: auto|pro|flash|flash-lite|gpt4.1|gpt5.2|sol|terra|luna|codex|codex-spark (default: server default)
 - `analysis_type`: architecture|performance|security|quality|general
 - `output_format`: summary|detailed|actionable
 - `thinking_mode`: minimal|low|medium|high|max (default: medium, Gemini only)
@@ -191,7 +186,7 @@ All tools that work with files support **both individual files and entire direct
 
 **`codereview`** - Review code files or directories
 - `files`: List of file paths or directories (required)
-- `model`: auto|pro|flash|flash-lite|o3|gpt4.1|gpt5.2|sol|terra|luna|codex|codex-spark|gpt5|gpt5-mini|gpt5-nano (default: server default)
+- `model`: auto|pro|flash|flash-lite|gpt4.1|gpt5.2|sol|terra|luna|codex|codex-spark (default: server default)
 - `review_type`: full|security|performance|quick
 - `focus_on`: Specific aspects to focus on
 - `standards`: Coding standards to enforce
@@ -207,7 +202,7 @@ All tools that work with files support **both individual files and entire direct
 
 **`debug`** - Debug with file context
 - `error_description`: Description of the issue (required)
-- `model`: auto|pro|flash|flash-lite|o3|gpt4.1|gpt5.2|sol|terra|luna|codex|codex-spark|gpt5|gpt5-mini|gpt5-nano (default: server default)
+- `model`: auto|pro|flash|flash-lite|gpt4.1|gpt5.2|sol|terra|luna|codex|codex-spark (default: server default)
 - `error_context`: Stack trace or logs
 - `files`: Files or directories related to the issue
 - `runtime_info`: Environment details
@@ -223,7 +218,7 @@ All tools that work with files support **both individual files and entire direct
 
 **`thinkdeep`** - Extended analysis with file context
 - `current_analysis`: Your current thinking (required)
-- `model`: auto|pro|flash|flash-lite|o3|gpt4.1|gpt5.2|sol|terra|luna|codex|codex-spark|gpt5|gpt5-mini|gpt5-nano (default: server default)
+- `model`: auto|pro|flash|flash-lite|gpt4.1|gpt5.2|sol|terra|luna|codex|codex-spark (default: server default)
 - `problem_context`: Additional context
 - `focus_areas`: Specific aspects to focus on
 - `files`: Files or directories for context
@@ -239,7 +234,7 @@ All tools that work with files support **both individual files and entire direct
 **`testgen`** - Comprehensive test generation with edge case coverage
 - `files`: Code files or directories to generate tests for (required)
 - `prompt`: Description of what to test, testing objectives, and scope (required)
-- `model`: auto|pro|flash|flash-lite|o3|gpt4.1|gpt5.2|sol|terra|luna|codex|codex-spark|gpt5|gpt5-mini|gpt5-nano (default: server default)
+- `model`: auto|pro|flash|flash-lite|gpt4.1|gpt5.2|sol|terra|luna|codex|codex-spark (default: server default)
 - `test_examples`: Optional existing test files as style/pattern reference
 - `thinking_mode`: minimal|low|medium|high|max (default: medium, Gemini only)
 
@@ -254,7 +249,7 @@ All tools that work with files support **both individual files and entire direct
 - `files`: Code files or directories to analyze for refactoring opportunities (required)
 - `prompt`: Description of refactoring goals, context, and specific areas of focus (required)
 - `refactor_type`: codesmells|decompose|modernize|organization (required)
-- `model`: auto|pro|flash|flash-lite|o3|gpt4.1|gpt5.2|sol|terra|luna|codex|codex-spark|gpt5|gpt5-mini|gpt5-nano (default: server default)
+- `model`: auto|pro|flash|flash-lite|gpt4.1|gpt5.2|sol|terra|luna|codex|codex-spark (default: server default)
 - `focus_areas`: Specific areas to focus on (e.g., 'performance', 'readability', 'maintainability', 'security')
 - `style_guide_examples`: Optional existing code files to use as style/pattern reference
 - `thinking_mode`: minimal|low|medium|high|max (default: medium, Gemini only)
@@ -355,7 +350,7 @@ The PAL MCP server supports vision-capable models for analyzing images, diagrams
 
 **Supported Models:**
 - **Gemini models**: Excellent for diagrams, architecture analysis, UI mockups — **`pro`** (resolves to `gemini-4-argon`) allows up to 32MB total; **`flash`** (resolves to `gemini-3.8-flash`) and **`flashlite`** (resolves to `gemini-3.5-flash-lite`) allow up to 20MB total
-- **OpenAI O3/O4 series**: Strong for visual debugging, error screenshots (up to 20MB total)
+- **OpenAI GPT-6 series**: Strong for visual debugging, error screenshots (up to 20MB total)
 - **Claude models via OpenRouter**: Good for code screenshots, visual analysis (up to 5MB total)
 - **Custom models**: Support varies by model, with 40MB maximum enforced for abuse prevention
 
@@ -387,7 +382,7 @@ The PAL MCP server supports vision-capable models for analyzing images, diagrams
 
 **Best Practices:**
 - Describe images when including them: "screenshot of login error", "system architecture diagram"
-- Use appropriate models: Gemini for complex diagrams, O3 for debugging visuals
+- Use appropriate models: Gemini for complex diagrams, Sol for debugging visuals
 - Consider image sizes: Larger images consume more of the model's capacity
 
 ## Working with Large Prompts

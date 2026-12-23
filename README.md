@@ -32,7 +32,7 @@ PAL MCP is a Model Context Protocol server that connects AI CLIs like [Claude Co
 
 It supports **conversation threading**, so your CLI can discuss ideas with multiple AI models, exchange reasoning, get second opinions, and run collaborative debates between models to reach deeper insights. Context carries forward seamlessly across tools and models, enabling workflows like multi-model code review → automated planning → implementation → pre-commit validation within a single thread — one model remembers what another said steps earlier.
 
-You stay in control. Your CLI orchestrates the AI team, but you decide the workflow, crafting prompts that bring in Gemini Pro, GPT-5, Flash, or local offline models exactly when needed.
+You stay in control. Your CLI orchestrates the AI team, but you decide the workflow, crafting prompts that bring in Gemini Pro, GPT-6, Flash, or local offline models exactly when needed.
 
 ## Quick Start (5 minutes)
 
@@ -41,7 +41,7 @@ You stay in control. Your CLI orchestrates the AI team, but you decide the workf
 **1. Get API Keys** (choose one or more):
 - [OpenRouter](https://openrouter.ai/) - Access multiple models with one API
 - [Gemini](https://makersuite.google.com/app/apikey) - Google's latest models
-- [OpenAI](https://platform.openai.com/api-keys) - O3, GPT-5 series
+- [OpenAI](https://platform.openai.com/api-keys) - GPT-6, GPT-5.6 series
 - [OpenCode Go](https://opencode.ai/docs/go/) - Flat-rate subscription for open-source coding models
 - [Ollama](https://ollama.ai/) - Local models (free)
 
@@ -106,7 +106,7 @@ cd palaver-mcp-server
 **3. Start Using!**
 ```
 "Use pal to analyze this code for security issues with gemini pro"
-"Debug this error with o3 and then get flash to suggest optimizations"
+"Debug this error with sol and then get flash to suggest optimizations"
 "Plan the migration strategy with pal, get consensus from multiple models"
 "clink with cli_name=\"gemini\" role=\"planner\" to draft a phased rollout plan"
 ```
@@ -268,7 +268,7 @@ Videos demonstrating the `chat`, `consensus`, `precommit`, `apilookup`, and `cha
 
 **Model Support**
 - Multiple providers — Gemini, OpenAI, OpenRouter, OpenCode Go, Ollama
-- Latest models — GPT-5, Gemini 3.0 Pro, O3, local Llama
+- Latest models — GPT-6, Gemini 3.0 Pro, local Llama
 - [Thinking modes](docs/advanced-usage.md#thinking-modes) — control reasoning depth vs cost
 - Vision support — analyze images, diagrams, screenshots
 
@@ -282,9 +282,9 @@ Videos demonstrating the `chat`, `consensus`, `precommit`, `apilookup`, and `cha
 
 **Multi-model Code Review:**
 ```
-"Perform a codereview using gemini pro and o3, then use planner to create a fix strategy"
+"Perform a codereview using gemini pro and sol, then use planner to create a fix strategy"
 ```
-→ Claude reviews code systematically → Consults Gemini Pro → Gets O3's perspective → Creates unified action plan
+→ Claude reviews code systematically → Consults Gemini Pro → Gets Sol's perspective → Creates unified action plan
 
 **Collaborative Debugging:**
 ```

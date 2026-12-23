@@ -63,7 +63,7 @@ CUSTOM_MODEL_NAME=llama3.2                          # Default model
 
 **Default Model Selection:**
 ```env
-# Options: 'auto', 'pro', 'flash', 'sol', 'gpt5.6', 'gpt5.2', 'codex', 'codex-spark', 'o3', 'terra', etc.
+# Options: 'auto', 'pro', 'flash', 'sol', 'gpt5.6', 'gpt5.2', 'codex', 'codex-spark', 'terra', 'luna', etc.
 DEFAULT_MODEL=auto  # Claude picks best model for each task (recommended)
 ```
 
@@ -80,13 +80,13 @@ DEFAULT_MODEL=auto  # Claude picks best model for each task (recommended)
 
   | Provider | Canonical Models | Notable Aliases |
   |----------|-----------------|-----------------|
-  | OpenAI | `gpt-6-astra`, `gpt-6.1-sol`, `gpt-6-sol`, `gpt-6-luna`, `gpt-5.6-sol`, `gpt-5.6-terra`, `gpt-5.6-luna`, `gpt-5.5-pro`, `gpt-5.5`, `gpt-5.3-codex`, `gpt-5.3-codex-spark`, `gpt-5.2`, `gpt-5.2-pro`, `gpt-5`, `gpt-5-mini`, `gpt-5-nano`, `gpt-4.1`, `o3`, `o3-pro` | `astra`, `gpt6`, `sol`, `gpt6.1`, `luna`, `terra`, `gpt5.6`, `5.6`, `codex`, `codex-5.3`, `codex-spark`, `gpt5.2`, `5.2`, `gpt5pro`, `mini`, `nano`, `o3pro` |
+  | OpenAI | `gpt-6-astra`, `gpt-6.2-sol`, `gpt-6.1-sol`, `gpt-6.1-terra`, `gpt-6-sol`, `gpt-6-luna`, `gpt-5.6-sol`, `gpt-5.6-terra`, `gpt-5.6-luna`, `gpt-5.5-pro`, `gpt-5.5`, `gpt-5.3-codex`, `gpt-5.3-codex-spark`, `gpt-5.2`, `gpt-5.2-pro`, `gpt-4.1` | `astra`, `gpt6`, `sol`, `gpt6.2`, `gpt6.1`, `luna`, `terra`, `gpt5.6`, `5.6`, `codex`, `codex-5.3`, `codex-spark`, `gpt5.2`, `5.2`, `gpt5pro`, `mini`, `nano`, `o3pro` |
   | Gemini | `gemini-4-argon`, `gemini-helium`, `gemini-3.8-flash`, `gemini-3.7-flash`, `gemini-3.6-flash`, `gemini-3.5-flash`, `gemini-3.5-flash-lite`, `gemini-3.1-pro-preview`, `gemini-2.5-pro`, `gemini-2.5-flash` | `helium`, `flash`, `flash3.8`, `flash3.7`, `flash-lite`, `pro`, `gemini-pro`, `argon`, `pro3.1`, `flash2.5` |
   | OpenCode Go | `glm-5.3`, `qwen3.8-max`, `mimo-v2.6-pro`, `deepseek-v4-pro`, `deepseek-v4.1-flash`, `kimi-k3`, `minimax-m3`, … (11 models) | `glm`, `glm-flash`, `qwen`, `qwen-flash`, `mimo`, `mimo-flash`, `deepseek`, `deepseek-flash`, `kimi`, `minimax` |
   | OpenRouter | See `conf/openrouter_models.json` for the continually evolving catalogue | e.g., `opus`, `sonnet`, `flash`, `pro`, `mistral` |
   | Custom | User-managed entries such as `llama3.2` | Define your own aliases per entry |
 
-  The GPT-6 tier (`gpt-6-astra`, `gpt-6.1-sol`, `gpt-6-sol`, `gpt-6-luna`) and the GPT-5.6 tier (`gpt-5.6-sol`, `gpt-5.6-terra`, `gpt-5.6-luna`) expose 1.05M-token contexts with reasoning-token support and multimodal inputs; the Pro tiers (`gpt-5.5-pro`, `gpt-5.2-pro`) and the Codex models are Responses-only with streaming disabled. Update your manifests if you run custom deployments so these capability bits stay accurate — `just models-audit` reports where they have drifted from what the provider actually serves.
+  The GPT-6 tier (`gpt-6-astra`, `gpt-6.2-sol`, `gpt-6.1-sol`, `gpt-6.1-terra`, `gpt-6-sol`, `gpt-6-luna`) and the GPT-5.6 tier (`gpt-5.6-sol`, `gpt-5.6-terra`, `gpt-5.6-luna`) expose 1.05M-token contexts with reasoning-token support and multimodal inputs; the Pro tiers (`gpt-5.5-pro`, `gpt-5.2-pro`) and the Codex models are Responses-only with streaming disabled. Update your manifests if you run custom deployments so these capability bits stay accurate — `just models-audit` reports where they have drifted from what the provider actually serves.
 
   > **Tip:** Copy the JSON file you need, customise it, and point the corresponding `*_MODELS_CONFIG_PATH` environment variable to your version. This lets you enable or disable capabilities (JSON mode, function calling, temperature support, code generation) without editing Python.
 
@@ -98,7 +98,7 @@ The `allow_code_generation` capability enables models to generate complete, prod
 
 ```json
 {
-  "model_name": "gpt-5",
+  "model_name": "gpt-6.2-sol",
   "allow_code_generation": true,
   ...
 }
@@ -125,9 +125,9 @@ The `allow_code_generation` capability enables models to generate complete, prod
 {
   "models": [
     {
-      "model_name": "gpt-5",
+      "model_name": "gpt-6.2-sol",
       "allow_code_generation": true,
-      "intelligence_score": 18,
+      "intelligence_score": 20,
       ...
     },
     {
@@ -172,7 +172,7 @@ Control which models can be used from each provider for cost control, compliance
 # Empty or unset = all models allowed (default)
 
 # OpenAI model restrictions
-OPENAI_ALLOWED_MODELS=gpt-5.3-codex-spark,gpt-5-mini,gpt-5.6-terra,mini
+OPENAI_ALLOWED_MODELS=gpt-5.3-codex-spark,gpt-6-luna,gpt-6.1-terra
 
 # Gemini model restrictions  
 GOOGLE_ALLOWED_MODELS=flash,pro
@@ -188,7 +188,7 @@ OPENROUTER_ALLOWED_MODELS=opus,sonnet,mistral
 
 ```env
 # Canonical names or aliases; an alias blocks the model it resolves to
-DISABLED_MODELS=grok,gpt-5-nano
+DISABLED_MODELS=grok,gpt-6-luna
 
 # provider:model blocks one provider's entry only, for names several providers serve
 DISABLED_MODELS=openrouter:x-ai/grok-4.6
@@ -206,7 +206,8 @@ Entries are canonical names or aliases and must still pass `*_ALLOWED_MODELS` an
 
 **Supported Model Names:** The names/aliases listed in the JSON manifests above are the authoritative source. Keep in mind:
 
-- Aliases are case-insensitive and defined per entry (for example, `mini` maps to `gpt-5-mini` by default, while `flash` maps to `gemini-2.5-flash`).
+- Aliases are case-insensitive and defined per entry (for example, `mini` maps to `gpt-6.1-terra` by default, while `flash` maps to `gemini-3.8-flash`).
+- An allowlist entry that names a model admits only that model. When a shortcut moves to a newer model (`sol` moved from `gpt-6.1-sol` to `gpt-6.2-sol`, `terra` from `gpt-5.6-terra` to `gpt-6.1-terra`), an allowlist that names the old model no longer admits the shortcut. List the shortcut itself to follow it.
 - When you override the manifest files you can add or remove aliases as needed; restriction policies (`*_ALLOWED_MODELS`) automatically pick up those changes.
 - Models omitted from a manifest fall back to generic capability detection (where supported) and may have limited feature metadata.
 
@@ -221,7 +222,7 @@ OPENROUTER_ALLOWED_MODELS=opus,sonnet,qwen/qwen-2.5-coder-32b-instruct
 **Example Configurations:**
 ```env
 # Cost control - only cheap models
-OPENAI_ALLOWED_MODELS=gpt-5.6-terra
+OPENAI_ALLOWED_MODELS=gpt-6.1-terra
 GOOGLE_ALLOWED_MODELS=flash
 
 # High-performance setup
@@ -229,12 +230,12 @@ OPENAI_ALLOWED_MODELS=gpt-5.3-codex,gpt-5.2
 GOOGLE_ALLOWED_MODELS=pro
 
 # Single model standardization
-OPENAI_ALLOWED_MODELS=gpt-5.6-terra
+OPENAI_ALLOWED_MODELS=gpt-6.1-terra
 GOOGLE_ALLOWED_MODELS=pro
 
 # Balanced selection
 GOOGLE_ALLOWED_MODELS=flash,pro
-OPENAI_ALLOWED_MODELS=gpt-5.3-codex-spark,gpt-5-mini,gpt-5.6-terra
+OPENAI_ALLOWED_MODELS=gpt-5.3-codex-spark,gpt-6-luna,gpt-6.1-terra
 ```
 
 ### Advanced Configuration
@@ -353,7 +354,7 @@ DEFAULT_MODEL=auto
 GEMINI_API_KEY=your-gemini-key
 OPENAI_API_KEY=your-openai-key
 GOOGLE_ALLOWED_MODELS=flash,pro
-OPENAI_ALLOWED_MODELS=gpt-5.3-codex-spark,gpt-5-mini,gpt-5.6-terra
+OPENAI_ALLOWED_MODELS=gpt-5.3-codex-spark,gpt-6-luna,gpt-6.1-terra
 LOG_LEVEL=DEBUG
 CONVERSATION_TIMEOUT_HOURS=1
 ```
@@ -365,7 +366,7 @@ DEFAULT_MODEL=auto
 GEMINI_API_KEY=your-gemini-key
 OPENAI_API_KEY=your-openai-key
 GOOGLE_ALLOWED_MODELS=flash
-OPENAI_ALLOWED_MODELS=gpt-5.3-codex-spark,gpt-5.6-terra
+OPENAI_ALLOWED_MODELS=gpt-5.3-codex-spark,gpt-6.1-terra
 LOG_LEVEL=INFO
 CONVERSATION_TIMEOUT_HOURS=3
 ```

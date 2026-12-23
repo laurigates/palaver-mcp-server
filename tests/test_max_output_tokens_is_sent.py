@@ -68,32 +68,32 @@ class TestOpenAIChatCompletions:
         )
 
     def test_declared_ceiling_is_sent_as_max_completion_tokens(self):
-        """OpenAI rejects max_tokens for gpt-5 with HTTP 400 unsupported_parameter (#277)."""
-        request = self._build("gpt-5", 128_000)
+        """OpenAI rejects max_tokens for its reasoning models with HTTP 400 unsupported_parameter (#277)."""
+        request = self._build("gpt-5.2", 128_000)
         assert request["endpoint"] == "chat"
         assert request["params"]["max_completion_tokens"] == 128_000
         assert "max_tokens" not in request["params"]
 
     def test_no_ceiling_omits_the_field_entirely(self):
         """Not `max_completion_tokens: 0`, and not `None` — absent."""
-        request = self._build("gpt-5", None)
+        request = self._build("gpt-5.2", None)
         assert "max_tokens" not in request["params"]
         assert "max_completion_tokens" not in request["params"]
 
     def test_zero_is_treated_as_unset_end_to_end(self):
-        request = self._build("gpt-5", 0)
+        request = self._build("gpt-5.2", 0)
         assert "max_tokens" not in request["params"]
         assert "max_completion_tokens" not in request["params"]
 
 
 class TestOpenAIResponsesEndpoint:
-    """o3 models go to client.responses.create, which names the parameter differently."""
+    """Reasoning models go to client.responses.create, which names the parameter differently."""
 
     def _build(self, max_output_tokens):
         provider = OpenAIModelProvider(api_key="dummy-key-for-tests")
         return provider._build_request(
             prompt="hello",
-            model_name="o3-pro",
+            model_name="gpt-5.5-pro",
             system_prompt=None,
             temperature=1.0,
             max_output_tokens=max_output_tokens,
@@ -183,8 +183,8 @@ class TestRegistryValuesAreActuallyDeclared:
     @pytest.mark.parametrize(
         ("provider_cls", "model_name"),
         [
-            (OpenAIModelProvider, "gpt-5"),
-            (OpenAIModelProvider, "o3-pro"),
+            (OpenAIModelProvider, "gpt-5.2"),
+            (OpenAIModelProvider, "gpt-5.5-pro"),
             (GeminiModelProvider, "gemini-2.5-flash"),
             (GeminiModelProvider, "gemini-2.5-pro"),
         ],

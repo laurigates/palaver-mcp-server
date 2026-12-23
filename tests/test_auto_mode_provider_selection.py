@@ -187,7 +187,7 @@ class TestAutoModeProviderSelection:
 
             # Should NOT include restricted OpenAI models
             assert "o3" not in available_models
-            assert "gpt-5-nano" not in available_models
+            assert "gpt-6-luna" not in available_models
 
             # Should include all Gemini models (no restrictions)
             assert "gemini-2.5-flash" in available_models
@@ -268,8 +268,8 @@ class TestAutoModeProviderSelection:
             test_cases = [
                 ("flash", ProviderType.GOOGLE, "gemini-3.8-flash"),
                 ("pro", ProviderType.GOOGLE, "gemini-4-argon"),  # "pro" follows the flagship reasoning model
-                ("mini", ProviderType.OPENAI, "gpt-5-mini"),  # "mini" now resolves to gpt-5-mini
-                ("nano", ProviderType.OPENAI, "gpt-5-nano"),
+                ("mini", ProviderType.OPENAI, "gpt-6.1-terra"),  # "mini" now resolves to gpt-6.1-terra
+                ("nano", ProviderType.OPENAI, "gpt-6-luna"),
             ]
 
             for alias, expected_provider_type, expected_resolved_name in test_cases:

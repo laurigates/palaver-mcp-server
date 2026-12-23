@@ -55,6 +55,7 @@ class TestO3ProOutputTextFix:
         # Use the new public API for registry cleanup
         ModelProviderRegistry.reset_for_testing()
 
+    @pytest.mark.usefixtures("retired_openai_models")
     @pytest.mark.no_mock_provider  # Disable provider mocking for this test
     @patch.dict(os.environ, {"OPENAI_ALLOWED_MODELS": "o3-pro", "LOCALE": ""})
     async def test_o3_pro_uses_output_text_field(self, monkeypatch):

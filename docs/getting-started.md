@@ -29,7 +29,7 @@ You need at least one API key. Choose based on your needs:
 
 **OpenAI:**
 - Visit [OpenAI Platform](https://platform.openai.com/api-keys)
-- Generate an API key for GPT-5.2, GPT-5.1-Codex, GPT-5, O3 access
+- Generate an API key for the GPT-6, GPT-5.6 and Codex models
 
 **OpenCode Go:**
 - Visit [OpenCode Go](https://opencode.ai/docs/go/) and subscribe at [opencode.ai/auth](https://opencode.ai/auth)
@@ -270,7 +270,7 @@ Add your API keys (at least one required):
 ```env
 # Choose your providers (at least one required)
 GEMINI_API_KEY=your-gemini-api-key-here      # For Gemini models  
-OPENAI_API_KEY=your-openai-api-key-here      # For GPT-5.2, GPT-5.1-Codex, O3
+OPENAI_API_KEY=your-openai-api-key-here      # For GPT-6, GPT-5.6 and Codex
 OPENCODE_API_KEY=your-opencode-api-key-here  # For OpenCode Go coding models
 OPENROUTER_API_KEY=your-openrouter-key       # For multiple models
 
@@ -371,7 +371,7 @@ Versions 0.2.1 and newer currently ignore values above ~60 seconds for some tran
 "Use pal to list available models"
 "Chat with pal about the best approach for API design"
 "Use pal thinkdeep with gemini pro about scaling strategies"  
-"Debug this error with o3: [paste error]"
+"Debug this error with sol: [paste error]"
 ```
 
 **Note**: Codex CLI provides excellent MCP integration with automatic environment variable configuration when using the setup script.
@@ -390,14 +390,14 @@ Versions 0.2.1 and newer currently ignore values above ~60 seconds for some tran
 **Specify the model:**
 ```  
 "Use pal with gemini pro to review this complex algorithm"
-"Debug with o3 using pal for logical analysis"
+"Debug with sol using pal for logical analysis"
 "Get flash to quickly format this code via pal"
 ```
 
 **Multi-model workflows:**
 ```
-"Use pal to get consensus from pro and o3 on this architecture"
-"Code review with gemini, then precommit validation with o3"  
+"Use pal to get consensus from pro and sol on this architecture"
+"Code review with gemini, then precommit validation with sol"  
 "Analyze with flash, then deep dive with pro if issues found"
 ```
 
@@ -475,7 +475,7 @@ DEFAULT_MODEL=auto
 GEMINI_API_KEY=your-key
 OPENAI_API_KEY=your-key
 GOOGLE_ALLOWED_MODELS=flash,pro
-OPENAI_ALLOWED_MODELS=gpt-5.3-codex-spark,gpt-5-mini,gpt-5.6-terra
+OPENAI_ALLOWED_MODELS=gpt-5.3-codex-spark,gpt-6-luna,gpt-6.1-terra
 ```
 
 ### Cost-Optimized Setup

@@ -1,0 +1,64 @@
+{
+  "_README": "OpenAI models that were shut down on 2026-12-11. Recorded responses for them still replay the request and parsing code; the retired_openai_models fixture in tests/conftest.py puts these entries back for those tests only.",
+  "models": [
+    {
+      "model_name": "gpt-5",
+      "friendly_name": "OpenAI (GPT-5)",
+      "aliases": [
+        "gpt5",
+        "gpt-5"
+      ],
+      "intelligence_score": 16,
+      "description": "GPT-5 (400K context, 128K output) - Advanced model with reasoning support",
+      "context_window": 400000,
+      "max_output_tokens": 128000,
+      "supports_extended_thinking": true,
+      "supports_system_prompts": true,
+      "supports_streaming": false,
+      "supports_function_calling": true,
+      "supports_json_mode": true,
+      "supports_images": true,
+      "supports_temperature": true,
+      "max_image_size_mb": 20.0,
+      "temperature_constraint": "fixed"
+    },
+    {
+      "model_name": "o3-pro",
+      "friendly_name": "OpenAI (O3-Pro)",
+      "aliases": [
+        "o3pro"
+      ],
+      "intelligence_score": 15,
+      "description": "Professional-grade reasoning with advanced capabilities (200K context) (shuts down 2026-12-11; replaced by gpt-5.6-sol at reasoning.mode: pro)",
+      "context_window": 200000,
+      "max_output_tokens": 100000,
+      "supports_extended_thinking": false,
+      "supports_system_prompts": true,
+      "supports_streaming": true,
+      "supports_function_calling": true,
+      "supports_json_mode": true,
+      "supports_images": true,
+      "supports_temperature": false,
+      "max_image_size_mb": 20.0,
+      "use_openai_response_api": true,
+      "temperature_constraint": "fixed"
+    },
+    {
+      "model_name": "o3",
+      "friendly_name": "OpenAI (O3)",
+      "intelligence_score": 14,
+      "description": "Strong reasoning (200K context) - Logical problems, code generation, systematic analysis",
+      "context_window": 200000,
+      "max_output_tokens": 100000,
+      "supports_extended_thinking": false,
+      "supports_system_prompts": true,
+      "supports_streaming": true,
+      "supports_function_calling": true,
+      "supports_json_mode": true,
+      "supports_images": true,
+      "supports_temperature": false,
+      "max_image_size_mb": 20.0,
+      "temperature_constraint": "fixed"
+    }
+  ]
+}

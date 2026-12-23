@@ -50,8 +50,8 @@ The tool displays:
   • flash (gemini-2.0-flash-experimental) - 1M context, ultra-fast
 
 🔹 OpenAI - ✅ Configured  
-  • o3 (o3) - 200K context, strong reasoning
-  • gpt-5.6-terra (terra) - 1.05M context, balanced everyday tier
+  • gpt-6.2-sol (sol) - 1.05M context, frontier reasoning
+  • gpt-6.1-terra (terra) - 1.05M context, balanced everyday tier
 
 🔹 Custom/Local - ✅ Configured
   • local-llama (llama3.2) - 128K context, local inference
@@ -75,7 +75,7 @@ The available models depend on your configuration:
 
 **API Keys Required:**
 - `GEMINI_API_KEY` - Enables Gemini Pro and Flash models
-- `OPENAI_API_KEY` - Enables OpenAI O3 and GPT models
+- `OPENAI_API_KEY` - Enables OpenAI GPT models
 - `OPENROUTER_API_KEY` - Enables access to multiple providers through OpenRouter
 - `CUSTOM_API_URL` - Enables local/custom models (Ollama, vLLM, etc.)
 

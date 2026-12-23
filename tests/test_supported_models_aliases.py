@@ -48,34 +48,34 @@ class TestSupportedModelsAliases:
             assert isinstance(config.aliases, list), f"{model_name} aliases must be a list"
 
         # Test specific aliases
-        # "mini" is an alias for gpt-5-mini
-        assert "mini" in provider.MODEL_CAPABILITIES["gpt-5-mini"].aliases
-        assert "terra" in provider.MODEL_CAPABILITIES["gpt-5.6-terra"].aliases
-        assert "nano" in provider.MODEL_CAPABILITIES["gpt-5-nano"].aliases
-        assert "o3pro" in provider.MODEL_CAPABILITIES["o3-pro"].aliases
+        # "mini" is an alias for gpt-6.1-terra
+        assert "mini" in provider.MODEL_CAPABILITIES["gpt-6.1-terra"].aliases
+        assert "terra" in provider.MODEL_CAPABILITIES["gpt-6.1-terra"].aliases
+        assert "nano" in provider.MODEL_CAPABILITIES["gpt-6-luna"].aliases
+        assert "o3pro" in provider.MODEL_CAPABILITIES["gpt-5.5-pro"].aliases
         assert "gpt4.1" in provider.MODEL_CAPABILITIES["gpt-4.1"].aliases
         assert "gpt5.2" in provider.MODEL_CAPABILITIES["gpt-5.2"].aliases
         assert "gpt5.3-codex" in provider.MODEL_CAPABILITIES["gpt-5.3-codex"].aliases
         assert "codex-mini" in provider.MODEL_CAPABILITIES["gpt-5.3-codex-spark"].aliases
 
         # Test alias resolution
-        assert provider._resolve_model_name("mini") == "gpt-5-mini"  # mini -> gpt-5-mini now
-        assert provider._resolve_model_name("nano") == "gpt-5-nano"
-        assert provider._resolve_model_name("o3pro") == "o3-pro"  # o3pro resolves to o3-pro
-        assert provider._resolve_model_name("terra") == "gpt-5.6-terra"
+        assert provider._resolve_model_name("mini") == "gpt-6.1-terra"  # mini -> gpt-6.1-terra
+        assert provider._resolve_model_name("nano") == "gpt-6-luna"
+        assert provider._resolve_model_name("o3pro") == "gpt-5.5-pro"  # o3pro resolves to gpt-5.5-pro
+        assert provider._resolve_model_name("terra") == "gpt-6.1-terra"
         assert provider._resolve_model_name("gpt4.1") == "gpt-4.1"  # gpt4.1 resolves to gpt-4.1
         assert provider._resolve_model_name("gpt5.2") == "gpt-5.2"
         assert provider._resolve_model_name("gpt5.1") == "gpt-5.2"
         assert provider._resolve_model_name("gpt5.1-codex") == "gpt-5.3-codex"
         assert provider._resolve_model_name("codex-mini") == "gpt-5.3-codex-spark"
         # "sol" follows the Sol frontier; the superseded model keeps its pinned alias
-        assert provider._resolve_model_name("sol") == "gpt-6.1-sol"
+        assert provider._resolve_model_name("sol") == "gpt-6.2-sol"
         assert provider._resolve_model_name("gpt6.1") == "gpt-6.1-sol"
         assert provider._resolve_model_name("gpt6-sol") == "gpt-6-sol"
 
         # Test case insensitive resolution
-        assert provider._resolve_model_name("Mini") == "gpt-5-mini"  # mini -> gpt-5-mini now
-        assert provider._resolve_model_name("NANO") == "gpt-5-nano"
+        assert provider._resolve_model_name("Mini") == "gpt-6.1-terra"  # mini -> gpt-6.1-terra
+        assert provider._resolve_model_name("NANO") == "gpt-6-luna"
         assert provider._resolve_model_name("Gpt5.1") == "gpt-5.2"
 
     def test_list_models_includes_aliases(self):
@@ -91,9 +91,9 @@ class TestSupportedModelsAliases:
         # Test OpenAI
         openai_provider = OpenAIModelProvider("test-key")
         openai_models = openai_provider.list_models(respect_restrictions=False)
-        assert "gpt-5.6-terra" in openai_models
+        assert "gpt-6.1-terra" in openai_models
         assert "mini" in openai_models
-        assert "gpt-5-nano" in openai_models
+        assert "gpt-6-luna" in openai_models
         assert "nano" in openai_models
 
     def test_list_models_all_known_variant_includes_aliases(self):
@@ -121,9 +121,9 @@ class TestSupportedModelsAliases:
             lowercase=True,
             unique=True,
         )
-        assert "gpt-5.6-terra" in openai_all
+        assert "gpt-6.1-terra" in openai_all
         assert "mini" in openai_all
-        assert "gpt-5-nano" in openai_all
+        assert "gpt-6-luna" in openai_all
         assert "nano" in openai_all
         # All should be lowercase
         assert all(model == model.lower() for model in openai_all)

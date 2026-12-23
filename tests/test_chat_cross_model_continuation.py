@@ -54,6 +54,7 @@ def _extract_number(text: str) -> str:
 
 
 @pytest.mark.asyncio
+@pytest.mark.usefixtures("retired_openai_models")
 @pytest.mark.no_mock_provider
 async def test_chat_cross_model_continuation(monkeypatch, tmp_path):
     """Verify continuation across Gemini then OpenAI using recorded interactions."""

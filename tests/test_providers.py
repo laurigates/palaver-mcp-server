@@ -175,29 +175,18 @@ class TestOpenAIProvider:
         assert provider.organization == "test-org"
         assert provider.get_provider_type() == ProviderType.OPENAI
 
-    def test_get_capabilities_o3(self):
-        """Test getting O3 model capabilities"""
+    def test_get_capabilities_of_retired_names(self):
+        """Names OpenAI shut down return the capabilities of their replacement."""
         provider = OpenAIModelProvider(api_key="test-key")
 
-        capabilities = provider.get_capabilities("o3")
-
-        assert capabilities.provider == ProviderType.OPENAI
-        assert capabilities.model_name == "o3"
-        assert capabilities.context_window == 200_000
-        assert not capabilities.supports_extended_thinking
-
-    def test_get_capabilities_o3_pro(self):
-        """Test getting O3-pro model capabilities"""
-        provider = OpenAIModelProvider(api_key="test-key")
-
-        capabilities = provider.get_capabilities("o3-pro")
-
-        assert capabilities.provider == ProviderType.OPENAI
-        assert capabilities.model_name == "o3-pro"
-        assert capabilities.context_window == 200_000
-        assert not capabilities.supports_extended_thinking
-        # Check temperature constraint is fixed at 1.0
-        assert capabilities.temperature_constraint.value == 1.0
+        for name, model_name in (("o3", "gpt-6.2-sol"), ("o3pro", "gpt-5.5-pro"), ("o3-pro", "gpt-5.5-pro")):
+            capabilities = provider.get_capabilities(name)
+            assert capabilities.provider == ProviderType.OPENAI
+            assert capabilities.model_name == model_name
+            assert capabilities.context_window == 1_050_000
+            assert capabilities.supports_extended_thinking
+            # Check temperature constraint is fixed at 1.0
+            assert capabilities.temperature_constraint.value == 1.0
 
     def test_validate_model_names(self):
         """Test model name validation"""
@@ -215,14 +204,6 @@ class TestOpenAIProvider:
         assert provider.validate_model_name("gpt-4o")
         assert "gpt-4o" not in provider.list_models()
         assert not provider.validate_model_name("invalid-model")
-
-    def test_openai_models_do_not_support_extended_thinking(self):
-        """OpenAI catalogue exposes extended thinking capability via ModelCapabilities."""
-        provider = OpenAIModelProvider(api_key="test-key")
-
-        aliases = ["o3", "o3pro", "o3-pro"]
-        for alias in aliases:
-            assert not provider.get_capabilities(alias).supports_extended_thinking
 
     def test_gpt52_family_capabilities(self):
         """Ensure GPT-5.2 base model exposes correct capability flags."""
