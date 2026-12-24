@@ -224,7 +224,7 @@ class ExampleProvider(OpenAICompatibleProvider):
             aliases=["large", "big"],
         ),
     }
-    
+
     def __init__(self, api_key: str, **kwargs):
         kwargs.setdefault("base_url", "https://api.example.com/v1")
         super().__init__(api_key, **kwargs)

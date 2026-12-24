@@ -127,4 +127,3 @@ For implementation details, see:
 - `tests/http_transport_recorder.py` - Core transport implementation
 - `tests/pii_sanitizer.py` - Sanitization patterns and logic
 - `tests/transport_helpers.py` - Simplified test integration
-

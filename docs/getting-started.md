@@ -332,7 +332,7 @@ Gemini uses a single `timeout` field per server inside `~/.gemini/settings.json`
 Versions 0.2.1 and newer currently ignore values above ~60 seconds for some transports due to a known regression; if you still see premature disconnects we recommend breaking work into smaller calls or watching the Gemini CLI release notes for the fix.
 
 **Important notes:**
-- ⭐ **No restart needed** - Changes take effect immediately 
+- ⭐ **No restart needed** - Changes take effect immediately
 - ⭐ If multiple APIs configured, native APIs take priority over OpenRouter
 - ⭐ Configure model aliases in [`conf/custom_models.json`](../conf/custom_models.json)
 
