@@ -2,7 +2,7 @@
 
 ## **The Most Profound Feature: Context Revival After Reset**
 
-**This powerful feature cannot be highlighted enough**: The PAL MCP Server implements a simple continuation system that seemingly transcends Claude's context limitations. 
+**This powerful feature cannot be highlighted enough**: The PAL MCP Server implements a simple continuation system that seemingly transcends Claude's context limitations.
 
 ## How Context Revival Works
 
@@ -41,7 +41,7 @@ The following video demonstartes `continuation` via a casual `continue with gemi
 * Gemini responds with explanation. We use continuation again, using `/pal:continue (MCP)` command the second time
 
 <div style="center">
-  
+
 [Chat With Gemini_web.webm](https://github.com/user-attachments/assets/37bd57ca-e8a6-42f7-b5fb-11de271e95db)
 
 </div>
@@ -54,7 +54,7 @@ Here's how this works in practice with a modern AI/ML workflow:
 You: "Help me design a RAG system for our customer support chatbot. I want to integrate vector embeddings with real-time retrieval. think deeply with pal using 03 after you've come up with a detailed plan."
 
 Claude: "I'll analyze your requirements and design a comprehensive RAG architecture..."
-→ Uses [`thinkdeep`](../README.md#1-chat---general-development-chat--collaborative-thinking) to brainstorm the overall approach
+→ Uses [`thinkdeep`](tools/thinkdeep.md) to brainstorm the overall approach
 → PAL creates a new thread: abc123-def456-ghi789
 → PAL responds, Claude finalizes the plan and presents it to you
 
@@ -75,7 +75,7 @@ Claude: "Ah yes, excellent plan! Based on O3's optimization insights and our ear
 
 ## Why This Changes Everything
 
-**Before PAL MCP**: Claude's context resets meant losing entire conversation threads. 
+**Before PAL MCP**: Claude's context resets meant losing entire conversation threads.
 Complex multi-step analyses were fragmented and had to restart from scratch. You most likely need to re-prompt Claude or to make it re-read some previously
 saved document / `CLAUDE.md` etc - no need. PAL remembers.
 
@@ -95,7 +95,7 @@ The system is highly configurable:
 # Maximum conversation turns (default: 20)
 MAX_CONVERSATION_TURNS=20
 
-# Thread expiration in hours (default: 3) 
+# Thread expiration in hours (default: 3)
 CONVERSATION_TIMEOUT_HOURS=3
 ```
 

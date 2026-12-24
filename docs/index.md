@@ -12,6 +12,7 @@ _Formerly known as PAL MCP. See the short [name change note](name-change.md) for
 | [Adding Tools](adding_tools.md) | Create new tools using the shared base classes. |
 | [Advanced Usage](advanced-usage.md) | Auto-mode tricks, workflow tools, and collaboration tips. |
 | [Configuration](configuration.md) | .env options, restriction policies, logging levels. |
+| [Tool Configuration](tool-configuration.md) | Which tools are on by default, their context cost, and how to change it. |
 | [Testing](testing.md) | Test strategy, command cheats, and coverage notes. |
 | [Prompt Caching](prompt-caching.md) | Using provider prompt caches: request layout, staged plan, metrics, and done criteria. |
 | [Troubleshooting](troubleshooting.md) | Common issues and resolutions. |
