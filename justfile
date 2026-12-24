@@ -4,34 +4,58 @@
 # these recipes wrap it rather than re-implementing the steps, so local and CI
 # run the same commands.
 
-_default:
+# List recipes
+default:
     @just --list
 
 # Full quality gate: lockfile check, sync, lint, format, type check, unit tests
+[group: "dev"]
 check:
     ./code_quality_checks.sh
 
-# Lint and auto-fix
+# Check lint and formatting; changes nothing
+[group: "dev"]
 lint:
+    uv run ruff check .
+    uv run ruff format --check .
+
+# Fix lint findings and format
+[group: "dev"]
+format:
     uv run ruff check --fix .
     uv run ruff format .
 
 # Audit uv.lock for known vulnerabilities (same command as test.yml's lint job)
+[group: "dev"]
 audit:
     uv export --frozen --no-dev --no-hashes --no-emit-project -o "${TMPDIR:-/tmp}/pal-requirements-audit.txt"
     uvx pip-audit==2.10.1 -r "${TMPDIR:-/tmp}/pal-requirements-audit.txt" --no-deps --disable-pip
 
 # Type check (ty is pre-1.0; advisory)
+[group: "dev"]
 typecheck:
     uv run ty check .
 
 # Unit tests (no API keys needed)
+[group: "dev"]
 test:
     uv run pytest tests/ -m "not integration"
 
+# Unit tests with a coverage report; fails below the threshold in pyproject.toml
+[group: "dev"]
+coverage:
+    uv run pytest tests/ -m "not integration" --cov --cov-report=term-missing
+
 # Integration tests (needs Ollama + CUSTOM_API_URL)
+[group: "dev"]
 test-integration:
     ./run_integration_tests.sh
+
+# Remove caches and build output
+[group: "dev"]
+clean:
+    rm -rf dist build .pytest_cache .ruff_cache .coverage htmlcov
+    find . -name __pycache__ -not -path './.venv/*' -prune -exec rm -rf {} +
 
 # --- model registry upkeep -------------------------------------------------
 #
@@ -45,26 +69,32 @@ test-integration:
 # .claude/skills/model-registry-audit/SKILL.md.
 
 # Audit conf/*_models.json for deprecated, stale, and missing models
+[group: "models"]
 models-audit *ARGS:
     uv run python scripts/audit_model_registry.py --cache-dir .cache/model-catalogs {{ARGS}}
 
 # Audit one provider, e.g. `just models-audit-one openrouter_models.json`
+[group: "models"]
 models-audit-one FILE *ARGS:
     uv run python scripts/audit_model_registry.py --cache-dir .cache/model-catalogs --only {{FILE}} {{ARGS}}
 
 # Machine-readable audit (what the scheduled workflow consumes)
+[group: "models"]
 models-audit-json:
     @uv run python scripts/audit_model_registry.py --cache-dir .cache/model-catalogs --json
 
 # Re-audit from the cached catalogs without hitting the network
+[group: "models"]
 models-audit-offline *ARGS:
     uv run python scripts/audit_model_registry.py --cache-dir .cache/model-catalogs --offline {{ARGS}}
 
 # Append disabled, catalog-derived entries for every MISSING candidate; review the diff
+[group: "models"]
 models-generate *ARGS:
     uv run python scripts/generate_model_entries.py --cache-dir .cache/model-catalogs {{ARGS}}
 
 # CI gate: exit 1 when deprecated/stale/collision/schema drift exists
+[group: "models"]
 models-audit-strict:
     uv run python scripts/audit_model_registry.py --cache-dir .cache/model-catalogs --fail-on-drift
 
@@ -77,10 +107,12 @@ models-audit-strict:
 # structural surface (names, params, types, enums, defaults) against a snapshot.
 
 # Measure the tool surface; pass `--json` for machine-readable output
+[group: "tool-surface"]
 tool-surface *ARGS:
     uv run python scripts/tool_surface.py measure {{ARGS}}
 
 # Measure with the shipped DISABLED_TOOLS default applied
+[group: "tool-surface"]
 tool-surface-preset:
     uv run python scripts/tool_surface.py measure --preset
 
@@ -91,10 +123,16 @@ tool-surface-preset:
 # bundle covers every platform. release-please.yml attaches it to each release.
 
 # Build dist/palaver-mcp-server-<version>.mcpb
+[group: "bundle"]
 mcpb-build:
     uv run python scripts/build_mcpb.py
 
+# Build the distributable (the Claude Desktop bundle)
+[group: "bundle"]
+build: mcpb-build
+
 # Launch the built bundle from an empty HOME and require a non-empty tools/list
+[group: "bundle"]
 mcpb-smoke *ARGS:
     uv run python scripts/smoke_mcpb.py {{ARGS}}
 
@@ -105,13 +143,16 @@ mcpb-smoke *ARGS:
 # provider served from its prompt cache.
 
 # Summarise prompt-cache hits per provider and model; pass `--json` for machine-readable output
+[group: "cache"]
 cache-report *ARGS:
     uv run python scripts/cache_report.py {{ARGS}}
 
 # M3 live experiment (needs provider keys): --arm label=path per arm, --models, --runs; --report FILE re-summarises
+[group: "cache"]
 cache-experiment *ARGS:
     uv run python scripts/cache_experiment.py {{ARGS}}
 
 # Offline prompt-prefix harness: scenarios S1-S7 against the in-process stub and gates G0-G7; pass `--json` for machine-readable output
+[group: "cache"]
 cache-prefix *ARGS:
     uv run python scripts/cache_prefix.py {{ARGS}}

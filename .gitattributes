@@ -1,3 +1,6 @@
+# Text files are stored and checked out with LF.
+* text=auto eol=lf
+
 # Ensure shell scripts always have LF line endings on checkout
 *.sh text eol=lf
 *.bash text eol=lf
@@ -25,3 +28,8 @@ run_integration_tests text eol=lf
 *.gif binary
 *.ico binary
 *.pdf binary
+
+# Generated: collapsed in diffs, left out of language stats.
+.release-please-manifest.json linguist-generated
+CHANGELOG.md linguist-generated
+uv.lock linguist-generated

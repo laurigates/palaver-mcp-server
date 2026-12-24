@@ -142,7 +142,9 @@ cython_debug/
 .idea/
 
 # VS Code
-.vscode/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
 
 # macOS
 .DS_Store
@@ -195,3 +197,6 @@ logs/
 
 /worktrees/
 test_simulation_files/
+
+# Claude Code runtime state (managed by /configure:gitignore)
+.claude/scheduled_tasks.lock

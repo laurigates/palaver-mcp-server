@@ -52,7 +52,7 @@ jobs:
         run: uv sync --group dev --python ${{ matrix.python-version }}
 
       - name: Run unit tests
-        run: uv run --python ${{ matrix.python-version }} pytest tests/ -v --ignore=simulator_tests/ -m "not integration"
+        run: uv run --python ${{ matrix.python-version }} pytest tests/ -v --cov --ignore=simulator_tests/ -m "not integration"
         env:
           GEMINI_API_KEY: ""
           OPENAI_API_KEY: ""

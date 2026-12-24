@@ -27,7 +27,7 @@ uv run ty check .                            # type check (pre-1.0, advisory)
 uv run pytest tests/ -m "not integration"    # unit tests
 ```
 
-Pre-commit hooks (`ruff`, `ruff-format`, `conventional-pre-commit`):
+Pre-commit hooks (hygiene, Ruff from `uv.lock`, gitleaks, actionlint, commit message):
 
 ```bash
 uv run pre-commit install
@@ -37,6 +37,7 @@ uv run pre-commit install
 
 ```bash
 uv run pytest tests/ -m "not integration"          # unit (default, no API keys)
+just coverage                                      # unit with coverage; CI fails below 75%
 uv run pytest tests/ -m "integration"              # needs Ollama + CUSTOM_API_URL
 uv run python communication_simulator_test.py --quick   # live MCP end-to-end (needs a Gemini key)
 uv run python communication_simulator_test.py --ci      # the subset CI runs, any single provider
