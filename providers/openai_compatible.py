@@ -76,8 +76,6 @@ class OpenAICompatibleProvider(ModelProvider):
                         self._allowed_alias_cache[allowed_entry] = normalized_resolved
                     if normalized_resolved == canonical:
                         allowed = True
-                        self._allowed_alias_cache[canonical] = canonical
-                        self.allowed_models.add(canonical)
                         break
                 if not allowed:
                     raise ValueError(

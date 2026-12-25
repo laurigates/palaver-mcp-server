@@ -69,6 +69,8 @@ class OpenRouterProvider(OpenAICompatibleProvider):
         """
         base_url = "https://openrouter.ai/api/v1"
         self._alias_cache: dict[str, str] = {}
+        #: Registry snapshot the caches below were filled from; see _drop_stale_caches.
+        self._cached_snapshot: Any = None
         super().__init__(api_key, base_url=base_url, **kwargs)
 
         # Initialize model registry
@@ -201,9 +203,31 @@ class OpenRouterProvider(OpenAICompatibleProvider):
     # Registry helpers
     # ------------------------------------------------------------------
 
+    def alias_source(self) -> Any:
+        return getattr(self._registry, "snapshot", None)
+
+    def _drop_stale_caches(self) -> None:
+        """Forget everything derived from the registry once a refresh has replaced it (#250).
+
+        Checked on use rather than pushed by the refresh thread, so only the
+        calling side ever touches the caches.
+        """
+        snapshot = self.alias_source()
+        if snapshot is self._cached_snapshot:
+            return
+        self._alias_cache = {}
+        self._allowed_alias_cache = {}
+        self._invalidate_capability_cache()
+        self._cached_snapshot = snapshot
+
+    def get_capabilities_by_rank(self) -> list[tuple[str, ModelCapabilities]]:
+        self._drop_stale_caches()
+        return super().get_capabilities_by_rank()
+
     def _resolve_model_name(self, model_name: str) -> str:
         """Resolve aliases defined in the OpenRouter registry."""
 
+        self._drop_stale_caches()
         cache_key = model_name.lower()
         if cache_key in self._alias_cache:
             return self._alias_cache[cache_key]

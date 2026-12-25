@@ -123,6 +123,10 @@ class ModelRestrictionService:
         self._alias_resolution_cache: dict[ProviderType, dict[str, str]] = defaultdict(dict)
         self.disabled_models: tuple[tuple[ProviderType | None, str], ...] = ()
         self._blocklist_resolution_cache: dict[ProviderType, dict[str, str | None]] = defaultdict(dict)
+        #: ``provider.alias_source()`` the two resolution caches were filled from.
+        self._resolution_source: dict[ProviderType, object] = {}
+        #: Canonical names ``is_allowed`` added to ``restrictions`` for a listed alias.
+        self._resolved_targets: dict[ProviderType, set[str]] = defaultdict(set)
         self.preferred_models: tuple[str, ...] = ()
         self._load_from_env()
 
@@ -251,16 +255,36 @@ class ModelRestrictionService:
                 "Please check for typos."
             )
 
+    def _resolving_provider(self, provider_type: ProviderType):
+        """The provider that resolves aliases, after dropping resolutions its registry has outdated.
+
+        An OpenRouter catalog refresh can give an alias a target, take it away
+        or move it. Checked before anything resolved is read, so an allow-list
+        or blocklist entry always means what the current catalog says (#250).
+        """
+        try:
+            from providers.registry import ModelProviderRegistry
+
+            provider = ModelProviderRegistry.get_provider(provider_type)
+        except Exception:  # pragma: no cover - registry lookup failure shouldn't break validation
+            return None
+        source = getattr(provider, "alias_source", lambda: None)()
+        if source is not self._resolution_source.get(provider_type):
+            self._alias_resolution_cache[provider_type] = {}
+            self._blocklist_resolution_cache[provider_type] = {}
+            # Otherwise a target stays allowed after its alias moves to another model.
+            self.restrictions.get(provider_type, set()).difference_update(self._resolved_targets.pop(provider_type, ()))
+            self._resolution_source[provider_type] = source
+        return provider
+
     def _resolve_for_blocklist(self, provider_type: ProviderType, name: str) -> str | None:
         """Lowercase canonical name ``name`` resolves to on ``provider_type``, if it resolves."""
+        provider = self._resolving_provider(provider_type)
         cache = self._blocklist_resolution_cache[provider_type]
         if name in cache:
             return cache[name]
         resolved: str | None = None
         try:
-            from providers.registry import ModelProviderRegistry
-
-            provider = ModelProviderRegistry.get_provider(provider_type)
             if provider:
                 resolved = (provider._resolve_model_name(name) or "").lower() or None
         except Exception:  # pragma: no cover - resolution failure means literal matching only
@@ -323,6 +347,8 @@ class ModelRestrictionService:
             # Empty set - allowed
             return True
 
+        provider = self._resolving_provider(provider_type)
+
         # Check both the resolved name and original name (if different)
         names_to_check = {model_name.lower()}
         if original_name and original_name.lower() != model_name.lower():
@@ -333,13 +359,6 @@ class ModelRestrictionService:
             return True
 
         # Attempt to resolve canonical names for allowed aliases using provider metadata.
-        try:
-            from providers.registry import ModelProviderRegistry
-
-            provider = ModelProviderRegistry.get_provider(provider_type)
-        except Exception:  # pragma: no cover - registry lookup failure shouldn't break validation
-            provider = None
-
         if provider:
             cache = self._alias_resolution_cache.setdefault(provider_type, {})
 
@@ -360,7 +379,7 @@ class ModelRestrictionService:
 
                 if normalized_resolved in names_to_check:
                     allowed_set.add(normalized_resolved)
-                    cache[normalized_resolved] = normalized_resolved
+                    self._resolved_targets[provider_type].add(normalized_resolved)
                     return True
 
         return False
