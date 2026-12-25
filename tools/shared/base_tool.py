@@ -368,37 +368,17 @@ class BaseTool(ABC):
 
         ranked = self._collect_ranked_capabilities()
 
-        # Build allowlist map (provider -> lowercase names) when restrictions are active
-        allowed_map: dict[Any, set[str]] = {}
-        try:
-            from utils.model_restrictions import get_restriction_service
+        from utils.model_restrictions import get_restriction_service
 
-            restriction_service = get_restriction_service()
-            if restriction_service:
-                from providers.shared import ProviderType
+        restriction_service = get_restriction_service()
+        restricted = any(restriction_service.get_allowed_models(provider_type) for provider_type in ProviderType)
 
-                for provider_type in ProviderType:
-                    allowed = restriction_service.get_allowed_models(provider_type)
-                    if allowed:
-                        allowed_map[provider_type] = {name.lower() for name in allowed if name}
-        except Exception:
-            allowed_map = {}
-
+        # get_available_models has already applied the allowlists and DISABLED_MODELS.
         filtered: list[tuple[int, str, Any]] = []
         seen_normalized: set[str] = set()
 
         for rank, model_name, capabilities in ranked:
             canonical_name = getattr(capabilities, "model_name", model_name)
-            canonical_lower = canonical_name.lower()
-            alias_lower = model_name.lower()
-            provider_type = getattr(capabilities, "provider", None)
-
-            if allowed_map:
-                if provider_type not in allowed_map:
-                    continue
-                allowed_set = allowed_map[provider_type]
-                if canonical_lower not in allowed_set and alias_lower not in allowed_set:
-                    continue
 
             normalized = self._normalize_model_identifier(canonical_name)
             if normalized in seen_normalized:
@@ -428,7 +408,7 @@ class BaseTool(ABC):
                 base = f"{base}, {', '.join(details)}"
             summaries.append(f"{base})")
 
-        return summaries, len(filtered), bool(allowed_map)
+        return summaries, len(filtered), restricted
 
     @staticmethod
     def _put_preferred_models_first(ranked: list[tuple[int, str, Any]]) -> list[tuple[int, str, Any]]:

@@ -110,6 +110,17 @@ class ListModelsTool(BaseTool):
             restricted_map = ModelProviderRegistry.get_available_models(respect_restrictions=True)
             for model_name, provider_type in restricted_map.items():
                 restricted_models_by_provider.setdefault(provider_type, []).append(model_name)
+            # The map gives a name two providers share to one of them; list it under each that allows it.
+            for provider_type in ModelProviderRegistry.PROVIDER_PRIORITY_ORDER:
+                provider = ModelProviderRegistry.get_provider(provider_type)
+                if provider and restriction_service.has_restrictions(provider_type):
+                    owned = restricted_models_by_provider.get(provider_type, [])
+                    restricted_models_by_provider[provider_type] = (
+                        ModelProviderRegistry._collect_restricted_display_names(
+                            provider, provider_type, owned, restriction_service
+                        )
+                        or owned
+                    )
 
         # OpenRouter and Custom render bespoke sections further down, so they
         # are excluded from the generic roster loop -- but their labels and env
