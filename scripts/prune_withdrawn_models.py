@@ -46,8 +46,9 @@ ENDPOINTS_URL = "https://openrouter.ai/api/v1/models/{model}/endpoints"
 USER_AGENT = "palaver-mcp-server-model-prune/1 (+https://github.com/laurigates/palaver-mcp-server)"
 
 # Files whose mention of a model does not count as a reference: the config being
-# pruned, the audit's own report, and release history.
-REFERENCE_EXCLUDES = (CONFIG, "docs/model-audit/", "CHANGELOG.md")
+# pruned, the audit's own report, release history, and the cache-price table (a
+# price for a withdrawn model is harmless, and old transcripts still need it).
+REFERENCE_EXCLUDES = (CONFIG, "docs/model-audit/", "CHANGELOG.md", "scripts/cache_multipliers.json")
 
 EXIT_REMOVED, EXIT_NOTHING, EXIT_ERROR = 0, 3, 2
 

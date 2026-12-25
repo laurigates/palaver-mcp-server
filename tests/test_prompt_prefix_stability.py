@@ -64,9 +64,21 @@ def test_scenarios_record_every_request(report):
     assert scenarios["S1"]["requests"] == 4
     assert scenarios["S2"]["requests"] == 4
     assert scenarios["S3"]["requests"] == 5
+    assert scenarios["S4"]["requests"] == 5
     assert scenarios["S5"]["requests"] == 12
     assert scenarios["S6"]["requests"] == 2
     assert scenarios["S7"]["requests"] == 3
+
+
+def test_s4_an_edit_breaks_the_prefix_once_inside_the_edited_file(report):
+    """S4 is informational, not a gate. As built in Stage B, an edited file changes in place at
+    its first reference, so only the pair spanning the edit breaks and the next one recovers."""
+    s4 = report["scenarios"]["S4"]
+    assert s4["edited_before_request"] == 4
+    assert s4["broken_pairs"] == [3]
+    assert s4["break_is_at_the_edit"] is True
+    # The harness really edited the file: each request carries only the content on disk then.
+    assert s4["revisions_seen"] == [[1], [1], [1], [2], [2]]
 
 
 def test_s5_overflows_the_history_budget(report):

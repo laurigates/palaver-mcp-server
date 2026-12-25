@@ -9,10 +9,12 @@ body exactly as the stub received it. The scenarios, the serialisation
 docs/prompt-caching.md, section M1.
 
 Scenarios: S1 chat without files; S2 the same fixture every turn; S3 a new
-fixture at turns 1, 3 and 5; S5 a small-context model over 12 turns; S6
+fixture at turns 1, 3 and 5; S4 a fixture attached at turn 1 and edited before
+turn 4; S5 a small-context model over 12 turns; S6
 consensus ``for`` then ``against``; S7 codereview, debug and thinkdeep expert
-requests with two relevant files. (S4, a fixture edited between turns, is
-informational in the design and not implemented here.)
+requests with two relevant files. S4 is informational and has no gate: PAL
+re-reads files on every call and renders an edited one in place at its first
+reference, so the pair spanning the edit is expected to break inside that file.
 
 Gates are structural, so they cannot be passed by sending less:
 
@@ -58,6 +60,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -92,6 +95,11 @@ FIXTURES = {
 # ...and a last line, so G5 can locate where the file's content ends (#248). The
 # end markers must not contain a start sentinel, or G0 would count it twice.
 FIXTURE_ENDS = {name: f"FIXTURE-END-{name}" for name in FIXTURES}
+
+# S4 edits its own file, so the shared fixtures stay untouched for S5-S7 and G4.
+EDITED_FIXTURE = "edited.py"
+EDITED_BEFORE_REQUEST = 4
+REVISION = re.compile(r"REVISION-(\d+)")
 
 
 # -- serialisation and measures -------------------------------------------------
@@ -217,11 +225,19 @@ class Harness:
     async def call(self, tool: str, arguments: dict[str, Any]) -> dict[str, Any]:
         return _text(await self._server.handle_call_tool(None, self._params(name=tool, arguments=arguments)))
 
-    async def chat_thread(self, prompts: list[str], files: dict[int, list[str]], model: str = "ci-local") -> list[dict]:
-        """Run a chat thread, attaching ``files[turn]`` (1-based) on that turn."""
+    async def chat_thread(
+        self,
+        prompts: list[str],
+        files: dict[int, list[str]],
+        model: str = "ci-local",
+        before_turn: dict[int, Callable[[], None]] | None = None,
+    ) -> list[dict]:
+        """Run a chat thread, attaching ``files[turn]`` (1-based) on that turn, after ``before_turn[turn]()``."""
         self._reset("stub-small" if model == "ci-small" else "stub-model")
         continuation_id = None
         for turn, prompt in enumerate(prompts, start=1):
+            if before_turn and turn in before_turn:
+                before_turn[turn]()
             arguments: dict[str, Any] = {
                 "prompt": prompt,
                 "model": model,
@@ -304,6 +320,13 @@ class Harness:
         return list(self.stub.StubHandler.requests)
 
 
+def write_edited_fixture(directory: Path, revision: int) -> None:
+    """Write S4's file; revisions differ in one line in the middle."""
+    body = [f"def function_{i}(value):\n    return value + {i}\n" for i in range(40)]
+    body.insert(20, f"# REVISION-{revision}\n")
+    (directory / EDITED_FIXTURE).write_text("\n".join(body), encoding="utf-8")
+
+
 def write_fixtures(directory: Path) -> None:
     directory.mkdir(parents=True, exist_ok=True)
     for name, sentinel in FIXTURES.items():
@@ -347,6 +370,23 @@ def gate_reaches_past_last_turn(pairs: list[dict[str, Any]]) -> list[str]:
         for p in pairs
         if p["turn_block_end"] is not None and p["lcp"] < p["turn_block_end"]
     ]
+
+
+def edit_scenario(texts: list[str]) -> dict[str, Any]:
+    """S4's numbers: which pairs break before the last turn block, and whether the break is the edit itself."""
+    pairs = _pairs(texts)
+    broken = [p["j"] for p in pairs if p["turn_block_end"] is not None and p["lcp"] < p["turn_block_end"]]
+    # The revisions differ in the digit after "REVISION-", so that is where the shared prefix must end.
+    edit = REVISION.search(texts[EDITED_BEFORE_REQUEST - 2])
+    return {
+        "requests": len(texts),
+        "pairs": pairs,
+        "schr": schr(texts),
+        "edited_before_request": EDITED_BEFORE_REQUEST,
+        "broken_pairs": broken,
+        "break_is_at_the_edit": edit is not None and pairs[EDITED_BEFORE_REQUEST - 2]["lcp"] == edit.start(1),
+        "revisions_seen": [[int(r) for r in REVISION.findall(text)] for text in texts],
+    }
 
 
 def gate_append_only(texts: list[str]) -> list[str]:
@@ -427,6 +467,14 @@ async def run_scenarios(harness: Harness, only_s7: bool) -> dict[str, Any]:
             sentinels = {turn: [sentinel_of[f] for f in paths] for turn, paths in files.items()}
             completeness += [f"{name} {p}" for p in gate_completeness(texts, prompts, sentinels, reply)]
             out["scenarios"][name] = {"requests": len(texts), "pairs": _pairs(texts), "schr": schr(texts)}
+
+        write_edited_fixture(harness.fixtures_dir, 1)
+        s4_requests = await harness.chat_thread(
+            _chat_prompts("S4", 5),
+            {1: [harness.fixture(EDITED_FIXTURE)]},
+            before_turn={EDITED_BEFORE_REQUEST: lambda: write_edited_fixture(harness.fixtures_dir, 2)},
+        )
+        out["scenarios"]["S4"] = edit_scenario([ser(r) for r in s4_requests])
 
         s5_texts = [
             ser(r) for r in await harness.chat_thread(_chat_prompts("S5", 12, filler=250), {}, model="ci-small")
