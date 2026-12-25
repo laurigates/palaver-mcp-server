@@ -17,9 +17,9 @@ and then chat with gemini pro and continue discussing pros and cons to come to a
 word verdict in the end.
 ```
 <div style="center">
-  
+
   [Chat Redis or Memcached_web.webm](https://github.com/user-attachments/assets/41076cfe-dd49-4dfc-82f5-d7461b34705d)
-  
+
 </div>
 
 **Another Example**:
@@ -29,7 +29,7 @@ word verdict in the end.
 * Gemini responds with explanation. We use continuation again, using `/pal:continue (MCP)` command the second time
 
 <div style="center">
-  
+
 [Chat With Gemini_web.webm](https://github.com/user-attachments/assets/37bd57ca-e8a6-42f7-b5fb-11de271e95db)
 
 </div>
@@ -87,9 +87,9 @@ For minor changes (small tweaks, bug fixes, algorithm improvements), the model r
 ```
 chat with gpt-5.2-pro and ask it to make me a standalone, classic version of the
 Pacman game using pygame that I can run from the commandline. Give me a single
-script to execute in the end with any / all dependencies setup for me. 
+script to execute in the end with any / all dependencies setup for me.
 Do everything using pygame, we have no external resources / images / audio at
-hand. Instead of ghosts, it'll be different geometric shapes moving around 
+hand. Instead of ghosts, it'll be different geometric shapes moving around
 in the maze that Pacman can eat (so there are no baddies). Pacman gets to eat
 everything including bread-crumbs and large geometric shapes but make me the
 classic maze / walls that it navigates within using keyboard arrow keys.

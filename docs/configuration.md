@@ -267,8 +267,8 @@ When OpenRouter is configured, every server start fetches `https://openrouter.ai
 **Conversation Settings:**
 ```env
 # How long AI-to-AI conversation threads persist in memory (hours)
-# Conversations are auto-purged when claude closes its MCP connection or 
-# when a session is quit / re-launched 
+# Conversations are auto-purged when claude closes its MCP connection or
+# when a session is quit / re-launched
 CONVERSATION_TIMEOUT_HOURS=5
 
 # Maximum conversation turns (each exchange = 2 turns)

@@ -2,7 +2,7 @@
 
 **Break down complex projects into manageable, structured plans through step-by-step thinking**
 
-The `planner` tool helps you break down complex ideas, problems, or projects into multiple manageable steps. Perfect for system design, migration strategies, 
+The `planner` tool helps you break down complex ideas, problems, or projects into multiple manageable steps. Perfect for system design, migration strategies,
 architectural planning, and feature development with branching and revision capabilities.
 
 ## How It Works
@@ -18,15 +18,15 @@ The planner tool enables step-by-step thinking with incremental plan building:
 ## Example Prompts
 
 #### Pro Tip
-Claude supports `sub-tasks` where it will spawn and run separate background tasks. You can ask Claude to 
+Claude supports `sub-tasks` where it will spawn and run separate background tasks. You can ask Claude to
 run PAL's planner with two separate ideas. Then when it's done, use PAL's `consensus` tool to pass the entire
 plan and get expert perspective from two powerful AI models on which one to work on first! Like performing **AB** testing
 in one-go without the wait!
 
 ```
-Create two separate sub-tasks: in one, using planner tool show me how to add natural language support 
-to my cooking app. In the other sub-task, use planner to plan how to add support for voice notes to my cooking app. 
-Once done, start a consensus by sharing both plans to o3 and flash to give me the final verdict. Which one do 
+Create two separate sub-tasks: in one, using planner tool show me how to add natural language support
+to my cooking app. In the other sub-task, use planner to plan how to add support for voice notes to my cooking app.
+Once done, start a consensus by sharing both plans to o3 and flash to give me the final verdict. Which one do
 I implement first?
 ```
 
@@ -76,8 +76,8 @@ Develop a plan using pal for implementing CI/CD pipelines across our development
 Like all other tools in PAL, you can `continue` with a new plan using the output from a previous plan by simply saying
 
 ```
-Continue with pal's consensus tool and find out what o3:for and flash:against think of the plan 
+Continue with pal's consensus tool and find out what o3:for and flash:against think of the plan
 ```
 
-You can mix and match and take one output and feed it into another, continuing from where you left off using a different 
+You can mix and match and take one output and feed it into another, continuing from where you left off using a different
 tool / model combination.

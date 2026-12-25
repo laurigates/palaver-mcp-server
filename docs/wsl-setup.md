@@ -28,7 +28,7 @@ npm install -g @anthropic-ai/claude-code
    ```bash
    # Navigate to your home directory or preferred location in WSL
    cd ~
-   
+
    # Clone the repository
    git clone https://github.com/laurigates/palaver-mcp-server.git
    cd palaver-mcp-server
@@ -45,7 +45,7 @@ npm install -g @anthropic-ai/claude-code
    ```bash
    # List configured MCP servers
    claude mcp list
-   
+
    # You should see 'pal' listed in the output
    # If not, the setup script will provide the correct configuration
    ```

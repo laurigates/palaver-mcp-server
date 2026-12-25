@@ -97,7 +97,7 @@ echo ""
 
 echo "🧪 Step 5: Unit tests (pytest, excluding integration)"
 echo "-----------------------------------------------------"
-uv run pytest tests/ -v -x -m "not integration"
+uv run pytest tests/ -v -x -m "not integration" --cov
 echo ""
 
 echo "🎉 All Code Quality Checks Passed!"

@@ -47,7 +47,7 @@ Regardless of your default configuration, you can specify models per request:
 | **`llama`** (Llama 3.2) | Custom/Local | 128K tokens | Local inference, privacy | On-device analysis, cost-free processing |
 | **Any model** | OpenRouter | Varies | Access to GPT-4, Claude, Llama, etc. | User-specified or based on task requirements |
 
-**Mix & Match Providers:** Use multiple providers simultaneously! Set both `OPENROUTER_API_KEY` and `CUSTOM_API_URL` to access 
+**Mix & Match Providers:** Use multiple providers simultaneously! Set both `OPENROUTER_API_KEY` and `CUSTOM_API_URL` to access
 cloud models (expensive/powerful) AND local models (free/private) in the same conversation.
 
 **Model Capabilities:**
@@ -179,7 +179,7 @@ All tools that work with files support **both individual files and entire direct
 
 ```
 "Analyze the src/ directory for architectural patterns" (auto mode picks best model)
-"Use flash to quickly analyze main.py and tests/ to understand test coverage" 
+"Use flash to quickly analyze main.py and tests/ to understand test coverage"
 "Use o3 for logical analysis of the algorithm in backend/core.py"
 "Use pro for deep analysis of the entire backend/ directory structure"
 ```
@@ -297,7 +297,7 @@ Session 2: "Continue our RAG discussion with o3"
 ```
 Think hard about designing and developing a fun calculator app in swift. Review your design plans with o3, taking in
 their suggestions but keep the feature-set realistic and doable without adding bloat. Begin implementing and in between
-implementation, get a codereview done by Gemini Pro and chat with Flash if you need to for creative directions.   
+implementation, get a codereview done by Gemini Pro and chat with Flash if you need to for creative directions.  
 ```
 
 ### Code → Review → Fix
@@ -311,16 +311,16 @@ work. Fix medium to critical bugs / concerns / issues and show me the final prod
 ```
 Take a look at these log files saved under subfolder/diagnostics.log there's a bug where the user says the app
 crashes at launch. Think hard and go over each line, tallying it with corresponding code within the project. After
-you've performed initial investigation, ask gemini pro to analyze the log files and the related code where you 
+you've performed initial investigation, ask gemini pro to analyze the log files and the related code where you
 suspect lies the bug and then formulate and implement a bare minimal fix. Must not regress. Perform a precommit
-with pal in the end using gemini pro to confirm we're okay to publish the fix 
+with pal in the end using gemini pro to confirm we're okay to publish the fix
 ```
 
 ### Refactor → Review → Implement → Test
 ```
-Use pal to analyze this legacy authentication module for decomposition opportunities. The code is getting hard to 
-maintain and we need to break it down. Use gemini pro with high thinking mode to identify code smells and suggest 
-a modernization strategy. After reviewing the refactoring plan, implement the changes step by step and then 
+Use pal to analyze this legacy authentication module for decomposition opportunities. The code is getting hard to
+maintain and we need to break it down. Use gemini pro with high thinking mode to identify code smells and suggest
+a modernization strategy. After reviewing the refactoring plan, implement the changes step by step and then
 generate comprehensive tests with pal to ensure nothing breaks.
 ```
 
@@ -402,9 +402,9 @@ The MCP protocol has a combined request+response limit of approximately 25K toke
 User: "Use gemini to review this code: [50,000+ character detailed analysis]"
 
 # Server detects the large prompt and responds:
-PAL MCP: "The prompt is too large for MCP's token limits (>50,000 characters). 
-Please save the prompt text to a temporary file named 'prompt.txt' and resend 
-the request with an empty prompt string and the absolute file path included 
+PAL MCP: "The prompt is too large for MCP's token limits (>50,000 characters).
+Please save the prompt text to a temporary file named 'prompt.txt' and resend
+the request with an empty prompt string and the absolute file path included
 in the absolute_file_paths parameter, along with any other files you wish to share as context."
 
 # Claude automatically handles this:

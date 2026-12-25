@@ -18,6 +18,10 @@ venv.bak/
 
 # IDE
 .vscode/
+.editorconfig
+.gitattributes
+.pre-commit-config.yaml
+.project-standards.yaml
 .idea/
 *.swp
 *.swo

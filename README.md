@@ -112,7 +112,7 @@ cd palaver-mcp-server
 ```
 
 - [Complete Setup Guide](docs/getting-started.md) with detailed installation, configuration for Gemini / Codex / Qwen, and troubleshooting
-- [Cursor & VS Code Setup](docs/getting-started.md#ide-clients) for IDE integration instructions
+- [Cursor & VS Code Setup](docs/getting-started.md#ide-clients-cursor--vs-code) for IDE integration instructions
 - [Watch tools in action](#watch-tools-in-action) to see real-world examples
 
 ## Provider Configuration
@@ -152,7 +152,7 @@ See [`.env.example`](.env.example) for the full annotated reference and [Configu
 
 ## Core Tools
 
-> **Note:** Each tool ships with its own multi-step workflow, parameters, and descriptions that consume context window space even when unused. To optimize performance, some tools are disabled by default — see [Tool Configuration](#tool-configuration) to enable them.
+> **Note:** Each tool ships with its own multi-step workflow, parameters, and descriptions that consume context window space even when unused. To optimize performance, some tools are disabled by default — see [Tool Configuration](docs/tool-configuration.md) to enable them.
 
 **Collaboration & Planning** *(Enabled by default)*
 - [`clink`](docs/tools/clink.md) - Bridge requests to external AI CLIs (Gemini planner, codereviewer, etc.)
@@ -177,82 +177,6 @@ See [`.env.example`](.env.example) for the full annotated reference and [Configu
 - [`apilookup`](docs/tools/apilookup.md) - Forces current-year API/SDK documentation lookups in a sub-process (saves tokens within the current context window), prevents outdated training data responses
 - [`challenge`](docs/tools/challenge.md) - Prevent "You're absolutely right!" responses with critical analysis
 - [`tracer`](docs/tools/tracer.md) *(disabled by default)* - Static analysis prompts for call-flow mapping
-
-## Tool Configuration
-
-<details>
-<summary><b id="tool-configuration">Tool Configuration</b></summary>
-
-### Default Configuration
-
-To optimize context window usage, only essential tools are enabled by default.
-
-**Enabled by default:** `chat`, `thinkdeep`, `planner`, `consensus`, `codereview`, `precommit`, `debug`, `apilookup`, `challenge`
-
-**Disabled by default:** `analyze`, `refactor`, `testgen`, `secaudit`, `docgen`, `tracer`
-
-### Measured Cost
-
-Tool descriptions are the eager channel: a client that defers schema loading (Claude Code, for one) pays tool names plus descriptions at every session start and fetches each tool's `inputSchema` per call. Character counts from `just tool-surface` and `just tool-surface-preset`, measured with no provider credentials configured (a configured provider appends its model roster to every `model` parameter, which raises the full count):
-
-| Preset | Tools | Eager (names + descriptions) | Full (adds every `inputSchema`) |
-|---|---|---|---|
-| All tools (`DISABLED_TOOLS=`) | 18 | 3,373 | 42,376 |
-| Shipped default (`.env.example`) | 12 | 2,126 | 22,263 |
-
-### Enabling Additional Tools
-
-Remove a tool from the `DISABLED_TOOLS` list to enable it.
-
-**Option 1: Edit your `.env` file**
-```bash
-# Default (from .env.example)
-DISABLED_TOOLS=analyze,refactor,testgen,secaudit,docgen,tracer
-
-# Enable analyze: remove it from the list
-DISABLED_TOOLS=refactor,testgen,secaudit,docgen,tracer
-
-# Enable all tools
-DISABLED_TOOLS=
-```
-
-**Option 2: Configure in MCP settings**
-```json
-{
-  "mcpServers": {
-    "pal": {
-      "env": {
-        "DISABLED_TOOLS": "refactor,testgen,secaudit,docgen,tracer",
-        "DEFAULT_MODEL": "pro",
-        "DEFAULT_THINKING_MODE_THINKDEEP": "high",
-        "GEMINI_API_KEY": "your-gemini-key",
-        "OPENAI_API_KEY": "your-openai-key",
-        "OPENROUTER_API_KEY": "your-openrouter-key",
-        "LOG_LEVEL": "INFO",
-        "CONVERSATION_TIMEOUT_HOURS": "6",
-        "MAX_CONVERSATION_TURNS": "50"
-      }
-    }
-  }
-}
-```
-
-**Option 3: Enable all tools**
-```json
-{
-  "mcpServers": {
-    "pal": {
-      "env": {
-        "DISABLED_TOOLS": ""
-      }
-    }
-  }
-}
-```
-
-**Note:** Essential tools (`version`, `listmodels`) cannot be disabled. Restart your CLI session after changing tool configuration for changes to take effect. Each enabled tool adds to context window usage, so only enable what you need.
-
-</details>
 
 ## Watch Tools In Action
 
@@ -338,6 +262,7 @@ the version and write the changelog, so never hand-edit `CHANGELOG.md` or the
 - [Getting Started](docs/getting-started.md) - Complete setup guide
 - [Tools Reference](docs/tools/) - All tools with examples
 - [Advanced Usage](docs/advanced-usage.md) - Power user features
+- [Tool Configuration](docs/tool-configuration.md) - Enable or disable tools, and what each costs in context
 - [Configuration](docs/configuration.md) - Environment variables, restrictions
 - [Adding Providers](docs/adding_providers.md) - Provider-specific setup (OpenAI, custom gateways)
 - [Model Ranking Guide](docs/model_ranking.md) - How intelligence scores drive auto-mode suggestions
