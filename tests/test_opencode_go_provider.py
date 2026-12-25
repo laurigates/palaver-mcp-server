@@ -148,6 +148,20 @@ class TestOpenCodeGoProvider:
         assert "deepseek-v4-flash" not in caps
         assert provider.validate_model_name("deepseek-v4-flash") is False
 
+    @pytest.mark.parametrize(
+        "model",
+        [
+            "muse-spark-1.2-contributor",
+            "muse-spark-1.3-contributor",
+            "muse-ember-1.1-free",
+            "subq-savant-1.4-free",
+        ],
+    )
+    def test_models_withdrawn_by_2026_12_25(self, model):
+        """Off the gateway's /models list and `status: deprecated` on models.dev (#246)."""
+        provider = OpenCodeGoProvider("test-key")
+        assert model not in provider.get_all_model_capabilities()
+
     # ------------------------------------------------------------------
     # Restrictions
     # ------------------------------------------------------------------
