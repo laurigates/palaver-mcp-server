@@ -178,7 +178,7 @@ class TestMerge:
     @pytest.mark.parametrize(
         "context, output, expect_context, expect_output",
         [
-            (0, 8_000, 100_000, 8_000),  # zero context: keep curated, output still bounded by MAX
+            (0, 8_000, 100_000, 8_000),  # zero context: keep curated, output bounded by it
             (10**12, 8_000, 100_000, 8_000),  # absurd context: keep curated
             (200_000, 300_000, 200_000, 8_000),  # output above context: keep curated output
             ("200000", None, 100_000, 8_000),  # wrong types: keep curated
@@ -190,6 +190,34 @@ class TestMerge:
         merged, _ = catalog.merge_openrouter_catalog([_curated("vendor/model-a")], [record])
         assert merged[0]["context_window"] == expect_context
         assert merged[0]["max_output_tokens"] == expect_output
+
+    @pytest.mark.parametrize("unstated", [None, [], "image"], ids=["absent", "empty", "malformed"])
+    def test_unstated_capability_lists_keep_the_curated_flags(self, unstated):
+        """A record that does not say what a model accepts is not a record that says no."""
+        flags = ("supports_images", "supports_function_calling", "supports_extended_thinking")
+        curated = [_curated("vendor/model-a", **dict.fromkeys(flags, True))]
+        record = _record("vendor/model-a", architecture={}, supported_parameters=unstated)
+        record["architecture"]["input_modalities"] = unstated
+        if unstated is None:
+            del record["architecture"]["input_modalities"], record["supported_parameters"]
+
+        merged, _ = catalog.merge_openrouter_catalog(curated, [record])
+
+        assert {flag: merged[0][flag] for flag in flags} == dict.fromkeys(flags, True)
+        assert merged[0]["context_window"] == 200_000, "the facts the record does state still apply"
+
+    def test_stated_capability_lists_override_a_curated_true(self):
+        flags = ("supports_images", "supports_function_calling", "supports_extended_thinking")
+        curated = [_curated("vendor/model-a", **dict.fromkeys(flags, True))]
+        merged, _ = catalog.merge_openrouter_catalog(curated, [_record("vendor/model-a", params=("temperature",))])
+        assert {flag: merged[0][flag] for flag in flags} == dict.fromkeys(flags, False)
+
+    @pytest.mark.parametrize("output, expected", [(150_000, 8_000), (100_000, 100_000)])
+    def test_output_limit_is_bounded_by_the_curated_window_when_the_catalog_omits_one(self, output, expected):
+        record = _record("vendor/model-a", context=None, output=output)
+        merged, _ = catalog.merge_openrouter_catalog([_curated("vendor/model-a")], [record])
+        assert merged[0]["context_window"] == 100_000
+        assert merged[0]["max_output_tokens"] == expected
 
     @pytest.mark.parametrize(
         "payload", [None, [], {"data": "x"}, {"data": []}, {"data": [1, {"id": ""}, {"name": "x"}]}]
