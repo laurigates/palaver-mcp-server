@@ -256,16 +256,13 @@ class OpenAICompatibleProvider(ModelProvider):
         self._run_async_cleanup(_aclose, description=f"closing {self.FRIENDLY_NAME} client")
 
     def _sanitize_for_logging(self, params: dict) -> dict:
-        """Sanitize sensitive data from parameters before logging."""
+        """Copy request parameters for logging, with every prompt and image replaced by its size."""
         sanitized = copy.deepcopy(params)
-        if "input" in sanitized:
-            for msg in sanitized.get("input", []):
-                if isinstance(msg, dict) and "content" in msg:
-                    for content_item in msg.get("content", []):
-                        if isinstance(content_item, dict) and "text" in content_item:
-                            text = content_item["text"]
-                            if len(text) > 100:
-                                content_item["text"] = text[:100] + "... [truncated]"
+        for msg in sanitized.get("input", []):
+            for content_item in msg.get("content", []):
+                for key, value in content_item.items():
+                    if key != "type":
+                        content_item[key] = f"[{len(str(value))} chars]"
         sanitized.pop("api_key", None)
         sanitized.pop("authorization", None)
         return sanitized
