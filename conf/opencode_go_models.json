@@ -255,26 +255,6 @@
       "enabled_by_default": false
     },
     {
-      "model_name": "muse-spark-1.2-contributor",
-      "description": "Muse Spark 1.2 Contributor",
-      "context_window": 1048576,
-      "max_output_tokens": 131072,
-      "supports_images": true,
-      "supports_function_calling": true,
-      "supports_extended_thinking": true,
-      "enabled_by_default": false
-    },
-    {
-      "model_name": "muse-spark-1.3-contributor",
-      "description": "Muse Spark 1.3 Contributor",
-      "context_window": 1048576,
-      "max_output_tokens": 131072,
-      "supports_images": true,
-      "supports_function_calling": true,
-      "supports_extended_thinking": true,
-      "enabled_by_default": false
-    },
-    {
       "model_name": "claude-haiku-5-5",
       "description": "Claude Haiku 5.5",
       "context_window": 1000000,
@@ -321,7 +301,7 @@
     {
       "model_name": "iceman-contributor-free",
       "description": "Iceman Contributor Free",
-      "context_window": 262144,
+      "context_window": 1048576,
       "max_output_tokens": 131072,
       "supports_images": false,
       "supports_function_calling": true,
@@ -405,16 +385,6 @@
       "enabled_by_default": false
     },
     {
-      "model_name": "muse-ember-1.1-free",
-      "description": "Muse Ember 1.1 Free",
-      "context_window": 1048576,
-      "max_output_tokens": 270000,
-      "supports_images": true,
-      "supports_function_calling": true,
-      "supports_extended_thinking": true,
-      "enabled_by_default": false
-    },
-    {
       "model_name": "step-5",
       "description": "Step 5",
       "context_window": 1000000,
@@ -422,18 +392,6 @@
       "supports_images": true,
       "supports_function_calling": true,
       "supports_extended_thinking": true,
-      "enabled_by_default": false
-    },
-    {
-      "model_name": "subq-savant-1.4-free",
-      "description": "SubQ Savant 1.4 Free",
-      "context_window": 4194304,
-      "max_output_tokens": 4194304,
-      "supports_images": true,
-      "supports_function_calling": true,
-      "supports_extended_thinking": true,
-      "supports_temperature": false,
-      "temperature_constraint": "fixed",
       "enabled_by_default": false
     },
     {
@@ -454,6 +412,64 @@
       "supports_images": true,
       "supports_function_calling": true,
       "supports_extended_thinking": true,
+      "enabled_by_default": false
+    },
+    {
+      "model_name": "glm-5.3-fast",
+      "description": "GLM-5.3 Fast",
+      "context_window": 1000000,
+      "max_output_tokens": 131072,
+      "supports_images": false,
+      "supports_function_calling": true,
+      "supports_extended_thinking": true,
+      "enabled_by_default": false
+    },
+    {
+      "model_name": "kimi-k3.1-pro-fast",
+      "description": "Kimi K3.1 Pro Fast",
+      "context_window": 1048576,
+      "max_output_tokens": 1048576,
+      "supports_images": true,
+      "supports_function_calling": true,
+      "supports_extended_thinking": true,
+      "supports_temperature": false,
+      "temperature_constraint": "fixed",
+      "enabled_by_default": false
+    },
+    {
+      "model_name": "kimi-k3.2-flash",
+      "description": "Kimi K3.2 Flash",
+      "context_window": 1048576,
+      "max_output_tokens": 1048576,
+      "supports_images": true,
+      "supports_function_calling": true,
+      "supports_extended_thinking": true,
+      "supports_temperature": false,
+      "temperature_constraint": "fixed",
+      "enabled_by_default": false
+    },
+    {
+      "model_name": "subq-savant-1.4",
+      "description": "SubQ Savant 1.4",
+      "context_window": 4194304,
+      "max_output_tokens": 4194304,
+      "supports_images": true,
+      "supports_function_calling": true,
+      "supports_extended_thinking": true,
+      "supports_temperature": false,
+      "temperature_constraint": "fixed",
+      "enabled_by_default": false
+    },
+    {
+      "model_name": "subq-savant-1.5",
+      "description": "SubQ Savant 1.5",
+      "context_window": 4194304,
+      "max_output_tokens": 4194304,
+      "supports_images": true,
+      "supports_function_calling": true,
+      "supports_extended_thinking": true,
+      "supports_temperature": false,
+      "temperature_constraint": "fixed",
       "enabled_by_default": false
     }
   ]
