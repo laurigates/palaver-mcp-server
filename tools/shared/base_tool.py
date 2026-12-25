@@ -1563,14 +1563,16 @@ When recommending searches, be specific about what information you need and why 
                 # Assume a reasonable size for problematic files
                 total_size_mb += 1.0  # 1MB assumption
 
+        # A registry entry without max_image_size_mb resolves to 0.0, which means
+        # "no known limit", not "no images": leave the size check to the provider (#309).
+        effective_limit_mb = max_size_mb if max_size_mb > 0 else float("inf")
         # Apply 40MB cap for custom models if needed
-        effective_limit_mb = max_size_mb
         try:
             from providers.shared import ProviderType
 
             # ModelCapabilities dataclass has provider field defined
             if capabilities.provider == ProviderType.CUSTOM:
-                effective_limit_mb = min(max_size_mb, 40.0)
+                effective_limit_mb = min(effective_limit_mb, 40.0)
         except Exception:
             pass
 

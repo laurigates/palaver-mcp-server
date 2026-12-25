@@ -72,7 +72,7 @@ class ModelCapabilities:
     enabled_by_default: bool = True
 
     # Additional attributes
-    max_image_size_mb: float = 0.0
+    max_image_size_mb: float = 0.0  # 0.0 = no known limit; the provider enforces its own
     temperature_constraint: TemperatureConstraint = field(
         default_factory=lambda: RangeTemperatureConstraint(0.0, 2.0, 0.3)
     )

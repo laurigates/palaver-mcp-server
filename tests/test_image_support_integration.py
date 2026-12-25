@@ -8,13 +8,15 @@ Tests the complete image support pipeline:
 - Cross-tool image context preservation
 """
 
+import base64
 import os
 import tempfile
 import uuid
-from unittest.mock import Mock, patch
+from unittest.mock import MagicMock, Mock, patch
 
 import pytest
 
+from providers.shared import ModelCapabilities, ProviderType
 from tools.chat import ChatTool
 from tools.debug import DebugIssueTool
 from tools.shared.exceptions import ToolExecutionError
@@ -200,6 +202,24 @@ class TestImageSupportIntegration:
             for img_path in small_images:
                 if os.path.exists(img_path):
                     os.unlink(img_path)
+
+    @pytest.mark.parametrize("provider", [ProviderType.GOOGLE, ProviderType.CUSTOM])
+    def test_image_capable_model_without_size_limit_accepts_images(self, provider):
+        """A registry entry with no max_image_size_mb has no known limit, not a 0 MB one (#309)."""
+        context = MagicMock(
+            model_name="no-size-field",
+            capabilities=ModelCapabilities(
+                provider=provider,
+                model_name="no-size-field",
+                friendly_name="No size field",
+                context_window=1000,
+                max_output_tokens=1000,
+                supports_images=True,
+            ),
+        )
+        image = "data:image/png;base64," + base64.b64encode(b"x" * 100).decode()
+
+        assert ChatTool()._validate_image_limits([image], model_context=context) is None
 
     def test_image_validation_model_specific_limits(self):
         """Test that different models have appropriate size limits using real provider resolution."""
