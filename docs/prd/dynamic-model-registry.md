@@ -61,7 +61,7 @@ The facts PAL sends to providers reflect the provider's catalog as of the last s
 ## Success measures
 
 - After phase 1, the weekly audit reports zero confirmed `stale` and `deprecated` findings for `openrouter_models.json` beyond those the curated overlay deliberately pins.
-- No provider 400 caused by an over-limit `max_tokens` on OpenRouter. There is no baseline count for this today; phase 1 should add logging that makes it countable.
+- No provider 400 caused by an over-limit `max_tokens` on OpenRouter. There is no baseline count from before phase 1. The server logs each one ([counting them](../logging.md#counting-over-limit-output-requests)).
 - Unit-test runtime and determinism are unchanged: no network calls under pytest.
 
 ## Phases

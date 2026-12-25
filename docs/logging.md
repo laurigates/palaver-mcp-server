@@ -53,6 +53,20 @@ grep "ERROR" $LOG_DIR/mcp_server.log
 grep "tool_name" $LOG_DIR/mcp_activity.log
 ```
 
+### Counting over-limit output requests
+
+PAL sends a model's `max_output_tokens` with every call. When an OpenAI-compatible provider (OpenRouter included) answers HTTP 400 because that value is too high, the server logs one `WARNING` per failed call:
+
+```
+Over-limit output request: provider=openrouter model=vendor/model reason=output_limit max_tokens=200000
+```
+
+`reason=output_limit` means the value is above the model's own output limit. `reason=context_length` means the input plus the value is above the context window. The reason is read from the provider's error text, so a provider that words the error in a new way is not counted.
+
+```bash
+grep -c "Over-limit output request: provider=openrouter" $LOG_DIR/mcp_server.log
+```
+
 ## Log Level
 
 Set verbosity with `LOG_LEVEL` in your `.env` file:
