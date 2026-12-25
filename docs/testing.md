@@ -186,7 +186,7 @@ Test isolated components and functions:
 
 ### HTTP recording/replay tests
 
-Expensive API calls (like o3-pro) use custom recording/replay:
+Expensive API calls (like gpt-5.5-pro) use custom recording/replay:
 - **Real API validation**: tests against actual provider responses.
 - **Cost efficiency**: record once, replay forever.
 - **Provider compatibility**: validates fixes against real APIs.

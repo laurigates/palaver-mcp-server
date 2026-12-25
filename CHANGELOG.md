@@ -2,6 +2,21 @@
 
 <!-- version list -->
 
+## [13.3.3](https://github.com/laurigates/palaver-mcp-server/compare/v13.3.2...v13.3.3) (2026-12-23)
+
+
+### Bug Fixes
+
+* **models:** replace the OpenAI models shut down on 2026-12-11 ([#307](https://github.com/laurigates/palaver-mcp-server/issues/307)) ([1b0c478](https://github.com/laurigates/palaver-mcp-server/commit/1b0c47889e9916e548408412896875b3fda433b0))
+
+## [13.3.2](https://github.com/laurigates/palaver-mcp-server/compare/v13.3.1...v13.3.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* **gemini:** count thinking tokens in output and total usage ([2ec789e](https://github.com/laurigates/palaver-mcp-server/commit/2ec789e00e52090e61b35a25c719b3a728b61866)), closes [#258](https://github.com/laurigates/palaver-mcp-server/issues/258)
+* **server:** keep other log handlers when server is imported ([26c0a23](https://github.com/laurigates/palaver-mcp-server/commit/26c0a23f26966113cf01bec7ca402b0eed3267d1)), closes [#270](https://github.com/laurigates/palaver-mcp-server/issues/270)
+
 ## [13.3.1](https://github.com/laurigates/palaver-mcp-server/compare/v13.3.0...v13.3.1) (2026-12-21)
 
 

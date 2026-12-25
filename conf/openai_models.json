@@ -5,7 +5,7 @@
     "usage": "Models listed here are exposed directly through the OpenAI provider. Aliases are case-insensitive.",
     "field_notes": "Matches providers/shared/model_capabilities.py.",
     "field_descriptions": {
-      "model_name": "The model identifier (e.g., 'gpt-5', 'o3-pro')",
+      "model_name": "The model identifier (e.g., 'gpt-6.2-sol', 'gpt-5.5-pro')",
       "aliases": "Array of short names users can type instead of the full model name",
       "context_window": "Total number of tokens the model can process (input + output combined)",
       "max_output_tokens": "Maximum number of tokens the model can generate in a single response",
@@ -53,14 +53,43 @@
       "temperature_constraint": "fixed"
     },
     {
+      "model_name": "gpt-6.2-sol",
+      "friendly_name": "OpenAI (GPT-6.2 Sol)",
+      "aliases": [
+        "gpt6.2-sol",
+        "gpt6.2",
+        "gpt-6.2",
+        "6.2",
+        "sol",
+        "gpt5",
+        "gpt-5",
+        "o3"
+      ],
+      "intelligence_score": 20,
+      "description": "GPT-6.2 Sol (1.05M context, 128K output) - OpenAI's default for everyday work, from coding to agents at scale; replaces GPT-5 and o3",
+      "context_window": 1050000,
+      "max_output_tokens": 128000,
+      "supports_extended_thinking": true,
+      "supports_system_prompts": true,
+      "supports_streaming": true,
+      "supports_function_calling": true,
+      "supports_json_mode": true,
+      "supports_images": true,
+      "supports_temperature": false,
+      "max_image_size_mb": 20.0,
+      "use_openai_response_api": true,
+      "default_reasoning_effort": "high",
+      "allow_code_generation": true,
+      "temperature_constraint": "fixed"
+    },
+    {
       "model_name": "gpt-6.1-sol",
       "friendly_name": "OpenAI (GPT-6.1 Sol)",
       "aliases": [
         "gpt6.1-sol",
         "gpt6.1",
         "gpt-6.1",
-        "6.1",
-        "sol"
+        "6.1"
       ],
       "intelligence_score": 20,
       "description": "GPT-6.1 Sol (1.05M context, 128K output) - Near-Astra performance for complex coding, computer use, and professional work at a lower cost",
@@ -130,12 +159,39 @@
       "temperature_constraint": "fixed"
     },
     {
+      "model_name": "gpt-6.1-terra",
+      "friendly_name": "OpenAI (GPT-6.1 Terra)",
+      "aliases": [
+        "gpt6.1-terra",
+        "terra",
+        "gpt5-mini",
+        "gpt-5-mini",
+        "gpt5mini",
+        "mini"
+      ],
+      "intelligence_score": 19,
+      "description": "GPT-6.1 Terra (1.05M context, 128K output) - Fast, efficient tier for everyday work at half the price of GPT-6.2 Sol; replaces GPT-5-mini",
+      "context_window": 1050000,
+      "max_output_tokens": 128000,
+      "supports_extended_thinking": true,
+      "supports_system_prompts": true,
+      "supports_streaming": true,
+      "supports_function_calling": true,
+      "supports_json_mode": true,
+      "supports_images": true,
+      "supports_temperature": false,
+      "max_image_size_mb": 20.0,
+      "use_openai_response_api": true,
+      "default_reasoning_effort": "medium",
+      "allow_code_generation": true,
+      "temperature_constraint": "fixed"
+    },
+    {
       "model_name": "gpt-5.6-terra",
       "friendly_name": "OpenAI (GPT-5.6 Terra)",
       "aliases": [
         "gpt5.6-terra",
-        "gpt-5.6-terra",
-        "terra"
+        "gpt-5.6-terra"
       ],
       "intelligence_score": 19,
       "description": "GPT-5.6 Terra (1.05M context, 128K output) - Balanced GPT-5.6 tier for capable, cost-efficient everyday work",
@@ -161,7 +217,10 @@
         "gpt5.5-pro",
         "gpt-5.5-pro",
         "gpt5pro",
-        "gpt5-pro"
+        "gpt5-pro",
+        "gpt-5-pro",
+        "o3-pro",
+        "o3pro"
       ],
       "intelligence_score": 19,
       "description": "GPT-5.5 Pro (1.05M context, 128K output) - Highest-accuracy GPT-5.5 tier for slower, precision-heavy reasoning and coding",
@@ -274,7 +333,11 @@
       "friendly_name": "OpenAI (GPT-6 Luna)",
       "aliases": [
         "gpt6-luna",
-        "luna"
+        "luna",
+        "nano",
+        "gpt5nano",
+        "gpt5-nano",
+        "gpt-5-nano"
       ],
       "intelligence_score": 17,
       "description": "GPT-6 Luna (1.05M context, 128K output) - Most efficient GPT-6 tier for focused, high-volume tasks",
@@ -316,27 +379,6 @@
       "temperature_constraint": "fixed"
     },
     {
-      "model_name": "gpt-5",
-      "friendly_name": "OpenAI (GPT-5)",
-      "aliases": [
-        "gpt5",
-        "gpt-5"
-      ],
-      "intelligence_score": 16,
-      "description": "GPT-5 (400K context, 128K output) - Advanced model with reasoning support",
-      "context_window": 400000,
-      "max_output_tokens": 128000,
-      "supports_extended_thinking": true,
-      "supports_system_prompts": true,
-      "supports_streaming": false,
-      "supports_function_calling": true,
-      "supports_json_mode": true,
-      "supports_images": true,
-      "supports_temperature": true,
-      "max_image_size_mb": 20.0,
-      "temperature_constraint": "fixed"
-    },
-    {
       "model_name": "gpt-5.2-pro",
       "friendly_name": "OpenAI (GPT-5.2 Pro)",
       "aliases": [
@@ -358,88 +400,6 @@
       "use_openai_response_api": true,
       "default_reasoning_effort": "high",
       "allow_code_generation": true,
-      "temperature_constraint": "fixed"
-    },
-    {
-      "model_name": "gpt-5-mini",
-      "friendly_name": "OpenAI (GPT-5-mini)",
-      "aliases": [
-        "gpt5-mini",
-        "gpt5mini",
-        "mini"
-      ],
-      "intelligence_score": 15,
-      "description": "GPT-5-mini (400K context, 128K output) - Efficient variant with reasoning support",
-      "context_window": 400000,
-      "max_output_tokens": 128000,
-      "supports_extended_thinking": true,
-      "supports_system_prompts": true,
-      "supports_streaming": false,
-      "supports_function_calling": true,
-      "supports_json_mode": true,
-      "supports_images": true,
-      "supports_temperature": true,
-      "max_image_size_mb": 20.0,
-      "temperature_constraint": "fixed"
-    },
-    {
-      "model_name": "gpt-5-nano",
-      "friendly_name": "OpenAI (GPT-5 nano)",
-      "aliases": [
-        "gpt5nano",
-        "gpt5-nano",
-        "nano"
-      ],
-      "intelligence_score": 13,
-      "description": "GPT-5 nano (400K context) - Fastest, cheapest version of GPT-5 for summarization and classification tasks",
-      "context_window": 400000,
-      "max_output_tokens": 128000,
-      "supports_extended_thinking": true,
-      "supports_system_prompts": true,
-      "supports_streaming": true,
-      "supports_function_calling": true,
-      "supports_json_mode": true,
-      "supports_images": true,
-      "supports_temperature": true,
-      "max_image_size_mb": 20.0,
-      "temperature_constraint": "fixed"
-    },
-    {
-      "model_name": "o3",
-      "friendly_name": "OpenAI (O3)",
-      "intelligence_score": 14,
-      "description": "Strong reasoning (200K context) - Logical problems, code generation, systematic analysis",
-      "context_window": 200000,
-      "max_output_tokens": 100000,
-      "supports_extended_thinking": false,
-      "supports_system_prompts": true,
-      "supports_streaming": true,
-      "supports_function_calling": true,
-      "supports_json_mode": true,
-      "supports_images": true,
-      "supports_temperature": false,
-      "max_image_size_mb": 20.0,
-      "temperature_constraint": "fixed"
-    },
-    {
-      "model_name": "o3-pro",
-      "friendly_name": "OpenAI (O3-Pro)",
-      "aliases": [
-        "o3pro"
-      ],
-      "intelligence_score": 15,
-      "description": "Professional-grade reasoning with advanced capabilities (200K context) (shuts down 2026-12-11; replaced by gpt-5.6-sol at reasoning.mode: pro)",
-      "context_window": 200000,
-      "max_output_tokens": 100000,
-      "supports_extended_thinking": false,
-      "supports_system_prompts": true,
-      "supports_streaming": true,
-      "supports_function_calling": true,
-      "supports_json_mode": true,
-      "supports_images": true,
-      "supports_temperature": false,
-      "max_image_size_mb": 20.0,
-      "use_openai_response_api": true,
       "temperature_constraint": "fixed"
     },
     {
@@ -539,18 +499,6 @@
       "enabled_by_default": false
     },
     {
-      "model_name": "gpt-5-pro",
-      "description": "GPT-5 Pro (shuts down 2026-12-11; replaced by gpt-5.6-sol at reasoning.mode: pro)",
-      "context_window": 400000,
-      "max_output_tokens": 272000,
-      "supports_images": true,
-      "supports_function_calling": true,
-      "supports_extended_thinking": true,
-      "supports_temperature": false,
-      "temperature_constraint": "fixed",
-      "enabled_by_default": false
-    },
-    {
       "model_name": "gpt-5.4",
       "description": "GPT-5.4",
       "context_window": 1050000,
@@ -619,16 +567,6 @@
       "enabled_by_default": false
     },
     {
-      "model_name": "gpt-6.1-terra",
-      "description": "GPT-6.1 Terra",
-      "context_window": 1050000,
-      "max_output_tokens": 128000,
-      "supports_images": true,
-      "supports_function_calling": true,
-      "supports_extended_thinking": true,
-      "enabled_by_default": false
-    },
-    {
       "model_name": "gpt-6-astra-healthcare",
       "description": "GPT-6 Astra Healthcare",
       "context_window": 1050000,
@@ -687,18 +625,6 @@
     {
       "model_name": "gpt-6.2-astra-healthcare",
       "description": "GPT-6.2 Astra Healthcare",
-      "context_window": 1050000,
-      "max_output_tokens": 128000,
-      "supports_images": true,
-      "supports_function_calling": true,
-      "supports_extended_thinking": true,
-      "supports_temperature": false,
-      "temperature_constraint": "fixed",
-      "enabled_by_default": false
-    },
-    {
-      "model_name": "gpt-6.2-sol",
-      "description": "GPT-6.2 Sol",
       "context_window": 1050000,
       "max_output_tokens": 128000,
       "supports_images": true,

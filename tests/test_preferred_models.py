@@ -36,27 +36,27 @@ def _summary_names(limit=5):
 class TestFallback:
     @pytest.mark.parametrize("category", [None, *ToolModelCategory])
     def test_first_preferred_model_wins_in_every_category(self, monkeypatch, category):
-        _set(monkeypatch, "PREFERRED_MODELS", "gemini-3.7-flash,gpt-5-mini")
+        _set(monkeypatch, "PREFERRED_MODELS", "gemini-3.7-flash,gpt-6.1-terra")
         assert ModelProviderRegistry.get_preferred_fallback_model(category) == "gemini-3.7-flash"
 
     def test_alias_resolves_to_canonical_name(self, monkeypatch):
         _set(monkeypatch, "PREFERRED_MODELS", "nano")
-        assert ModelProviderRegistry.get_preferred_fallback_model() == "gpt-5-nano"
+        assert ModelProviderRegistry.get_preferred_fallback_model() == "gpt-6-luna"
 
     def test_unknown_and_unconfigured_entries_are_skipped(self, monkeypatch):
         # openai/gpt-5.2 is an OpenRouter model; OpenRouter is not configured.
-        _set(monkeypatch, "PREFERRED_MODELS", "no-such-model,openai/gpt-5.2,gpt-5-mini")
-        assert ModelProviderRegistry.get_preferred_fallback_model() == "gpt-5-mini"
+        _set(monkeypatch, "PREFERRED_MODELS", "no-such-model,openai/gpt-5.2,gpt-6.1-terra")
+        assert ModelProviderRegistry.get_preferred_fallback_model() == "gpt-6.1-terra"
 
     def test_disabled_models_entry_is_skipped(self, monkeypatch):
-        _set(monkeypatch, "PREFERRED_MODELS", "gemini-3.7-flash,gpt-5-mini")
+        _set(monkeypatch, "PREFERRED_MODELS", "gemini-3.7-flash,gpt-6.1-terra")
         _set(monkeypatch, "DISABLED_MODELS", "gemini-3.7-flash")
-        assert ModelProviderRegistry.get_preferred_fallback_model() == "gpt-5-mini"
+        assert ModelProviderRegistry.get_preferred_fallback_model() == "gpt-6.1-terra"
 
     def test_entry_outside_the_allowlist_is_skipped(self, monkeypatch):
-        _set(monkeypatch, "PREFERRED_MODELS", "gemini-3.7-flash,gpt-5-mini")
+        _set(monkeypatch, "PREFERRED_MODELS", "gemini-3.7-flash,gpt-6.1-terra")
         _set(monkeypatch, "GOOGLE_ALLOWED_MODELS", "flash")
-        assert ModelProviderRegistry.get_preferred_fallback_model() == "gpt-5-mini"
+        assert ModelProviderRegistry.get_preferred_fallback_model() == "gpt-6.1-terra"
 
     def test_no_available_entry_falls_back_to_provider_preference(self, monkeypatch):
         default = ModelProviderRegistry.get_preferred_fallback_model()
@@ -67,30 +67,30 @@ class TestFallback:
 class TestRankedSummary:
     def test_preferred_models_come_first_in_user_order(self, monkeypatch):
         default_names, default_total = _summary_names(limit=100)
-        assert default_names.index("gpt-5-nano") > 5 and default_names.index("gemini-3.7-flash") > 5
+        assert default_names.index("gpt-6-luna") > 5 and default_names.index("gemini-3.7-flash") > 5
         # The user's order below must disagree with score order, or keeping
         # score order among preferred models would pass too.
-        assert default_names.index("gemini-3.7-flash") < default_names.index("gpt-5-nano")
+        assert default_names.index("gpt-6-luna") < default_names.index("gemini-3.7-flash")
 
-        _set(monkeypatch, "PREFERRED_MODELS", "nano,no-such-model,gemini-3.7-flash")
+        _set(monkeypatch, "PREFERRED_MODELS", "gemini-3.7-flash,no-such-model,nano")
         names, total = _summary_names(limit=100)
 
-        assert names[:2] == ["gpt-5-nano", "gemini-3.7-flash"]
+        assert names[:2] == ["gemini-3.7-flash", "gpt-6-luna"]
         # The rest keep their score order.
-        assert names[2:] == [n for n in default_names if n not in ("gemini-3.7-flash", "gpt-5-nano")]
+        assert names[2:] == [n for n in default_names if n not in ("gemini-3.7-flash", "gpt-6-luna")]
         assert total == default_total
 
     def test_preferred_models_fill_the_top_slots(self, monkeypatch):
-        _set(monkeypatch, "PREFERRED_MODELS", "gpt-5-nano")
+        _set(monkeypatch, "PREFERRED_MODELS", "gpt-6-luna")
         names, _ = _summary_names()
-        assert names[0] == "gpt-5-nano"
+        assert names[0] == "gpt-6-luna"
         assert len(names) == 5
 
     def test_blocked_preferred_model_is_not_listed(self, monkeypatch):
-        _set(monkeypatch, "PREFERRED_MODELS", "gpt-5-nano")
-        _set(monkeypatch, "DISABLED_MODELS", "gpt-5-nano")
+        _set(monkeypatch, "PREFERRED_MODELS", "gpt-6-luna")
+        _set(monkeypatch, "DISABLED_MODELS", "gpt-6-luna")
         names, _ = _summary_names(limit=100)
-        assert "gpt-5-nano" not in names
+        assert "gpt-6-luna" not in names
 
 
 class TestDisabledByDefaultOptIn:

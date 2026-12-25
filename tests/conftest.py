@@ -26,6 +26,7 @@ Fixture conventions
 """
 
 import asyncio
+import json
 import os
 import sys
 import tempfile
@@ -239,6 +240,34 @@ def _isolated_provider_registry(request, monkeypatch):
         registry._initialized_providers.clear()
         registry._providers.update(saved_providers)
         registry._initialized_providers.update(saved_initialized)
+
+
+@pytest.fixture
+def retired_openai_models(monkeypatch, tmp_path):
+    """Serve the models in ``fixtures/retired_openai_models.json`` next to the shipped ones.
+
+    OpenAI shut these models down, so their recordings cannot be made again, but
+    they still cover the request and parsing code. The shipped registry maps the
+    retired names to their replacements; those aliases are dropped here so a
+    name reaches the model it was recorded with.
+    """
+    from providers.openai import OpenAIModelProvider
+
+    root = Path(__file__).resolve().parent
+    manifest = json.loads((root.parent / "conf" / "openai_models.json").read_text(encoding="utf-8"))
+    retired = json.loads((root / "fixtures" / "retired_openai_models.json").read_text(encoding="utf-8"))["models"]
+    names = {name.lower() for entry in retired for name in [entry["model_name"], *entry.get("aliases", [])]}
+    for entry in manifest["models"]:
+        entry["aliases"] = [alias for alias in entry.get("aliases", []) if alias.lower() not in names]
+    manifest["models"].extend(retired)
+
+    path = tmp_path / "openai_models_with_retired.json"
+    path.write_text(json.dumps(manifest), encoding="utf-8")
+    with monkeypatch.context() as patched:
+        patched.setenv("OPENAI_MODELS_CONFIG_PATH", str(path))
+        OpenAIModelProvider.reload_registry()
+        yield
+    OpenAIModelProvider.reload_registry()
 
 
 @pytest.fixture

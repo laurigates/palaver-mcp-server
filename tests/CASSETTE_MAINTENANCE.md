@@ -262,39 +262,26 @@ If you encounter issues with cassette testing:
 3. Run semantic matching tests to verify the system
 4. Open an issue if you find a bug in the matching logic
 
-## Dual-Model Cassette Coverage
-
-Some integration tests maintain cassettes for multiple model variants to ensure regression coverage across model families. For example:
+## Per-Model Cassettes
 
 ### Consensus Tool Cassettes
 
-The `test_consensus_integration.py` test uses parameterized fixtures to test both `gpt-5` and `gpt-5.2` models:
+The `test_consensus_integration.py` test is parameterized by OpenAI model. It covers `gpt-5.2`:
 
-- `tests/openai_cassettes/consensus_step1_gpt5_for.json` - Cassette for gpt-5 model
 - `tests/openai_cassettes/consensus_step1_gpt52_for.json` - Cassette for gpt-5.2 model
 
-**When updating consensus cassettes:**
+To cover another model, add it to `@pytest.mark.parametrize` and map its cassette path in the `CONSENSUS_CASSETTES` dictionary.
 
-1. Both cassettes should be updated if the test logic changes
-2. If only one model's behavior changes, update only that cassette
-3. The test uses `@pytest.mark.parametrize` to run against both models
-4. Each cassette path is mapped in the `CONSENSUS_CASSETTES` dictionary
-
-**To re-record a specific model's cassette:**
+**To re-record its cassette:**
 
 ```bash
-# Delete the specific cassette
-rm tests/openai_cassettes/consensus_step1_gpt5_for.json
-
-# Run the test with real API key (it will record for gpt-5)
-OPENAI_API_KEY="your-real-key" python -m pytest tests/test_consensus_integration.py::test_consensus_multi_model_consultations[gpt-5] -v
-
-# Or for gpt-5.2
 rm tests/openai_cassettes/consensus_step1_gpt52_for.json
-OPENAI_API_KEY="your-real-key" python -m pytest tests/test_consensus_integration.py::test_consensus_multi_model_consultations[gpt-5.2] -v
+OPENAI_API_KEY="your-real-key" python -m pytest "tests/test_consensus_integration.py::test_consensus_multi_model_consultations[gpt-5.2]" -v
 ```
 
-This dual-coverage approach ensures that both model families continue to work correctly as the codebase evolves.
+### Recordings of shut-down models
+
+OpenAI shut down `gpt-5` and `o3-pro` on 2026-12-11, so their cassettes cannot be recorded again. Tests that replay them use the `retired_openai_models` fixture (`tests/conftest.py`), which puts the entries from `tests/fixtures/retired_openai_models.json` back into the registry for that test. If a change to the request body breaks such a cassette, move the test to a model that is still served and record a new one.
 
 ## Related Files
 
@@ -302,5 +289,5 @@ This dual-coverage approach ensures that both model families continue to work co
 - `tests/transport_helpers.py` - Helper functions for injecting transports
 - `tests/test_cassette_semantic_matching.py` - Tests for semantic matching
 - `tests/test_o3_pro_output_text_fix.py` - Example of cassette usage
-- `tests/test_consensus_integration.py` - Example of dual-model cassette coverage
+- `tests/test_consensus_integration.py` - Example of a per-model cassette
 - `tests/openai_cassettes/` - Directory containing recorded cassettes

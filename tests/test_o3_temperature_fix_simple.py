@@ -15,7 +15,9 @@ class TestO3TemperatureParameterFixSimple:
 
     @patch("utils.model_restrictions.get_restriction_service")
     @patch("providers.openai_compatible.AsyncOpenAI")
-    async def test_o3_models_exclude_temperature_from_api_call(self, mock_openai_class, mock_restriction_service):
+    async def test_o3_models_exclude_temperature_from_api_call(
+        self, mock_openai_class, mock_restriction_service, retired_openai_models
+    ):
         """Test that O3 models don't send temperature to the API."""
         # Mock restriction service to allow all models
         mock_service = Mock()
@@ -114,7 +116,9 @@ class TestO3TemperatureParameterFixSimple:
 
     @patch("utils.model_restrictions.get_restriction_service")
     @patch("providers.openai_compatible.AsyncOpenAI")
-    async def test_o3_models_filter_unsupported_parameters(self, mock_openai_class, mock_restriction_service):
+    async def test_o3_models_filter_unsupported_parameters(
+        self, mock_openai_class, mock_restriction_service, retired_openai_models
+    ):
         """Test that O3 models filter out top_p, frequency_penalty, etc."""
         # Mock restriction service to allow all models
         mock_service = Mock()

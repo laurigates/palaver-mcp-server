@@ -27,10 +27,10 @@ Environment Variables:
     ``enabled_by_default: false`` entry into discovery, as an allowlist does.
 
 Example:
-    OPENAI_ALLOWED_MODELS=gpt-5-nano,gpt-5.6-terra
+    OPENAI_ALLOWED_MODELS=gpt-6-luna,gpt-6.1-terra
     GOOGLE_ALLOWED_MODELS=flash
     OPENROUTER_ALLOWED_MODELS=opus,sonnet,mistral
-    DISABLED_MODELS=grok,gpt-5-nano,openrouter:x-ai/grok-4.6
+    DISABLED_MODELS=grok,gpt-6-luna,openrouter:x-ai/grok-4.6
 """
 
 import logging

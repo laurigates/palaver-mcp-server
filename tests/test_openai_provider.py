@@ -81,89 +81,49 @@ class TestOpenAIProvider:
         provider = OpenAIModelProvider("test-key")
 
         # Test shorthand resolution
-        assert provider._resolve_model_name("mini") == "gpt-5-mini"  # "mini" now resolves to gpt-5-mini
-        assert provider._resolve_model_name("nano") == "gpt-5-nano"
-        assert provider._resolve_model_name("terra") == "gpt-5.6-terra"
-        assert provider._resolve_model_name("terra") == "gpt-5.6-terra"
-        assert provider._resolve_model_name("gpt5") == "gpt-5"
-        assert provider._resolve_model_name("gpt5-mini") == "gpt-5-mini"
-        assert provider._resolve_model_name("gpt5mini") == "gpt-5-mini"
+        assert provider._resolve_model_name("mini") == "gpt-6.1-terra"
+        assert provider._resolve_model_name("nano") == "gpt-6-luna"
+        assert provider._resolve_model_name("terra") == "gpt-6.1-terra"
+        assert provider._resolve_model_name("gpt5") == "gpt-6.2-sol"
+        assert provider._resolve_model_name("gpt5-mini") == "gpt-6.1-terra"
+        assert provider._resolve_model_name("gpt5mini") == "gpt-6.1-terra"
         assert provider._resolve_model_name("gpt5.2") == "gpt-5.2"
         assert provider._resolve_model_name("gpt5.1") == "gpt-5.2"
         assert provider._resolve_model_name("gpt5.1-codex") == "gpt-5.3-codex"
         assert provider._resolve_model_name("codex-mini") == "gpt-5.3-codex-spark"
 
+        # Models OpenAI shut down on 2026-12-11 resolve to their replacements
+        assert provider._resolve_model_name("o3") == "gpt-6.2-sol"
+        assert provider._resolve_model_name("gpt-5-nano") == "gpt-6-luna"
+        assert provider._resolve_model_name("o3-pro") == "gpt-5.5-pro"
+        assert provider._resolve_model_name("gpt-5-pro") == "gpt-5.5-pro"
+        assert provider._resolve_model_name("gpt-5") == "gpt-6.2-sol"
+        assert provider._resolve_model_name("gpt-5-mini") == "gpt-6.1-terra"
+
         # Test full name passthrough
-        assert provider._resolve_model_name("o3") == "o3"
-        assert provider._resolve_model_name("gpt-5-nano") == "gpt-5-nano"
-        assert provider._resolve_model_name("o3-pro") == "o3-pro"
         assert provider._resolve_model_name("gpt-5.6-terra") == "gpt-5.6-terra"
-        assert provider._resolve_model_name("gpt-5.6-terra") == "gpt-5.6-terra"
-        assert provider._resolve_model_name("gpt-5") == "gpt-5"
-        assert provider._resolve_model_name("gpt-5-mini") == "gpt-5-mini"
         assert provider._resolve_model_name("gpt-5.2") == "gpt-5.2"
         assert provider._resolve_model_name("gpt-5.1") == "gpt-5.2"
         assert provider._resolve_model_name("gpt-5.3-codex") == "gpt-5.3-codex"
         assert provider._resolve_model_name("gpt-5.3-codex-spark") == "gpt-5.3-codex-spark"
-
-    def test_get_capabilities_o3(self):
-        """Test getting model capabilities for O3."""
-        provider = OpenAIModelProvider("test-key")
-
-        capabilities = provider.get_capabilities("o3")
-        assert capabilities.model_name == "o3"  # Should NOT be resolved in capabilities
-        assert capabilities.friendly_name == "OpenAI (O3)"
-        assert capabilities.context_window == 200_000
-        assert capabilities.provider == ProviderType.OPENAI
-        assert not capabilities.supports_extended_thinking
-        assert capabilities.supports_system_prompts is True
-        assert capabilities.supports_streaming is True
-        assert capabilities.supports_function_calling is True
-
-        # Test temperature constraint (O3 has fixed temperature)
-        assert capabilities.temperature_constraint.value == 1.0
 
     def test_get_capabilities_with_alias(self):
         """Test getting model capabilities with alias resolves correctly."""
         provider = OpenAIModelProvider("test-key")
 
         capabilities = provider.get_capabilities("mini")
-        assert capabilities.model_name == "gpt-5-mini"  # "mini" now resolves to gpt-5-mini
-        assert capabilities.friendly_name == "OpenAI (GPT-5-mini)"
-        assert capabilities.context_window == 400_000
+        assert capabilities.model_name == "gpt-6.1-terra"
+        assert capabilities.friendly_name == "OpenAI (GPT-6.1 Terra)"
+        assert capabilities.context_window == 1_050_000
         assert capabilities.provider == ProviderType.OPENAI
 
-    def test_get_capabilities_gpt5(self):
-        """Test getting model capabilities for GPT-5."""
+    def test_models_shut_down_in_december_2026_are_not_offered(self):
+        """OpenAI shut these down on 2026-12-11; their names only live on as aliases."""
         provider = OpenAIModelProvider("test-key")
 
-        capabilities = provider.get_capabilities("gpt-5")
-        assert capabilities.model_name == "gpt-5"
-        assert capabilities.friendly_name == "OpenAI (GPT-5)"
-        assert capabilities.context_window == 400_000
-        assert capabilities.max_output_tokens == 128_000
-        assert capabilities.provider == ProviderType.OPENAI
-        assert capabilities.supports_extended_thinking is True
-        assert capabilities.supports_system_prompts is True
-        assert capabilities.supports_streaming is False
-        assert capabilities.supports_function_calling is True
-        assert capabilities.supports_temperature is True
-
-    def test_get_capabilities_gpt5_mini(self):
-        """Test getting model capabilities for GPT-5-mini."""
-        provider = OpenAIModelProvider("test-key")
-
-        capabilities = provider.get_capabilities("gpt-5-mini")
-        assert capabilities.model_name == "gpt-5-mini"
-        assert capabilities.friendly_name == "OpenAI (GPT-5-mini)"
-        assert capabilities.context_window == 400_000
-        assert capabilities.max_output_tokens == 128_000
-        assert capabilities.provider == ProviderType.OPENAI
-        assert capabilities.supports_extended_thinking is True
-        assert capabilities.supports_system_prompts is True
-        assert capabilities.supports_streaming is False
-        assert capabilities.supports_function_calling is True
-        assert capabilities.supports_temperature is True
+        for name in ("gpt-5", "gpt-5-mini", "gpt-5-nano", "gpt-5-pro", "o3", "o3-pro"):
+            assert name not in provider.MODEL_CAPABILITIES, name
+            assert provider.get_capabilities(name).model_name != name
 
     def test_get_capabilities_gpt52(self):
         """Test GPT-5.2 capabilities reflect new metadata."""
@@ -196,17 +156,19 @@ class TestOpenAIProvider:
         assert capabilities.use_openai_response_api is True
         assert capabilities.allow_code_generation is True
 
-    def test_get_capabilities_gpt61_sol(self):
-        """GPT-6.1 Sol is a promoted Responses-API frontier entry, not a disabled stub."""
+    def test_promoted_replacements_are_responses_api_entries(self):
+        """GPT-6.2 Sol and GPT-6.1 Terra are promoted entries, not disabled stubs."""
         provider = OpenAIModelProvider("test-key")
 
-        capabilities = provider.get_capabilities("sol")
-        assert capabilities.model_name == "gpt-6.1-sol"
-        assert capabilities.context_window == 1050000
-        assert capabilities.max_output_tokens == 128000
-        assert capabilities.use_openai_response_api is True
-        assert capabilities.supports_temperature is False
-        assert capabilities.intelligence_score == 20
+        for alias, model_name, score in (("sol", "gpt-6.2-sol", 20), ("terra", "gpt-6.1-terra", 19)):
+            capabilities = provider.get_capabilities(alias)
+            assert capabilities.model_name == model_name
+            assert capabilities.context_window == 1050000
+            assert capabilities.max_output_tokens == 128000
+            assert capabilities.use_openai_response_api is True
+            assert capabilities.supports_temperature is False
+            assert capabilities.intelligence_score == score
+            assert model_name in provider.list_models()
 
     def test_daybreak_aliases_use_responses_api(self):
         """OpenAI serves both Daybreak aliases on /v1/responses only; Chat Completions is unsupported."""
@@ -217,13 +179,15 @@ class TestOpenAIProvider:
             assert capabilities.use_openai_response_api is True, name
             assert "deprecated" in capabilities.description.lower(), name
 
-    def test_extended_reasoning_prefers_gpt61_sol_over_gpt6_sol(self):
-        """The Sol successor outranks its predecessor in the EXTENDED_REASONING preference list."""
+    def test_extended_reasoning_prefers_the_newest_sol(self):
+        """Each Sol successor outranks its predecessor in the EXTENDED_REASONING preference list."""
         from tools.models import ToolModelCategory
 
         provider = OpenAIModelProvider("test-key")
         preferred = provider.get_preferred_model(ToolModelCategory.EXTENDED_REASONING, ["gpt-6-sol", "gpt-6.1-sol"])
         assert preferred == "gpt-6.1-sol"
+        preferred = provider.get_preferred_model(ToolModelCategory.EXTENDED_REASONING, ["gpt-6.1-sol", "gpt-6.2-sol"])
+        assert preferred == "gpt-6.2-sol"
 
     def test_shut_down_chat_latest_models_removed(self):
         """gpt-5.2/5.3-chat-latest were shut down by OpenAI on 2026-08-10."""
@@ -285,33 +249,25 @@ class TestOpenAIProvider:
 
     @patch("providers.openai_compatible.AsyncOpenAI")
     async def test_generate_content_other_aliases(self, mock_openai_class):
-        """Test other alias resolutions in generate_content."""
-        # Set up mock
+        """Retired names reach the Responses API as the model that replaced them."""
         mock_client = MagicMock()
         mock_openai_class.return_value = mock_client
         mock_response = MagicMock()
-        mock_response.choices = [MagicMock()]
-        mock_response.choices[0].message.content = "Test response"
-        mock_response.choices[0].finish_reason = "stop"
+        mock_response.output_text = "Test response"
         mock_response.usage = MagicMock()
-        mock_response.usage.prompt_tokens = 10
-        mock_response.usage.completion_tokens = 5
+        mock_response.usage.input_tokens = 10
+        mock_response.usage.output_tokens = 5
         mock_response.usage.total_tokens = 15
-        mock_client.chat.completions.create = AsyncMock(return_value=mock_response)
+        mock_client.responses.create = AsyncMock(return_value=mock_response)
 
         provider = OpenAIModelProvider("test-key")
 
-        # Test nano -> gpt-5-nano
-        mock_response.model = "gpt-5-nano"
-        await provider.generate_content(prompt="Test", model_name="nano", temperature=1.0)
-        call_kwargs = mock_client.chat.completions.create.call_args[1]
-        assert call_kwargs["model"] == "gpt-5-nano"
-
-        # Test gpt5mini -> gpt-5-mini (chat completions; the Terra tier uses the Responses API)
-        mock_response.model = "gpt-5-mini"
-        await provider.generate_content(prompt="Test", model_name="gpt5mini", temperature=1.0)
-        call_kwargs = mock_client.chat.completions.create.call_args[1]
-        assert call_kwargs["model"] == "gpt-5-mini"
+        for alias, model_name in (("nano", "gpt-6-luna"), ("gpt5mini", "gpt-6.1-terra"), ("o3", "gpt-6.2-sol")):
+            mock_response.model = model_name
+            await provider.generate_content(prompt="Test", model_name=alias, temperature=1.0)
+            call_kwargs = mock_client.responses.create.call_args[1]
+            assert call_kwargs["model"] == model_name
+            assert "temperature" not in call_kwargs
 
     @patch("providers.openai_compatible.AsyncOpenAI")
     async def test_generate_content_no_alias_passthrough(self, mock_openai_class):
@@ -323,7 +279,7 @@ class TestOpenAIProvider:
         mock_response.choices = [MagicMock()]
         mock_response.choices[0].message.content = "Test response"
         mock_response.choices[0].finish_reason = "stop"
-        mock_response.model = "o3"
+        mock_response.model = "gpt-5.2"
         mock_response.usage = MagicMock()
         mock_response.usage.prompt_tokens = 10
         mock_response.usage.completion_tokens = 5
@@ -332,10 +288,10 @@ class TestOpenAIProvider:
 
         provider = OpenAIModelProvider("test-key")
 
-        # Test full model name passes through unchanged (use o3 since o3-pro has special handling)
-        await provider.generate_content(prompt="Test", model_name="o3", temperature=1.0)
+        # Test full model name passes through unchanged
+        await provider.generate_content(prompt="Test", model_name="gpt-5.2", temperature=1.0)
         call_kwargs = mock_client.chat.completions.create.call_args[1]
-        assert call_kwargs["model"] == "o3"  # Should be unchanged
+        assert call_kwargs["model"] == "gpt-5.2"  # Should be unchanged
 
     def test_extended_thinking_capabilities(self):
         """Thinking-mode support should be reflected via ModelCapabilities."""
@@ -351,12 +307,14 @@ class TestOpenAIProvider:
             "gpt5-nano",
             "gpt5nano",
             "nano",
-            "mini",  # resolves to gpt-5-mini
+            "mini",
+            "o3",
+            "o3-pro",
         ]
         for alias in supported_aliases:
             assert provider.get_capabilities(alias).supports_extended_thinking is True
 
-        unsupported_aliases = ["o3", "o3-pro", "gpt-4.1"]
+        unsupported_aliases = ["gpt-4.1"]
         for alias in unsupported_aliases:
             assert provider.get_capabilities(alias).supports_extended_thinking is False
 
@@ -364,16 +322,16 @@ class TestOpenAIProvider:
         assert not provider.validate_model_name("invalid-model")
 
     @patch("providers.openai_compatible.AsyncOpenAI")
-    async def test_o3_pro_routes_to_responses_endpoint(self, mock_openai_class):
-        """Test that o3-pro model routes to the /v1/responses endpoint (mock test)."""
+    async def test_pro_model_routes_to_responses_endpoint(self, mock_openai_class):
+        """Test that gpt-5.5-pro model routes to the /v1/responses endpoint (mock test)."""
         # Set up mock for OpenAI client responses endpoint
         mock_client = MagicMock()
         mock_openai_class.return_value = mock_client
 
         mock_response = MagicMock()
-        # New o3-pro format: direct output_text field
+        # Direct output_text field
         mock_response.output_text = "4"
-        mock_response.model = "o3-pro"
+        mock_response.model = "gpt-5.5-pro"
         mock_response.id = "test-id"
         mock_response.created_at = 1234567890
         mock_response.usage = MagicMock()
@@ -385,19 +343,19 @@ class TestOpenAIProvider:
 
         provider = OpenAIModelProvider("test-key")
 
-        # Generate content with o3-pro
-        result = await provider.generate_content(prompt="What is 2 + 2?", model_name="o3-pro", temperature=1.0)
+        # Generate content with gpt-5.5-pro
+        result = await provider.generate_content(prompt="What is 2 + 2?", model_name="gpt-5.5-pro", temperature=1.0)
 
         # Verify responses.create was called
         mock_client.responses.create.assert_called_once()
         call_args = mock_client.responses.create.call_args[1]
-        assert call_args["model"] == "o3-pro"
+        assert call_args["model"] == "gpt-5.5-pro"
         assert call_args["input"][0]["role"] == "user"
         assert "What is 2 + 2?" in call_args["input"][0]["content"][0]["text"]
 
         # Verify the response
         assert result.content == "4"
-        assert result.model_name == "o3-pro"
+        assert result.model_name == "gpt-5.5-pro"
         assert result.metadata["endpoint"] == "responses"
 
     @patch("providers.openai_compatible.AsyncOpenAI")
@@ -414,14 +372,14 @@ class TestOpenAIProvider:
         usage.input_tokens_details.cached_tokens = 1024
         mock_response = MagicMock()
         mock_response.output_text = "4"
-        mock_response.model = "o3-pro"
+        mock_response.model = "gpt-5.5-pro"
         mock_response.id = "test-id"
         mock_response.created_at = 1234567890
         mock_response.usage = usage
         mock_client.responses.create = AsyncMock(return_value=mock_response)
 
         provider = OpenAIModelProvider("test-key")
-        result = await provider.generate_content(prompt="What is 2 + 2?", model_name="o3-pro", temperature=1.0)
+        result = await provider.generate_content(prompt="What is 2 + 2?", model_name="gpt-5.5-pro", temperature=1.0)
 
         assert result.usage["input_tokens"] == 1200
         assert result.usage["output_tokens"] == 40
@@ -430,8 +388,8 @@ class TestOpenAIProvider:
         assert "cache_write_input_tokens" not in result.usage
 
     @patch("providers.openai_compatible.AsyncOpenAI")
-    async def test_non_o3_pro_uses_chat_completions(self, mock_openai_class):
-        """Test that non-o3-pro models use the standard chat completions endpoint."""
+    async def test_non_responses_model_uses_chat_completions(self, mock_openai_class):
+        """Test that models without use_openai_response_api use the standard chat completions endpoint."""
         # Set up mock
         mock_client = MagicMock()
         mock_openai_class.return_value = mock_client
@@ -439,7 +397,7 @@ class TestOpenAIProvider:
         mock_response.choices = [MagicMock()]
         mock_response.choices[0].message.content = "Test response"
         mock_response.choices[0].finish_reason = "stop"
-        mock_response.model = "o3"
+        mock_response.model = "gpt-5.2"
         mock_response.id = "test-id"
         mock_response.created = 1234567890
         mock_response.usage = MagicMock()
@@ -450,12 +408,12 @@ class TestOpenAIProvider:
 
         provider = OpenAIModelProvider("test-key")
 
-        # Generate content with o3 (not o3-pro)
-        result = await provider.generate_content(prompt="Test prompt", model_name="o3", temperature=1.0)
+        # gpt-5.2 is not a Responses API entry
+        result = await provider.generate_content(prompt="Test prompt", model_name="gpt-5.2", temperature=1.0)
 
         # Verify chat.completions.create was called
         mock_client.chat.completions.create.assert_called_once()
 
         # Verify the response
         assert result.content == "Test response"
-        assert result.model_name == "o3"
+        assert result.model_name == "gpt-5.2"

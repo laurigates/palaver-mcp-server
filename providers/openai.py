@@ -144,15 +144,13 @@ class OpenAIModelProvider(RegistryBackedProviderMixin, OpenAICompatibleProvider)
                 [
                     "gpt-5.3-codex",
                     "gpt-5.5",
+                    "gpt-6.2-sol",
                     "gpt-6.1-sol",
                     "gpt-6-sol",
                     "gpt-5.6-sol",
                     "gpt-5.2",
                     "gpt-5.3-codex-spark",
                     "gpt-5.2-pro",
-                    "o3-pro",
-                    "gpt-5",
-                    "o3",
                 ]
             )
             return preferred if preferred else allowed_models[0]
@@ -166,8 +164,7 @@ class OpenAIModelProvider(RegistryBackedProviderMixin, OpenAICompatibleProvider)
                     "gpt-5.5",
                     "gpt-6-luna",
                     "gpt-5.6-luna",
-                    "gpt-5",
-                    "gpt-5-mini",
+                    "gpt-6.1-terra",
                     "gpt-5.3-codex-spark",
                 ]
             )
@@ -181,11 +178,10 @@ class OpenAIModelProvider(RegistryBackedProviderMixin, OpenAICompatibleProvider)
                     "gpt-5.5",
                     "gpt-5.3-codex",
                     "gpt-5.2",
+                    "gpt-6.1-terra",
                     "gpt-5.6-terra",
-                    "gpt-5",
                     "gpt-5.3-codex-spark",
                     "gpt-5.2-pro",
-                    "gpt-5-mini",
                 ]
             )
             return preferred if preferred else allowed_models[0]
