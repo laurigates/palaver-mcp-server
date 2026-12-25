@@ -68,7 +68,7 @@ The 2026-11-16 refresh (#236, #238) showed how reliable each candidate source is
 
 **Negative**
 - **Registry contents vary between runs and machines.** A bug report has to state the registry source and age. Requirement 8 in the PRD (source shown in `listmodels`) covers this.
-- **`reload()` runs concurrently with request handling.** `_build_maps` must build new maps and swap them in one assignment. It must not mutate maps a request may be reading. This needs a test.
+- **`reload()` runs concurrently with request handling.** `_build_maps` must build new maps and swap them in one assignment. It must not mutate maps a request may be reading. `RegistrySnapshot` in `providers/registries/base.py` does this, and `tests/test_registry_reload_concurrency.py` tests it.
 - **Two places describe a model.** The overlay and the bundled snapshot can disagree. The audit has to check the overlay against the facts and flag pins.
 - **A new outbound request at startup** to each enabled provider's catalog. It is keyless for OpenRouter and uses the user's own key for Gemini, OpenAI and OpenCode Go. It must respect proxy settings and stay off when the user disables it.
 
