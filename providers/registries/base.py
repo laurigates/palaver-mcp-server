@@ -6,9 +6,9 @@ import importlib.resources
 import json
 import logging
 from collections.abc import Iterable
-from dataclasses import fields
+from dataclasses import dataclass, field, fields
 from pathlib import Path
-from typing import TypeVar
+from typing import Any, TypeVar
 
 from utils.env import get_env
 
@@ -23,6 +23,22 @@ CAPABILITY_FIELD_NAMES = {field.name for field in fields(ModelCapabilities)}
 #: (e.g. CustomEndpointModelRegistry) rather than the base class -- Self
 #: isn't used since it requires Python 3.11+ and this project supports 3.10.
 _RegistryT = TypeVar("_RegistryT", bound="CustomModelRegistryBase")
+
+
+@dataclass(frozen=True)
+class RegistrySnapshot:
+    """Everything one ``reload()`` produced, published to readers in one assignment.
+
+    A background catalog refresh (#240) reloads while requests resolve, so the
+    maps are never mutated once published. A reader that needs more than one of
+    them takes ``registry.snapshot`` once and reads both from it.
+    """
+
+    model_map: dict[str, ModelCapabilities] = field(default_factory=dict)
+    alias_map: dict[str, str] = field(default_factory=dict)
+    extras: dict[str, dict] = field(default_factory=dict)
+    #: What a subclass has to swap together with the maps (``_snapshot_context``).
+    context: Any = None
 
 
 class CustomModelRegistryBase:
@@ -58,9 +74,8 @@ class CustomModelRegistryBase:
                 except Exception:
                     self.config_path = Path(__file__).resolve().parents[3] / "conf" / default_filename
 
-        self.alias_map: dict[str, str] = {}
-        self.model_map: dict[str, ModelCapabilities] = {}
-        self._extras: dict[str, dict] = {}
+        #: Replaced, never mutated, by ``reload``.
+        self.snapshot = RegistrySnapshot()
         #: Set when the backing file exists but fails to parse or validate --
         #: as opposed to simply being absent, which stays ``None`` (see
         #: ``_load_config_data`` and ``reload``). A ``(config_path, reason)``
@@ -74,11 +89,25 @@ class CustomModelRegistryBase:
         #: constructor.
         self.config_error: tuple[str, str] | None = None
 
+    @property
+    def model_map(self) -> dict[str, ModelCapabilities]:
+        return self.snapshot.model_map
+
+    @property
+    def alias_map(self) -> dict[str, str]:
+        return self.snapshot.alias_map
+
     def reload(self) -> None:
         data = self._load_config_data()
         try:
-            configs = [config for config in self._parse_models(data) if config is not None]
-            self._build_maps(configs)
+            entries = list(self._parse_models(data))
+            model_map, alias_map = self._build_maps(capability for capability, _ in entries)
+            self.snapshot = RegistrySnapshot(
+                model_map=model_map,
+                alias_map=alias_map,
+                extras={capability.model_name: extras for capability, extras in entries},
+                context=self._snapshot_context(data),
+            )
         except ValueError as exc:
             # Schema violation (_convert_entry) or duplicate alias
             # (_build_maps) -- record it like the JSON-syntax case below, but
@@ -150,30 +179,36 @@ class CustomModelRegistryBase:
         return list(self.alias_map.keys())
 
     def resolve(self, name_or_alias: str) -> ModelCapabilities | None:
-        key = name_or_alias.lower()
-        canonical = self.alias_map.get(key)
-        if canonical:
-            return self.model_map.get(canonical)
+        return self._resolve_in(self.snapshot, name_or_alias)
 
-        for model_name in self.model_map:
+    @staticmethod
+    def _resolve_in(snapshot: RegistrySnapshot, name_or_alias: str) -> ModelCapabilities | None:
+        key = name_or_alias.lower()
+        canonical = snapshot.alias_map.get(key)
+        if canonical:
+            return snapshot.model_map.get(canonical)
+
+        for model_name, capability in snapshot.model_map.items():
             if model_name.lower() == key:
-                return self.model_map[model_name]
+                return capability
         return None
 
     def get_capabilities(self, name_or_alias: str) -> ModelCapabilities | None:
         return self.resolve(name_or_alias)
 
     def get_entry(self, model_name: str) -> dict | None:
-        return self._extras.get(model_name)
+        return self.snapshot.extras.get(model_name)
 
     def get_model_config(self, model_name: str) -> ModelCapabilities | None:
         """Backwards-compatible accessor for registries expecting this helper."""
 
-        return self.model_map.get(model_name) or self.resolve(model_name)
+        snapshot = self.snapshot
+        return snapshot.model_map.get(model_name) or self._resolve_in(snapshot, model_name)
 
     def iter_entries(self) -> Iterable[tuple[str, ModelCapabilities, dict]]:
-        for model_name, capability in self.model_map.items():
-            yield model_name, capability, self._extras.get(model_name, {})
+        snapshot = self.snapshot
+        for model_name, capability in snapshot.model_map.items():
+            yield model_name, capability, snapshot.extras.get(model_name, {})
 
     # ------------------------------------------------------------------
     # Internal helpers
@@ -240,13 +275,19 @@ class CustomModelRegistryBase:
     def use_resources(self) -> bool:
         return self._use_resources
 
-    def _parse_models(self, data: dict) -> Iterable[ModelCapabilities | None]:
+    def _snapshot_context(self, data: dict) -> Any:
+        """State derived from ``data`` that readers must see change with the maps."""
+        return None
+
+    def _parse_models(self, data: dict) -> Iterable[tuple[ModelCapabilities, dict]]:
         for raw in data.get("models", []):
             if not isinstance(raw, dict):
                 continue
-            yield self._convert_entry(raw)
+            converted = self._convert_entry(raw)
+            if converted is not None:
+                yield converted
 
-    def _convert_entry(self, raw: dict) -> ModelCapabilities | None:
+    def _convert_entry(self, raw: dict) -> tuple[ModelCapabilities, dict] | None:
         entry = dict(raw)
         model_name = entry.get("model_name")
         if not model_name:
@@ -275,8 +316,7 @@ class CustomModelRegistryBase:
 
         capability, extras = self._finalise_entry(entry)
         capability.provider = self._provider_default()
-        self._extras[capability.model_name] = extras or {}
-        return capability
+        return capability, extras or {}
 
     def _default_friendly_name(self, model_name: str) -> str:
         return model_name
@@ -290,13 +330,11 @@ class CustomModelRegistryBase:
     def _finalise_entry(self, entry: dict) -> tuple[ModelCapabilities, dict]:
         return ModelCapabilities(**{k: v for k, v in entry.items() if k in CAPABILITY_FIELD_NAMES}), {}
 
-    def _build_maps(self, configs: Iterable[ModelCapabilities]) -> None:
+    def _build_maps(self, configs: Iterable[ModelCapabilities]) -> tuple[dict[str, ModelCapabilities], dict[str, str]]:
         alias_map: dict[str, str] = {}
         model_map: dict[str, ModelCapabilities] = {}
 
         for config in configs:
-            if not config:
-                continue
             model_map[config.model_name] = config
 
             model_name_lower = config.model_name.lower()
@@ -315,12 +353,7 @@ class CustomModelRegistryBase:
                     )
                 alias_map[alias_lower] = config.model_name
 
-        # Swap in fresh maps, never mutate the live ones: a background catalog
-        # refresh (#240) reloads while requests resolve. model_map goes first,
-        # so a reader between the two assignments that takes a canonical name
-        # from the old alias_map still finds it (a refresh only adds entries).
-        self.model_map = model_map
-        self.alias_map = alias_map
+        return model_map, alias_map
 
 
 class CapabilityModelRegistry(CustomModelRegistryBase):

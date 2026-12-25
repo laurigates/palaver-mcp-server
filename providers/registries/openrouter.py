@@ -6,6 +6,7 @@ import logging
 import threading
 import time
 import weakref
+from dataclasses import dataclass
 from typing import Any
 
 from utils.env import get_env
@@ -50,6 +51,18 @@ def _reset_catalog_state() -> None:
         _catalog_state_loaded = False
 
 
+#: Key under which ``_load_config_data`` hands the ``_CatalogView`` to ``_snapshot_context``.
+_CATALOG_VIEW_KEY = "_catalog_view"
+
+
+@dataclass(frozen=True)
+class _CatalogView:
+    """What the catalog said about one set of maps; swapped together with them."""
+
+    source: tuple[str, float | None]
+    withdrawn: frozenset[str] = frozenset()
+
+
 class OpenRouterModelRegistry(CapabilityModelRegistry):
     """Capability registry backed by ``conf/openrouter_models.json``.
 
@@ -62,13 +75,7 @@ class OpenRouterModelRegistry(CapabilityModelRegistry):
     def __init__(self, config_path: str | None = None) -> None:
         pinned = bool(config_path or get_env(_ENV_VAR_NAME))
         self._dynamic = catalog.dynamic_registry_enabled() and not pinned
-        #: ``(origin, fetched_at)`` of the catalog behind the current maps:
-        #: origin is "live", "cache", "bundled" or "pinned".
-        self.registry_source: tuple[str, float | None] = ("pinned", None) if pinned else ("bundled", None)
-        #: Lowercased names of curated entries the catalog no longer lists.
-        #: ADR-0001 decision 7: a call by such a name fails as unavailable
-        #: instead of reaching OpenRouter and surfacing its 404.
-        self.withdrawn: frozenset[str] = frozenset()
+        self._static_view = _CatalogView(source=("pinned" if pinned else "bundled", None))
         super().__init__(
             env_var_name=_ENV_VAR_NAME,
             default_filename=_DEFAULT_FILENAME,
@@ -79,14 +86,36 @@ class OpenRouterModelRegistry(CapabilityModelRegistry):
         if self._dynamic:
             _dynamic_registries.add(self)
 
+    @property
+    def _catalog_view(self) -> _CatalogView:
+        return self.snapshot.context or self._static_view
+
+    @property
+    def registry_source(self) -> tuple[str, float | None]:
+        """``(origin, fetched_at)`` of the catalog behind the current maps.
+
+        Origin is "live", "cache", "bundled" or "pinned".
+        """
+        return self._catalog_view.source
+
+    @property
+    def withdrawn(self) -> frozenset[str]:
+        """Lowercased names of curated entries the catalog no longer lists.
+
+        ADR-0001 decision 7: a call by such a name fails as unavailable
+        instead of reaching OpenRouter and surfacing its 404.
+        """
+        return self._catalog_view.withdrawn
+
+    def _snapshot_context(self, data: dict) -> _CatalogView:
+        return data.get(_CATALOG_VIEW_KEY, self._static_view)
+
     def _load_config_data(self) -> dict:
         data = super()._load_config_data()
-        self.withdrawn = frozenset()
         if not self._dynamic:
             return data
         state = _current_catalog()
         if state is None:
-            self.registry_source = ("bundled", None)
             return data
         payload, fetched_at, origin = state
         try:
@@ -94,7 +123,6 @@ class OpenRouterModelRegistry(CapabilityModelRegistry):
             models, summary = catalog.merge_openrouter_catalog(list(data.get("models", [])), records)
         except ValueError as exc:
             logger.warning("Ignoring OpenRouter catalog (%s); using bundled registry: %s", origin, exc)
-            self.registry_source = ("bundled", None)
             return data
         if summary["withdrawn"]:
             logger.info(
@@ -102,13 +130,21 @@ class OpenRouterModelRegistry(CapabilityModelRegistry):
                 len(summary["withdrawn"]),
                 ", ".join(summary["withdrawn"]),
             )
-        self.registry_source = (origin, fetched_at)
-        self.withdrawn = frozenset(name.lower() for name in summary["absent"])
-        return {**data, "models": models}
+        view = _CatalogView(
+            source=(origin, fetched_at),
+            withdrawn=frozenset(name.lower() for name in summary["absent"]),
+        )
+        return {**data, "models": models, _CATALOG_VIEW_KEY: view}
 
     def is_withdrawn(self, model_name: str) -> bool:
         """True when ``model_name`` is a curated entry the catalog no longer lists."""
         return model_name.lower() in self.withdrawn
+
+    def lookup(self, model_name: str) -> tuple[ModelCapabilities | None, bool]:
+        """``(capabilities, withdrawn)`` for ``model_name``, both read from one snapshot."""
+        snapshot = self.snapshot
+        view = snapshot.context or self._static_view
+        return self._resolve_in(snapshot, model_name), model_name.lower() in view.withdrawn
 
     def describe_source(self) -> str:
         """One line for ``listmodels``: where the current entries came from."""
