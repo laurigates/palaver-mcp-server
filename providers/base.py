@@ -163,6 +163,10 @@ class ModelProvider(ABC):
             if restriction_service.is_enabled(provider_type, config)
         }
 
+    def alias_source(self) -> Any:
+        """Object model names are resolved from; a new identity means cached resolutions are stale."""
+        return None
+
     def _invalidate_capability_cache(self) -> None:
         """Clear cached sorted capability data."""
         self._sorted_capabilities_cache = None
