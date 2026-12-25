@@ -266,7 +266,7 @@ through `server._dispatch_tool_call` (covering `server.py` and `SimpleTool`, whe
 lives), and records each request body exactly as sent.
 
 Scenarios: chat with no files (S1), the same fixture each turn (S2), a new fixture at
-turns 1, 3 and 5 (S3), a fixture edited between turns (S4, informational), a
+turns 1, 3 and 5 (S3), a fixture edited between turns 3 and 4 (S4, informational), a
 small-context model that overflows the history budget (S5 — needs a second stub
 registry entry with a small `context_window`), consensus `for` then `against` (S6), and
 codereview/debug/thinkdeep expert requests with at least two relevant files (S7).
@@ -300,6 +300,14 @@ with `tokens(c) ≈ c // 4` and `cacheable` model-aware (minimum length, and 2,0
 breakpoints for GPT-5.5). It is an upper-bound proxy, not a prediction of exact
 `cached_tokens`.
 
+S4 has no gate, because an edit has to change the prompt: the file is re-read on every
+call and changes in place at its first reference. Its report names the pairs that break
+(`broken_pairs`), whether the shared prefix ends exactly at the edit
+(`break_is_at_the_edit`) and which revision each request carried (`revisions_seen`).
+Expected after Stage B: only the pair spanning the edit breaks, at the edit, and the next
+pair reaches past the last turn block again. `tests/test_prompt_prefix_stability.py`
+pins that.
+
 The stub also returns `usage.prompt_tokens_details.cached_tokens` = the LCP with the
 previous request of the same thread, `// 4`. A `provider_agnostic` simulator scenario
 asserts that this value reaches the transcript unchanged and grows from turn 3. This adds
@@ -318,6 +326,10 @@ that used the same tool and model as the previous request:
 - **Write share** `Σ cache_write_input_tokens / Σ input_tokens`.
 - **Effective cost** `Σ[(input − cached − written)·1 + cached·r_read + written·r_write]`
   relative to the same tokens uncached, using each model's read and write multipliers.
+  They come from `scripts/cache_multipliers.json`, keyed by provider and model, which
+  names the official price page and the date it was read. A model it does not list gets
+  the generic 0.1 / 1.25, marked `*` in the `prices` column; that cost is an estimate.
+  `--read-multiplier` and `--write-multiplier` override both for every model.
 
 ### M3: end-to-end experiment
 
@@ -443,7 +455,7 @@ Offline baseline, `just cache-prefix` on the Stage 0 code: every gate (G0–G5, 
 fails, as described above. Consecutive chat continuations share 5,799 characters
 (`L_j` for S1–S3); the two S6 consults first differ at character 1,116; S5
 overflows the history budget and breaks before the last turn block on 10 of 11
-pairs. The harness does not build S4 (informational).
+pairs. S4 was not built yet.
 
 Offline, `just cache-prefix` on the Stage A code (2026-11-23): G0, G1, G4 and G5
 pass; G2, G3 and G7 still fail, as expected before Stages B and C.
@@ -473,6 +485,9 @@ G7 pass; G3 fails, as expected before Stage C.
 
 S3's pairs that attach a file now reach past the previous request's last turn
 block. S2 drops slightly because each re-reference adds a one-line pointer.
+
+Offline, S4 on the Stage B code (2026-12-25): `L_j` is 5,694 · 8,316 · 7,040 · 8,960 and
+SCHR 0.666. Only pair 3, which spans the edit, breaks, and it breaks at the edited line.
 
 Cache-shape probes (2026-11-28), through PAL's own providers on stage B code, ~14k-token
 OpenAI and ~18.7k-token Gemini prompts, one sample per case. M3's first live runs had

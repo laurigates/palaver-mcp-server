@@ -16,6 +16,8 @@ from pathlib import Path
 
 import pytest
 
+from providers.shared import ProviderType
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = REPO_ROOT / "scripts" / "cache_report.py"
 
@@ -133,6 +135,90 @@ def test_coverage_counts_absence_and_ratios_use_only_reporting_calls():
     assert row["write_share"] == pytest.approx(0.1)
     # (1000 - 600 - 100) + 600 * 0.1 + 100 * 1.25 = 485 of 1000 uncached
     assert row["effective_cost"] == pytest.approx(0.485)
+
+
+# -- price multipliers (#249) --------------------------------------------------------
+
+
+def _steady_thread(model: str, provider: str) -> list[dict]:
+    """Three calls; the steady one has 1000 input, 600 cached and 100 written tokens."""
+    usage = {"input_tokens": 1000, "cached_input_tokens": 600, "cache_write_input_tokens": 100}
+    return _simple(model, usage, provider=provider) * 3
+
+
+@pytest.mark.parametrize(
+    ("provider", "model", "read", "write"),
+    [
+        ("openai", "gpt-6.2-sol", 0.05, 1.25),
+        ("openai", "gpt-4.1", 0.25, 1.0),
+        ("google", "gemini-3.8-flash", 0.1, 1.0),
+        ("openrouter", "anthropic/claude-opus-5.5", 0.05, 1.25),
+        ("opencode_go", "glm-5.3", 0.1857, 1.0),
+    ],
+)
+def test_effective_cost_uses_the_models_own_multipliers(provider, model, read, write):
+    row = _row(cache_report.build_report({"t1": _steady_thread(model, provider)}), model)
+
+    assert (row["read_multiplier"], row["write_multiplier"]) == (read, write)
+    assert (row["read_source"], row["write_source"]) == ("table", "table")
+    assert row["effective_cost"] == pytest.approx((300 + 600 * read + 100 * write) / 1000)
+
+
+def test_the_same_model_is_priced_per_provider():
+    """kimi-k3 is in the OpenCode Go table but has no sourced OpenRouter price."""
+    assert cache_report.multipliers_for("opencode_go", "kimi-k3")[2:] == ("table", "table")
+    assert cache_report.multipliers_for("openrouter", "moonshotai/kimi-k3")[2:] == ("default", "default")
+
+
+def test_a_recorded_alias_is_priced_as_its_model():
+    """A turn stores the model name the caller asked for, which can be an alias in any case."""
+    assert cache_report.multipliers_for("opencode_go", "GLM") == cache_report.multipliers_for("opencode_go", "glm-5.3")
+
+
+def test_an_unsourced_model_keeps_the_labelled_generic_default(tmp_path, capsys):
+    report = cache_report.build_report({"t1": _steady_thread("no-such-model", "openai")})
+    row = _row(report, "no-such-model")
+
+    assert (row["read_multiplier"], row["write_multiplier"]) == (0.1, 1.25)
+    assert (row["read_source"], row["write_source"]) == ("default", "default")
+    text = cache_report.render_text(report, tmp_path)
+    (line,) = [line for line in text.splitlines() if "no-such-model" in line]
+    assert "x0.1* / x1.25*" in line
+    assert "* generic default" in text
+
+
+def test_flags_override_the_table_one_axis_at_a_time():
+    threads = {"t1": _steady_thread("gpt-6.2-sol", "openai")}
+
+    row = _row(cache_report.build_report(threads, read_multiplier=0.5), "gpt-6.2-sol")
+    assert (row["read_multiplier"], row["read_source"]) == (0.5, "flag")
+    assert (row["write_multiplier"], row["write_source"]) == (1.25, "table")
+
+    # Zero is a value, not "unset".
+    row = _row(cache_report.build_report(threads, write_multiplier=0.0), "gpt-6.2-sol")
+    assert (row["write_multiplier"], row["write_source"]) == (0.0, "flag")
+
+
+def test_cli_flags_reach_the_report(tmp_path, capsys):
+    lines = [json.dumps(turn) for turn in _steady_thread("gpt-6.2-sol", "openai")]
+    (tmp_path / "t1.jsonl").write_text("\n".join(lines), encoding="utf-8")
+
+    assert cache_report.main(["--dir", str(tmp_path), "--json", "--read-multiplier", "0.3"]) == 0
+
+    row = _row(json.loads(capsys.readouterr().out), "gpt-6.2-sol")
+    assert (row["read_multiplier"], row["read_source"]) == (0.3, "flag")
+    assert (row["write_multiplier"], row["write_source"]) == (1.25, "table")
+
+
+def test_multiplier_table_is_sourced_and_unambiguous():
+    providers = json.loads(cache_report.MULTIPLIERS_FILE.read_text(encoding="utf-8"))["providers"]
+    assert set(providers) <= {p.value for p in ProviderType}
+    for name, block in providers.items():
+        assert block["checked"] and all(url.startswith("https://") for url in block["sources"]), name
+        models = [model for group in block["multipliers"] for model in group["models"]]
+        assert len(models) == len(set(models)), f"{name} lists a model twice"
+        for group in block["multipliers"]:
+            assert 0 < group["read"] < 1 <= group["write"] <= 2, f"{name}: {group}"
 
 
 def test_histogram_counts_calls_per_thread():

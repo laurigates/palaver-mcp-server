@@ -11,9 +11,11 @@ per (provider, model), the M2 metrics from ``docs/prompt-caching.md``:
 * **write share** -- ``sum(written) / sum(input)`` over steady calls.
 * **effective cost** -- ``sum((input - cached - written) + cached*r_read +
   written*r_write) / sum(input)`` over steady calls, i.e. the input bill
-  relative to the same tokens uncached. The multipliers are flags with
-  generic defaults, so the number is an estimate unless they are set to the
-  model's real prices.
+  relative to the same tokens uncached. The multipliers come from
+  ``scripts/cache_multipliers.json``, a table per provider and model with its
+  sources. A model the table lacks gets a generic default, marked ``*``, and
+  its cost is an estimate. ``--read-multiplier`` / ``--write-multiplier``
+  override the table for every model.
 
 A *call* is one assistant turn that recorded usage: ``model_metadata.usage``
 on a simple-tool turn, ``model_metadata.call_usage`` on a workflow expert call
@@ -43,15 +45,18 @@ import sys
 from collections import Counter, defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass, field
+from functools import cache, lru_cache
 from pathlib import Path
 from typing import Any
 
 CACHED = "cached_input_tokens"
 WRITTEN = "cache_write_input_tokens"
 
-#: Generic multipliers, relative to the uncached input price. Reads are billed
-#: at 0.05-0.25x and writes at 1.25x-2x depending on provider and model
-#: (docs/prompt-caching.md), so these are placeholders to override.
+REPO_ROOT = Path(__file__).resolve().parent.parent
+MULTIPLIERS_FILE = REPO_ROOT / "scripts" / "cache_multipliers.json"
+
+#: Generic multipliers, relative to the uncached input price, for a model that
+#: MULTIPLIERS_FILE does not list. Real ones vary by provider and model.
 DEFAULT_READ_MULTIPLIER = 0.1
 DEFAULT_WRITE_MULTIPLIER = 1.25
 
@@ -146,6 +151,50 @@ def _ratio(numerator: int, denominator: int) -> float | None:
     return numerator / denominator if denominator else None
 
 
+@lru_cache(maxsize=1)
+def _multiplier_table() -> dict[tuple[str, str], tuple[float, float]]:
+    """``{(provider, lower-case model): (read, write)}`` from MULTIPLIERS_FILE."""
+    providers = json.loads(MULTIPLIERS_FILE.read_text(encoding="utf-8"))["providers"]
+    return {
+        (provider, model.lower()): (group["read"], group["write"])
+        for provider, block in providers.items()
+        for group in block["multipliers"]
+        for model in group["models"]
+    }
+
+
+@cache
+def _aliases(provider: str) -> dict[str, str]:
+    """``{lower-case alias: lower-case model}`` from the provider's bundled config."""
+    path = REPO_ROOT / "conf" / f"{'gemini' if provider == 'google' else provider}_models.json"
+    if not path.is_file():
+        return {}
+    models = json.loads(path.read_text(encoding="utf-8"))["models"]
+    return {alias.lower(): m["model_name"].lower() for m in models for alias in m.get("aliases") or []}
+
+
+def multipliers_for(
+    provider: str,
+    model: str,
+    read_multiplier: float | None = None,
+    write_multiplier: float | None = None,
+) -> tuple[float, float, str, str]:
+    """Return (read, write, read source, write source); a source is ``flag``, ``table`` or ``default``.
+
+    A turn records the model name the caller asked for, so aliases are resolved here.
+    """
+    name = model.lower()
+    table = _multiplier_table()
+    listed = table.get((provider, name)) or table.get((provider, _aliases(provider).get(name, name)))
+    read, write = listed or (DEFAULT_READ_MULTIPLIER, DEFAULT_WRITE_MULTIPLIER)
+    read_source = write_source = "table" if listed else "default"
+    if read_multiplier is not None:
+        read, read_source = read_multiplier, "flag"
+    if write_multiplier is not None:
+        write, write_source = write_multiplier, "flag"
+    return read, write, read_source, write_source
+
+
 def _call_fields(turn: dict[str, Any]) -> tuple[str | None, str | None, dict[str, int]] | None:
     """Return (model, provider, usage) for an assistant turn that recorded usage."""
     metadata = turn.get("model_metadata")
@@ -213,10 +262,10 @@ def histogram(calls_per_thread: Iterable[int]) -> dict[str, int]:
 
 def build_report(
     threads: dict[str, list[dict[str, Any]]],
-    read_multiplier: float = DEFAULT_READ_MULTIPLIER,
-    write_multiplier: float = DEFAULT_WRITE_MULTIPLIER,
+    read_multiplier: float | None = None,
+    write_multiplier: float | None = None,
 ) -> dict[str, Any]:
-    """Compute the report for ``{thread_id: turn records}``."""
+    """Compute the report for ``{thread_id: turn records}``; a given multiplier overrides the table."""
     models: dict[tuple[str, str], ModelReport] = {}
     calls_per_thread: list[int] = []
     bucket_counts: Counter[str] = Counter()
@@ -236,6 +285,7 @@ def build_report(
     for (provider, model), report in sorted(models.items()):
         steady = report.buckets.get("steady", Totals())
         switch = report.buckets.get("switch", Totals())
+        read, write, read_source, write_source = multipliers_for(provider, model, read_multiplier, write_multiplier)
         rows.append(
             {
                 "provider": provider,
@@ -246,7 +296,11 @@ def build_report(
                 "steady_calls": steady.calls,
                 "hit_ratio": steady.hit_ratio(),
                 "write_share": steady.write_share(),
-                "effective_cost": steady.effective_cost(read_multiplier, write_multiplier),
+                "effective_cost": steady.effective_cost(read, write),
+                "read_multiplier": read,
+                "write_multiplier": write,
+                "read_source": read_source,
+                "write_source": write_source,
                 "input_tokens": steady.input_tokens,
                 "cached_tokens": steady.cached_tokens,
                 "written_tokens": steady.written_tokens,
@@ -258,7 +312,6 @@ def build_report(
         "threads": len(calls_per_thread),
         "calls_by_bucket": {name: bucket_counts.get(name, 0) for name in ("early", "steady", "switch")},
         "calls_per_thread_histogram": histogram(calls_per_thread),
-        "multipliers": {"read": read_multiplier, "write": write_multiplier},
         "models": rows,
     }
 
@@ -280,6 +333,10 @@ def _fmt_ratio(value: float | None) -> str:
     return "-" if value is None else f"{value:.2f}"
 
 
+def _fmt_multiplier(value: float, source: str) -> str:
+    return f"x{value:g}{'*' if source == 'default' else ''}"
+
+
 def render_text(report: dict[str, Any], directory: Path) -> str:
     """Render the report as plain-text tables."""
     lines = [f"Prompt-cache report for {directory}", ""]
@@ -292,11 +349,11 @@ def render_text(report: dict[str, Any], directory: Path) -> str:
         f"{report['threads']} threads; calls: {buckets['early']} early, "
         f"{buckets['steady']} steady, {buckets['switch']} model-switch/cross-tool"
     )
-    multipliers = report["multipliers"]
-    lines.append(
-        f"Effective cost uses read x{multipliers['read']} and write x{multipliers['write']} "
-        "(estimate unless set to the model's prices)"
-    )
+    lines.append("Effective cost uses the read / write price multipliers in the prices column")
+    if any("default" in (row["read_source"], row["write_source"]) for row in report["models"]):
+        lines.append(
+            f"* generic default: {MULTIPLIERS_FILE.name} has no price for the model, so its cost is an estimate"
+        )
     lines.append("")
     header = (
         "provider",
@@ -308,6 +365,7 @@ def render_text(report: dict[str, Any], directory: Path) -> str:
         "hit",
         "write",
         "eff.cost",
+        "prices",
         "switch",
         "sw.hit",
     )
@@ -324,6 +382,8 @@ def render_text(report: dict[str, Any], directory: Path) -> str:
                 _fmt_ratio(row["hit_ratio"]),
                 _fmt_ratio(row["write_share"]),
                 _fmt_ratio(row["effective_cost"]),
+                f"{_fmt_multiplier(row['read_multiplier'], row['read_source'])} / "
+                f"{_fmt_multiplier(row['write_multiplier'], row['write_source'])}",
                 str(row["switch_calls"]),
                 _fmt_ratio(row["switch_hit_ratio"]),
             )
@@ -349,8 +409,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--dir", type=Path, help="transcripts directory (default: <state dir>/threads)")
     parser.add_argument("--json", action="store_true", help="emit JSON instead of text tables")
-    parser.add_argument("--read-multiplier", type=float, default=DEFAULT_READ_MULTIPLIER)
-    parser.add_argument("--write-multiplier", type=float, default=DEFAULT_WRITE_MULTIPLIER)
+    parser.add_argument("--read-multiplier", type=float, help="use this read multiplier for every model")
+    parser.add_argument("--write-multiplier", type=float, help="use this write multiplier for every model")
     args = parser.parse_args(argv)
 
     directory = args.dir or _default_directory()
