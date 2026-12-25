@@ -56,3 +56,40 @@ def test_import_keeps_capture_handlers_and_replaces_console_handlers(tmp_path):
     )
 
     assert result.returncode == 0, result.stderr
+
+
+PAYLOAD_SCRIPT = """
+import logging
+
+import httpx
+from openai import OpenAI
+
+import server
+
+reply = {
+    "id": "x", "object": "chat.completion", "created": 0, "model": "m",
+    "choices": [{"index": 0, "finish_reason": "stop", "message": {"role": "assistant", "content": "ok"}}],
+}
+transport = httpx.MockTransport(lambda request: httpx.Response(200, json=reply))
+client = OpenAI(api_key="k", base_url="http://test/v1", http_client=httpx.Client(transport=transport))
+client.chat.completions.create(model="m", messages=[{"role": "user", "content": "SENTINEL-PROMPT"}])
+logging.getLogger("tools.chat").debug("PAL-DEBUG-RECORD")
+"""
+
+
+def test_debug_log_has_no_request_payload(tmp_path):
+    # At DEBUG the OpenAI SDK logs the whole request body (issue #310).
+    env = {**os.environ, "PAL_LOG_DIR": str(tmp_path), "LOG_LEVEL": "DEBUG"}
+    result = subprocess.run(
+        [sys.executable, "-c", PAYLOAD_SCRIPT],
+        cwd=REPO_ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+
+    assert result.returncode == 0, result.stderr
+    log = (tmp_path / "mcp_server.log").read_text()
+    assert "PAL-DEBUG-RECORD" in log
+    assert "SENTINEL-PROMPT" not in log + result.stderr
