@@ -33,8 +33,9 @@ All contributions must pass automated checks: ruff lint, ruff format, ty type-ch
 uv run pre-commit install
 
 # Hooks now run automatically on every commit:
-# - ruff (lint + --fix)
-# - ruff-format
+# - file hygiene (whitespace, YAML and JSON syntax, merge conflicts, large files)
+# - ruff (lint + --fix) and ruff-format, at the versions in uv.lock
+# - gitleaks and actionlint
 # - conventional-pre-commit (commit-msg)
 ```
 
