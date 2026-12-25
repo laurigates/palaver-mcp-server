@@ -169,12 +169,15 @@ def openrouter_index(records: list[dict[str, Any]]) -> dict[str, dict[str, Any]]
     return out
 
 
-def fact_fields(facts: dict[str, Any]) -> dict[str, Any]:
+def fact_fields(facts: dict[str, Any], curated_context: Any = None) -> dict[str, Any]:
     """The ``CATALOG_FACT_FIELDS`` values one catalog record supports.
 
     A limit the catalog omits, or states outside ``(0, MAX_TOKEN_LIMIT]``, is
     left out so the curated value stands. An output limit above the context
-    window is dropped for the same reason.
+    window is dropped for the same reason; ``curated_context`` is the window
+    that applies when the catalog states none. A capability flag is left out
+    when the record lacks the list it is read from: an unstated capability is
+    unknown, not absent.
     """
     params = set(facts.get("supported_parameters") or [])
     inputs = [m.lower() for m in facts.get("input_modalities") or []]
@@ -182,12 +185,15 @@ def fact_fields(facts: dict[str, Any]) -> dict[str, Any]:
     context = _bounded_limit(facts.get("context_window"))
     if context is not None:
         out["context_window"] = context
-    output = _bounded_limit(facts.get("max_output_tokens"), context or MAX_TOKEN_LIMIT)
+    window = context or _bounded_limit(curated_context)
+    output = _bounded_limit(facts.get("max_output_tokens"), window or MAX_TOKEN_LIMIT)
     if output is not None:
         out["max_output_tokens"] = output
-    out["supports_images"] = "image" in inputs
-    out["supports_function_calling"] = "tools" in params
-    out["supports_extended_thinking"] = "reasoning" in params or "include_reasoning" in params
+    if inputs:
+        out["supports_images"] = "image" in inputs
+    if params:
+        out["supports_function_calling"] = "tools" in params
+        out["supports_extended_thinking"] = "reasoning" in params or "include_reasoning" in params
     return out
 
 
@@ -196,6 +202,8 @@ def entry_from_facts(facts: dict[str, Any]) -> dict[str, Any]:
     entry: dict[str, Any] = {"model_name": facts["id"]}
     if isinstance(facts.get("name"), str) and facts["name"]:
         entry["description"] = facts["name"]
+    # No curated value to fall back on, so an unstated capability stays off.
+    entry.update(supports_images=False, supports_function_calling=False, supports_extended_thinking=False)
     entry.update(fact_fields(facts))
     params = facts.get("supported_parameters") or []
     # OpenRouter lists the sampling parameters a model accepts; one that omits
@@ -263,7 +271,7 @@ def merge_openrouter_catalog(
                 withdrawn.append(name)
             entry["enabled_by_default"] = False
         else:
-            entry.update(fact_fields(facts))
+            entry.update(fact_fields(facts, entry.get("context_window")))
         effective.append(entry)
 
     added: list[str] = []
