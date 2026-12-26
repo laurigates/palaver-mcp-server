@@ -18,6 +18,8 @@ An entry mixes two kinds of field:
 | Catalog facts | `context_window`, `max_output_tokens`, `supports_images`, `supports_function_calling`, `supports_extended_thinking`, `supports_temperature` | The provider's catalog. `scripts/generate_model_entries.py :: entry_from_facts` already maps catalog records to these fields |
 | Curation | `aliases`, `intelligence_score`, `allow_code_generation`, `enabled_by_default`, `use_openai_response_api`, a hand-written `description`, non-default `temperature_constraint` | Human judgment. No catalog provides it |
 
+`supports_temperature` is the exception among the facts: the catalog fills it in, with a `fixed` constraint, only where an entry states neither it nor a `temperature_constraint`. A hand-written value wins (Lauri, 2026-12-26, #250).
+
 In `openrouter_models.json`, 39 of 341 entries carry an `intelligence_score`. The rest contain only catalog facts plus `enabled_by_default`.
 
 The 2026-11-16 refresh (#236, #238) showed how reliable each candidate source is:

@@ -55,7 +55,7 @@ grep "tool_name" $LOG_DIR/mcp_activity.log
 
 ### Counting over-limit output requests
 
-PAL sends a model's `max_output_tokens` with every call. When an OpenAI-compatible provider (OpenRouter included) answers HTTP 400 because that value is too high, the server logs one `WARNING` per failed call:
+PAL sends a model's `max_output_tokens` where the registry states one. Models that reject temperature are the exception: OpenRouter gets it for them only when it fits beside the input, and other Chat Completions providers do not get it. When an OpenAI-compatible provider (OpenRouter included) answers HTTP 400 because that value is too high, the server logs one `WARNING` per failed call:
 
 ```
 Over-limit output request: provider=openrouter model=vendor/model reason=output_limit max_tokens=200000

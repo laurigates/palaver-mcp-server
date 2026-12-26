@@ -65,6 +65,31 @@ def over_limit_reason(error: Exception) -> str | None:
     return "output_limit" if _CEILING_OVER_LIMIT.search(text) else None
 
 
+#: Input estimate for ``output_limit_fits``. Low characters per token and a flat
+#: allowance per image, so that a doubtful case counts as not fitting.
+_CHARS_PER_INPUT_TOKEN = 3
+_TOKENS_PER_IMAGE = 2_000
+
+
+def output_limit_fits(messages: list[dict[str, Any]], max_output_tokens: int, context_window: int) -> bool:
+    """Whether the input plus the output ceiling stays inside the window, by estimate.
+
+    A window of 0 is unknown and counts as fitting.
+    """
+    if context_window <= 0:
+        return True
+    chars = images = 0
+    for message in messages:
+        content = message.get("content") or ""
+        parts = [{"type": "text", "text": content}] if isinstance(content, str) else content
+        for part in parts:
+            if part.get("type") == "text":
+                chars += len(part.get("text") or "")
+            else:
+                images += 1
+    return chars // _CHARS_PER_INPUT_TOKEN + images * _TOKENS_PER_IMAGE + max_output_tokens <= context_window
+
+
 def add_request_header(request: dict[str, Any], name: str, value: str) -> dict[str, Any]:
     """Add a per-request header to a ``_build_request`` result, keeping any already set."""
     params = request["params"]
@@ -77,6 +102,11 @@ class OpenAICompatibleProvider(ModelProvider):
 
     DEFAULT_HEADERS: dict[str, str] = {}
     FRIENDLY_NAME = "OpenAI Compatible"
+    #: Whether Chat Completions requests carry the output ceiling for a model that
+    #: rejects temperature. Off by default: whether a backend accepts max_tokens for
+    #: such a model is known only where its catalog says so. A ceiling that does not
+    #: fit beside the input is left out, because the provider would refuse the call.
+    SEND_OUTPUT_LIMIT_WITHOUT_TEMPERATURE = False
 
     def __init__(self, api_key: str, base_url: str | None = None, **kwargs):
         """Initialize the provider with API key and optional base URL."""
@@ -447,7 +477,14 @@ class OpenAICompatibleProvider(ModelProvider):
         supports_sampling = effective_temperature is not None
         if supports_sampling:
             completion_params["temperature"] = effective_temperature
-        if max_output_tokens and supports_sampling:
+        if max_output_tokens and (
+            supports_sampling
+            or (
+                self.SEND_OUTPUT_LIMIT_WITHOUT_TEMPERATURE
+                and capabilities is not None
+                and output_limit_fits(messages, max_output_tokens, capabilities.context_window)
+            )
+        ):
             completion_params["max_tokens"] = max_output_tokens
         for key, value in kwargs.items():
             if key in ["top_p", "frequency_penalty", "presence_penalty", "seed", "stop", "stream"]:

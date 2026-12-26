@@ -43,6 +43,9 @@ class OpenRouterProvider(OpenAICompatibleProvider):
     API_KEY_PLACEHOLDER = "your_openrouter_api_key_here"
     OPTIONAL_ENV = ("OPENROUTER_REFERER", "OPENROUTER_TITLE", "OPENROUTER_MODELS_CONFIG_PATH")
 
+    # The catalog lists max_tokens for models that reject temperature (#250).
+    SEND_OUTPUT_LIMIT_WITHOUT_TEMPERATURE = True
+
     # Custom headers required by OpenRouter
     DEFAULT_HEADERS = {
         "HTTP-Referer": get_env("OPENROUTER_REFERER", DEFAULT_REFERER) or DEFAULT_REFERER,
