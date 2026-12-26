@@ -113,6 +113,36 @@ class TestMerge:
         assert summary == {"withdrawn": [], "absent": [], "added": []}
         assert curated[0]["context_window"] == 100_000, "the bundled list must not be mutated"
 
+    def test_blank_temperature_is_filled_when_the_catalog_omits_temperature(self):
+        merged, _ = catalog.merge_openrouter_catalog(
+            [_curated("vendor/model-a")], [_record("vendor/model-a", params=("tools", "max_tokens"))]
+        )
+        assert merged[0]["supports_temperature"] is False
+        assert merged[0]["temperature_constraint"] == "fixed"
+
+    @pytest.mark.parametrize(
+        "written",
+        [
+            {"supports_temperature": True},
+            {"supports_temperature": True, "temperature_constraint": "range"},
+            {"temperature_constraint": "discrete"},
+        ],
+    )
+    def test_hand_written_temperature_wins_over_the_catalog(self, written):
+        merged, _ = catalog.merge_openrouter_catalog(
+            [_curated("vendor/model-a", **written)], [_record("vendor/model-a", params=("tools",))]
+        )
+        kept = {k: merged[0][k] for k in ("supports_temperature", "temperature_constraint") if k in merged[0]}
+        assert kept == written
+
+    @pytest.mark.parametrize("params", [("tools", "temperature"), ()], ids=["listed", "unstated"])
+    def test_blank_temperature_stays_blank_unless_the_catalog_rules_it_out(self, params):
+        merged, _ = catalog.merge_openrouter_catalog(
+            [_curated("vendor/model-a")], [_record("vendor/model-a", params=params)]
+        )
+        assert "supports_temperature" not in merged[0]
+        assert "temperature_constraint" not in merged[0]
+
     def test_withdrawn_curated_model_is_disabled_not_deleted(self):
         curated = [_curated("vendor/gone"), _curated("vendor/kept")]
 

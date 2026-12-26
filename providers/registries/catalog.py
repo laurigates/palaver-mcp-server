@@ -9,7 +9,8 @@ pieces of phase 1, the OpenRouter catalog:
   ``GET /api/v1/models`` payload into id -> facts, dropping malformed records.
 * ``merge_openrouter_catalog`` -- lay the bundled ``conf/openrouter_models.json``
   entries over those facts. The bundled entry supplies every curated field;
-  the catalog supplies the fact fields in ``CATALOG_FACT_FIELDS``. A curated
+  the catalog supplies the fact fields in ``CATALOG_FACT_FIELDS``, and the
+  temperature settings only where the entry states none. A curated
   entry the catalog no longer lists is disabled, not deleted, and a catalog
   model with no curated entry arrives disabled.
 * ``read_cache`` / ``write_cache`` -- the on-disk fallback under the state
@@ -43,10 +44,10 @@ DYNAMIC_REGISTRY_ENV = "PAL_DYNAMIC_REGISTRY"
 CACHE_SUBDIR = "registry-cache"
 FETCH_TIMEOUT_SECONDS = 15.0
 
-#: Fields the catalog overrides on a curated entry. ``supports_temperature``
-#: stays curated in this phase: the bundled files pair it with a hand-chosen
-#: ``temperature_constraint``, and flipping one without the other would send
-#: a temperature the model rejects.
+#: Fields the catalog overrides on a curated entry. ``supports_temperature`` is
+#: not one of them: the bundled files pair it with a hand-chosen
+#: ``temperature_constraint``, so the catalog fills the pair in only where an
+#: entry states neither (``temperature_fields``).
 CATALOG_FACT_FIELDS = (
     "context_window",
     "max_output_tokens",
@@ -197,6 +198,18 @@ def fact_fields(facts: dict[str, Any], curated_context: Any = None) -> dict[str,
     return out
 
 
+def temperature_fields(facts: dict[str, Any]) -> dict[str, Any]:
+    """Temperature settings for a model whose record rules temperature out, else nothing.
+
+    OpenRouter lists the sampling parameters a model accepts; one that omits
+    temperature rejects it. A record with no parameter list says nothing.
+    """
+    params = facts.get("supported_parameters") or []
+    if params and "temperature" not in params:
+        return {"supports_temperature": False, "temperature_constraint": "fixed"}
+    return {}
+
+
 def entry_from_facts(facts: dict[str, Any]) -> dict[str, Any]:
     """A disabled registry entry for a catalog model with no curated entry."""
     entry: dict[str, Any] = {"model_name": facts["id"]}
@@ -205,12 +218,7 @@ def entry_from_facts(facts: dict[str, Any]) -> dict[str, Any]:
     # No curated value to fall back on, so an unstated capability stays off.
     entry.update(supports_images=False, supports_function_calling=False, supports_extended_thinking=False)
     entry.update(fact_fields(facts))
-    params = facts.get("supported_parameters") or []
-    # OpenRouter lists the sampling parameters a model accepts; one that omits
-    # temperature rejects it.
-    if params and "temperature" not in params:
-        entry["supports_temperature"] = False
-        entry["temperature_constraint"] = "fixed"
+    entry.update(temperature_fields(facts))
     entry["enabled_by_default"] = False
     return entry
 
@@ -272,6 +280,9 @@ def merge_openrouter_catalog(
             entry["enabled_by_default"] = False
         else:
             entry.update(fact_fields(facts, entry.get("context_window")))
+            # A hand-written temperature setting wins over the catalog (#250).
+            if entry.get("supports_temperature") is None and entry.get("temperature_constraint") is None:
+                entry.update(temperature_fields(facts))
         effective.append(entry)
 
     added: list[str] = []

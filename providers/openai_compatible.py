@@ -77,6 +77,10 @@ class OpenAICompatibleProvider(ModelProvider):
 
     DEFAULT_HEADERS: dict[str, str] = {}
     FRIENDLY_NAME = "OpenAI Compatible"
+    #: Whether Chat Completions requests carry the output ceiling for a model that
+    #: rejects temperature. Off by default: whether a backend accepts max_tokens for
+    #: such a model is known only where its catalog says so.
+    SEND_OUTPUT_LIMIT_WITHOUT_TEMPERATURE = False
 
     def __init__(self, api_key: str, base_url: str | None = None, **kwargs):
         """Initialize the provider with API key and optional base URL."""
@@ -447,7 +451,7 @@ class OpenAICompatibleProvider(ModelProvider):
         supports_sampling = effective_temperature is not None
         if supports_sampling:
             completion_params["temperature"] = effective_temperature
-        if max_output_tokens and supports_sampling:
+        if max_output_tokens and (supports_sampling or self.SEND_OUTPUT_LIMIT_WITHOUT_TEMPERATURE):
             completion_params["max_tokens"] = max_output_tokens
         for key, value in kwargs.items():
             if key in ["top_p", "frequency_penalty", "presence_penalty", "seed", "stop", "stream"]:

@@ -26,8 +26,10 @@ import pytest
 
 from providers.gemini import GeminiModelProvider
 from providers.openai import OpenAIModelProvider
+from providers.openrouter import OpenRouterProvider
 from providers.shared.model_capabilities import ModelCapabilities
 from providers.shared.provider_type import ProviderType
+from providers.shared.temperature import TemperatureConstraint
 from tools.shared.exceptions import ToolExecutionError
 
 
@@ -84,6 +86,38 @@ class TestOpenAIChatCompletions:
         request = self._build("gpt-5.2", 0)
         assert "max_tokens" not in request["params"]
         assert "max_completion_tokens" not in request["params"]
+
+
+class TestOpenRouterWithoutTemperature:
+    """A model that rejects temperature still gets its output ceiling (#250)."""
+
+    def _build(self, monkeypatch, max_output_tokens):
+        provider = OpenRouterProvider(api_key="dummy-key-for-tests")
+        capabilities = ModelCapabilities(
+            provider=ProviderType.OPENROUTER,
+            model_name="vendor/no-temperature",
+            friendly_name="No temperature",
+            max_output_tokens=128_000,
+            supports_temperature=False,
+            temperature_constraint=TemperatureConstraint.create("fixed"),
+        )
+        monkeypatch.setattr(provider, "get_capabilities", lambda name: capabilities)
+        monkeypatch.setattr(provider, "validate_model_name", lambda name: True)
+        return provider._build_request(
+            prompt="hello",
+            model_name="vendor/no-temperature",
+            system_prompt=None,
+            temperature=0.2,
+            max_output_tokens=max_output_tokens,
+        )["params"]
+
+    def test_ceiling_is_sent_and_temperature_is_not(self, monkeypatch):
+        params = self._build(monkeypatch, 128_000)
+        assert params["max_tokens"] == 128_000
+        assert "temperature" not in params
+
+    def test_unset_ceiling_is_omitted(self, monkeypatch):
+        assert "max_tokens" not in self._build(monkeypatch, None)
 
 
 class TestOpenAIResponsesEndpoint:
