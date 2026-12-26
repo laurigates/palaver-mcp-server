@@ -136,6 +136,11 @@ root_logger.addHandler(stderr_handler)
 # Set root logger level
 root_logger.setLevel(getattr(logging, log_level, logging.INFO))
 
+# At DEBUG the OpenAI SDK logs whole request payloads: prompts, embedded files and
+# base64 images, whatever PAL_TRANSCRIPTS says. LOG_LEVEL defaults to DEBUG, so cap
+# the SDK's loggers and keep PAL's own DEBUG records (#310).
+logging.getLogger("openai").setLevel(logging.INFO)
+
 # Add rotating file handler for local log monitoring
 
 try:

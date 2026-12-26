@@ -258,7 +258,10 @@ class ModelProviderRegistry:
         models: dict[str, ProviderType] = {}
         instance = cls()
 
-        for provider_type in instance._providers:
+        # Priority order, first owner wins: the same choice get_provider_for_model makes.
+        for provider_type in cls.PROVIDER_PRIORITY_ORDER:
+            if provider_type not in instance._providers:
+                continue
             provider = cls.get_provider(provider_type)
             if not provider:
                 continue
@@ -278,7 +281,7 @@ class ModelProviderRegistry:
                 )
                 if restricted_display:
                     for model_name in restricted_display:
-                        models[model_name] = provider_type
+                        models.setdefault(model_name, provider_type)
                     continue
 
             for model_name in available:
@@ -299,7 +302,7 @@ class ModelProviderRegistry:
                 ):
                     logging.debug("Model %s filtered by restrictions", model_name)
                     continue
-                models[model_name] = provider_type
+                models.setdefault(model_name, provider_type)
 
         return models
 
