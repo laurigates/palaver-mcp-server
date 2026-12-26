@@ -23,6 +23,7 @@ import pytest
 
 from providers.registries import catalog
 from providers.registries import openrouter as openrouter_registry_module
+from providers.registries.base import CapabilityModelRegistry
 from providers.registries.openrouter import (
     OpenRouterModelRegistry,
     refresh_openrouter_catalog,
@@ -112,6 +113,36 @@ class TestMerge:
         assert summary == {"withdrawn": [], "absent": [], "added": []}
         assert curated[0]["context_window"] == 100_000, "the bundled list must not be mutated"
 
+    def test_blank_temperature_is_filled_when_the_catalog_omits_temperature(self):
+        merged, _ = catalog.merge_openrouter_catalog(
+            [_curated("vendor/model-a")], [_record("vendor/model-a", params=("tools", "max_tokens"))]
+        )
+        assert merged[0]["supports_temperature"] is False
+        assert merged[0]["temperature_constraint"] == "fixed"
+
+    @pytest.mark.parametrize(
+        "written",
+        [
+            {"supports_temperature": True},
+            {"supports_temperature": True, "temperature_constraint": "range"},
+            {"temperature_constraint": "discrete"},
+        ],
+    )
+    def test_hand_written_temperature_wins_over_the_catalog(self, written):
+        merged, _ = catalog.merge_openrouter_catalog(
+            [_curated("vendor/model-a", **written)], [_record("vendor/model-a", params=("tools",))]
+        )
+        kept = {k: merged[0][k] for k in ("supports_temperature", "temperature_constraint") if k in merged[0]}
+        assert kept == written
+
+    @pytest.mark.parametrize("params", [("tools", "temperature"), ()], ids=["listed", "unstated"])
+    def test_blank_temperature_stays_blank_unless_the_catalog_rules_it_out(self, params):
+        merged, _ = catalog.merge_openrouter_catalog(
+            [_curated("vendor/model-a")], [_record("vendor/model-a", params=params)]
+        )
+        assert "supports_temperature" not in merged[0]
+        assert "temperature_constraint" not in merged[0]
+
     def test_withdrawn_curated_model_is_disabled_not_deleted(self):
         curated = [_curated("vendor/gone"), _curated("vendor/kept")]
 
@@ -178,7 +209,7 @@ class TestMerge:
     @pytest.mark.parametrize(
         "context, output, expect_context, expect_output",
         [
-            (0, 8_000, 100_000, 8_000),  # zero context: keep curated, output still bounded by MAX
+            (0, 8_000, 100_000, 8_000),  # zero context: keep curated, output bounded by it
             (10**12, 8_000, 100_000, 8_000),  # absurd context: keep curated
             (200_000, 300_000, 200_000, 8_000),  # output above context: keep curated output
             ("200000", None, 100_000, 8_000),  # wrong types: keep curated
@@ -190,6 +221,34 @@ class TestMerge:
         merged, _ = catalog.merge_openrouter_catalog([_curated("vendor/model-a")], [record])
         assert merged[0]["context_window"] == expect_context
         assert merged[0]["max_output_tokens"] == expect_output
+
+    @pytest.mark.parametrize("unstated", [None, [], "image"], ids=["absent", "empty", "malformed"])
+    def test_unstated_capability_lists_keep_the_curated_flags(self, unstated):
+        """A record that does not say what a model accepts is not a record that says no."""
+        flags = ("supports_images", "supports_function_calling", "supports_extended_thinking")
+        curated = [_curated("vendor/model-a", **dict.fromkeys(flags, True))]
+        record = _record("vendor/model-a", architecture={}, supported_parameters=unstated)
+        record["architecture"]["input_modalities"] = unstated
+        if unstated is None:
+            del record["architecture"]["input_modalities"], record["supported_parameters"]
+
+        merged, _ = catalog.merge_openrouter_catalog(curated, [record])
+
+        assert {flag: merged[0][flag] for flag in flags} == dict.fromkeys(flags, True)
+        assert merged[0]["context_window"] == 200_000, "the facts the record does state still apply"
+
+    def test_stated_capability_lists_override_a_curated_true(self):
+        flags = ("supports_images", "supports_function_calling", "supports_extended_thinking")
+        curated = [_curated("vendor/model-a", **dict.fromkeys(flags, True))]
+        merged, _ = catalog.merge_openrouter_catalog(curated, [_record("vendor/model-a", params=("temperature",))])
+        assert {flag: merged[0][flag] for flag in flags} == dict.fromkeys(flags, False)
+
+    @pytest.mark.parametrize("output, expected", [(150_000, 8_000), (100_000, 100_000)])
+    def test_output_limit_is_bounded_by_the_curated_window_when_the_catalog_omits_one(self, output, expected):
+        record = _record("vendor/model-a", context=None, output=output)
+        merged, _ = catalog.merge_openrouter_catalog([_curated("vendor/model-a")], [record])
+        assert merged[0]["context_window"] == 100_000
+        assert merged[0]["max_output_tokens"] == expected
 
     @pytest.mark.parametrize(
         "payload", [None, [], {"data": "x"}, {"data": []}, {"data": [1, {"id": ""}, {"name": "x"}]}]
@@ -354,6 +413,111 @@ class TestRegistry:
         monkeypatch.setattr(catalog, "fetch_json", lambda url, timeout=None: _bundled_catalog())
         assert refresh_openrouter_catalog() is True
         assert provider.validate_model_name(withdrawn["model_name"]) is True
+
+    def test_refresh_replaces_what_a_live_provider_cached(self, dynamic_on, monkeypatch):
+        """Ranked capabilities and alias resolutions follow the new catalog."""
+        from providers.openrouter import OpenRouterProvider
+
+        model = _aliased_enabled_entry()
+        name, alias = model["model_name"], model["aliases"][0]
+        catalog.write_cache("openrouter_models.json", _bundled_catalog(drop=name), 1000.0)
+        monkeypatch.setattr(OpenRouterProvider, "_registry", OpenRouterModelRegistry())
+        provider = OpenRouterProvider("test-key")
+
+        # The alias of a withdrawn model resolves to nothing; both caches now hold that.
+        assert provider._resolve_model_name(alias) == alias
+        assert name not in dict(provider.get_capabilities_by_rank())
+
+        monkeypatch.setattr(catalog, "fetch_json", lambda url, timeout=None: _bundled_catalog(output=5_555))
+        assert refresh_openrouter_catalog() is True
+
+        assert provider._resolve_model_name(alias) == name
+        assert provider.get_capabilities(alias).max_output_tokens == 5_555
+        assert dict(provider.get_capabilities_by_rank())[name].max_output_tokens == 5_555
+
+    @pytest.fixture
+    def openrouter_policy(self, dynamic_on, monkeypatch):
+        """Build the registered OpenRouter provider over ``bundled`` under a restriction env."""
+        import utils.model_restrictions
+        from providers.openrouter import OpenRouterProvider
+        from providers.registry import ModelProviderRegistry
+        from providers.shared import ProviderType
+
+        def build(bundled: list[dict], **env: str):
+            for key, value in env.items():
+                monkeypatch.setenv(key, value)
+            monkeypatch.setattr(
+                CapabilityModelRegistry, "_load_config_data", lambda self: json.loads(json.dumps({"models": bundled}))
+            )
+            monkeypatch.setattr(utils.model_restrictions, "_restriction_service", None)
+            monkeypatch.setattr(OpenRouterProvider, "_registry", OpenRouterModelRegistry())
+            provider = OpenRouterProvider("test-key")
+            monkeypatch.setattr(
+                ModelProviderRegistry,
+                "get_provider",
+                classmethod(lambda cls, kind, **_: provider if kind == ProviderType.OPENROUTER else None),
+            )
+            return provider
+
+        return build
+
+    @staticmethod
+    def _refresh(monkeypatch, *names: str) -> None:
+        payload = {"data": [_record(name) for name in names]}
+        monkeypatch.setattr(catalog, "fetch_json", lambda url, timeout=None: payload)
+        assert refresh_openrouter_catalog() is True
+
+    def test_an_allowed_alias_follows_the_catalog(self, openrouter_policy, monkeypatch):
+        """The canonical name is allowed exactly while the listed alias resolves to it."""
+        catalog.write_cache("openrouter_models.json", {"data": [_record("vendor/kept")]}, 1000.0)
+        provider = openrouter_policy(
+            [_curated("vendor/back", aliases=["pick"]), _curated("vendor/kept")], OPENROUTER_ALLOWED_MODELS="pick"
+        )
+        assert provider.list_models() == []
+        assert provider.validate_model_name("vendor/kept") is False
+
+        self._refresh(monkeypatch, "vendor/back", "vendor/kept")
+        assert provider.validate_model_name("vendor/back") is True
+        assert provider.list_models() == ["vendor/back"]
+        assert provider.validate_model_name("vendor/kept") is False
+
+    def test_a_moved_alias_does_not_keep_its_old_target_allowed(self, openrouter_policy, monkeypatch):
+        bundled = [_curated("vendor/old", aliases=["pick"]), _curated("vendor/new", aliases=["next"])]
+        names = [m["model_name"] for m in bundled]
+        catalog.write_cache("openrouter_models.json", {"data": [_record(n) for n in names]}, 1000.0)
+        provider = openrouter_policy(bundled, OPENROUTER_ALLOWED_MODELS="pick")
+        assert provider.validate_model_name("vendor/old") is True
+        assert provider.validate_model_name("vendor/new") is False
+
+        bundled[0]["aliases"], bundled[1]["aliases"] = [], ["pick"]
+        self._refresh(monkeypatch, *names)
+        assert provider.validate_model_name("vendor/old") is False
+        assert provider.validate_model_name("vendor/new") is True
+
+    def test_a_disabled_alias_blocks_a_model_the_refresh_brings_back(self, openrouter_policy, monkeypatch):
+        catalog.write_cache("openrouter_models.json", {"data": [_record("vendor/kept")]}, 1000.0)
+        provider = openrouter_policy(
+            [_curated("vendor/back", aliases=["pick"]), _curated("vendor/kept")], DISABLED_MODELS="pick"
+        )
+        assert provider.list_models() == ["vendor/kept"]
+
+        self._refresh(monkeypatch, "vendor/back", "vendor/kept")
+        assert provider.validate_model_name("vendor/back") is False
+        assert provider.list_models() == ["vendor/kept"]
+
+    def test_provider_caches_survive_while_the_registry_is_unchanged(self, dynamic_on, monkeypatch):
+        from providers.openrouter import OpenRouterProvider
+
+        registry = OpenRouterModelRegistry()
+        monkeypatch.setattr(OpenRouterProvider, "_registry", registry)
+        provider = OpenRouterProvider("test-key")
+        alias = _aliased_enabled_entry()["aliases"][0]
+        resolved = provider._resolve_model_name(alias)
+        ranked = provider.get_capabilities_by_rank()
+
+        monkeypatch.setattr(registry, "resolve", lambda name: pytest.fail("the cache should have answered"))
+        assert provider._resolve_model_name(alias) == resolved
+        assert provider.get_capabilities_by_rank() == ranked
 
     def test_without_a_catalog_no_model_is_withdrawn(self, dynamic_on, monkeypatch):
         from providers.openrouter import OpenRouterProvider

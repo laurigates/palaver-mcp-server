@@ -215,6 +215,13 @@ def test_repo_config_round_trips_in_the_format_prune_writes():
     assert json.dumps(json.loads(text), indent=2, ensure_ascii=False) + "\n" == text
 
 
+def test_the_cache_price_table_does_not_block_a_prune():
+    """It names most models; counting it as a reference would end auto-pruning (#249)."""
+    tracked = {"scripts/cache_multipliers.json": '"v/gone"', "docs/a.md": "nothing"}
+    assert prune.references(["v/gone"], tracked) == {}
+    assert (REPO_ROOT / "scripts" / "cache_multipliers.json").is_file()
+
+
 def test_this_file_names_no_configured_model():
     """The reference scan reads every tracked file, this one included, so a
     real model id or alias used as a fixture here would stop that model from

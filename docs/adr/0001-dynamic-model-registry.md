@@ -18,6 +18,8 @@ An entry mixes two kinds of field:
 | Catalog facts | `context_window`, `max_output_tokens`, `supports_images`, `supports_function_calling`, `supports_extended_thinking`, `supports_temperature` | The provider's catalog. `scripts/generate_model_entries.py :: entry_from_facts` already maps catalog records to these fields |
 | Curation | `aliases`, `intelligence_score`, `allow_code_generation`, `enabled_by_default`, `use_openai_response_api`, a hand-written `description`, non-default `temperature_constraint` | Human judgment. No catalog provides it |
 
+`supports_temperature` is the exception among the facts: the catalog fills it in, with a `fixed` constraint, only where an entry states neither it nor a `temperature_constraint`. A hand-written value wins (Lauri, 2026-12-26, #250).
+
 In `openrouter_models.json`, 39 of 341 entries carry an `intelligence_score`. The rest contain only catalog facts plus `enabled_by_default`.
 
 The 2026-11-16 refresh (#236, #238) showed how reliable each candidate source is:
@@ -68,7 +70,7 @@ The 2026-11-16 refresh (#236, #238) showed how reliable each candidate source is
 
 **Negative**
 - **Registry contents vary between runs and machines.** A bug report has to state the registry source and age. Requirement 8 in the PRD (source shown in `listmodels`) covers this.
-- **`reload()` runs concurrently with request handling.** `_build_maps` must build new maps and swap them in one assignment. It must not mutate maps a request may be reading. This needs a test.
+- **`reload()` runs concurrently with request handling.** `_build_maps` must build new maps and swap them in one assignment. It must not mutate maps a request may be reading. `RegistrySnapshot` in `providers/registries/base.py` does this, and `tests/test_registry_reload_concurrency.py` tests it.
 - **Two places describe a model.** The overlay and the bundled snapshot can disagree. The audit has to check the overlay against the facts and flag pins.
 - **A new outbound request at startup** to each enabled provider's catalog. It is keyless for OpenRouter and uses the user's own key for Gemini, OpenAI and OpenCode Go. It must respect proxy settings and stay off when the user disables it.
 
