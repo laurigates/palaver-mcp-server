@@ -135,6 +135,20 @@ def validate_openrouter_catalog(payload: Any) -> list[dict[str, Any]]:
     return records
 
 
+def validate_model_list(payload: Any, label: str) -> list[dict[str, Any]]:
+    """Return the well-formed records of an OpenAI-style ``/v1/models`` payload."""
+    if not isinstance(payload, dict) or not isinstance(payload.get("data"), list):
+        raise ValueError(f"{label} model list has no 'data' list")
+    records = [
+        record
+        for record in payload["data"]
+        if isinstance(record, dict) and isinstance(record.get("id"), str) and record["id"].strip()
+    ]
+    if not records:
+        raise ValueError(f"{label} model list has no valid models")
+    return records
+
+
 def openrouter_facts(record: dict[str, Any]) -> dict[str, Any]:
     """Normalise one OpenRouter record (same keys as the audit script's index)."""
     top = record.get("top_provider") or {}

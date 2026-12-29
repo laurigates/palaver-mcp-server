@@ -15,7 +15,7 @@ from utils.env import get_env
 from utils.image_utils import validate_image
 
 from .base import ModelProvider
-from .registries.gemini import GeminiModelRegistry
+from .registries.gemini import GEMINI_CATALOG, GeminiModelRegistry
 from .registry_provider_mixin import RegistryBackedProviderMixin
 from .shared import ModelCapabilities, ModelResponse, ProviderType
 from .shared.usage import CACHED_INPUT_TOKENS, int_field
@@ -29,6 +29,7 @@ class GeminiModelProvider(RegistryBackedProviderMixin, ModelProvider):
     """First-party Gemini integration built on the official Google SDK."""
 
     REGISTRY_CLASS = GeminiModelRegistry
+    CATALOG_SOURCE = GEMINI_CATALOG
     MODEL_CAPABILITIES: ClassVar[dict[str, ModelCapabilities]] = {}
     PROVIDER_TYPE = ProviderType.GOOGLE
     FRIENDLY_NAME = "Gemini"

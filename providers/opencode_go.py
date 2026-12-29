@@ -25,7 +25,7 @@ if TYPE_CHECKING:
 from utils.session_context import get_session_id
 
 from .openai_compatible import OpenAICompatibleProvider
-from .registries.opencode_go import OpenCodeGoModelRegistry
+from .registries.opencode_go import OPENCODE_GO_CATALOG, OpenCodeGoModelRegistry
 from .registry_provider_mixin import RegistryBackedProviderMixin
 from .shared import ModelCapabilities, ProviderType
 
@@ -48,6 +48,7 @@ class OpenCodeGoProvider(RegistryBackedProviderMixin, OpenAICompatibleProvider):
     OPTIONAL_ENV = ("OPENCODE_GO_MODELS_CONFIG_PATH",)
 
     REGISTRY_CLASS = OpenCodeGoModelRegistry
+    CATALOG_SOURCE = OPENCODE_GO_CATALOG
     MODEL_CAPABILITIES: ClassVar[dict[str, ModelCapabilities]] = {}
 
     # Fixed gateway endpoint (models.dev: provider 'opencode-go').

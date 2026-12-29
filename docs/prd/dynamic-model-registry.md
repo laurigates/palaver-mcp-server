@@ -73,6 +73,8 @@ The facts PAL sends to providers reflect the provider's catalog as of the last s
 | 3 | OpenAI | `/v1/models` `shutdown_date` only. It carries no limits, so limits stay curated | Phase 1 machinery |
 | 4 | OpenCode Go | Gateway `/v1/models` id list (needs `OPENCODE_API_KEY`) | #235 |
 
+Phase 1 shipped in 13.3.x. Phases 2 to 4 follow it on the same machinery (`providers/registries/dynamic.py`).
+
 ## Decisions
 
 Lauri answered the draft's open questions on 2026-11-17:
