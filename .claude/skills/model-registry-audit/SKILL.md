@@ -1,6 +1,6 @@
 ---
 name: model-registry-audit
-description: Sweep conf/*_models.json for deprecated, stale, and missing models against live provider catalogs, then apply the config edits. Use when refreshing PAL's model registry, acting on a model-registry drift PR, adding a newly released model, or removing one a provider withdrew.
+description: Sweep conf/*_models.json for deprecated, stale, and missing models against live provider catalogs, then apply the config edits. Use when refreshing PAL's model registry, acting on the "Model registry drift" issue, adding a newly released model, or removing one a provider withdrew.
 allowed-tools: Read, Edit, Write, Grep, Glob, Bash(just *), Bash(uv run *), Bash(python3 *), Bash(curl *), Bash(jq *), Bash(git *), Bash(gh *), WebFetch, WebSearch, TodoWrite
 ---
 
@@ -32,15 +32,28 @@ just models-audit-offline
 The report ends in a parseable rollup:
 
 ```
-DEPRECATED=19
-STALE=21
+DEPRECATED=12
+STALE=0
+OVERRIDE=6
 ALIAS_COLLISION=0
-ORPHAN_REF=3
+ORPHAN_REF=0
 SCHEMA=0
-MISSING=47
-ACTIONABLE=43
+MISSING=8
+HANDLED=30
+ACTIONABLE=18
 STATUS=DRIFT
 ```
+
+`HANDLED` counts the findings under `NO ACTION NEEDED`, which the other counts
+leave out. The server lays the provider's own catalog over these files at
+startup (ADR-0001), so a stale OpenRouter limit or Gemini context window is only
+the offline fallback. A disabled entry without aliases is handled too: nothing
+routes to it. Do not spend a session refreshing those by hand.
+
+`OVERRIDE` is the opposite case: a hand-written `supports_temperature` that
+contradicts OpenRouter's parameter list. The hand-written value wins at run
+time, so only an edit corrects it. Keep it where the provider's documentation
+supports it, else take the catalog's value.
 
 `MISSING` counts catalog models the config has no entry for at all. An entry
 with `"enabled_by_default": false` counts as configured, so once
@@ -260,11 +273,11 @@ after `just models-generate`.
 
 ## The scheduled workflow
 
-`.github/workflows/model-registry-audit.yml` runs this audit weekly and opens
-`chore/model-registry-drift` with the report committed to
-`docs/model-audit/`. That report PR edits no config — it stages the findings
-so a human or this skill makes the calls. Rerunning updates the same branch
-rather than stacking a new PR each Monday.
+`.github/workflows/model-registry-audit.yml` runs this audit weekly and keeps one
+open issue, `Model registry drift`, with the findings that need a decision. Each
+run rewrites the issue text, so do not take notes in it; comments stay. The run
+that finds nothing actionable closes it, and the next drift opens a new one. The
+full report is in the run's job summary.
 
 One class of finding it fixes itself: `scripts/prune_withdrawn_models.py`
 removes OpenRouter models whose withdrawal is proven (the per-model endpoints
@@ -275,5 +288,6 @@ the required checks are the gate. Its body lists every confirmed deprecation it
 left in place and why; a referenced model there is yours to remove by hand,
 with the tests that name it.
 
-To act on such a PR: check out the branch, read
-`docs/model-audit/latest-audit.txt`, and work through the sections above.
+To act on the issue: run the audit on a fresh branch, since the issue can be up
+to a week old, and work through the sections above. Reference the issue from the
+PR (`Refs #N`) instead of closing it; the next run closes it when it is empty.

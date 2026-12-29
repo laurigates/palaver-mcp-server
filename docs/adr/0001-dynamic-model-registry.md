@@ -59,7 +59,7 @@ The 2026-11-16 refresh (#236, #238) showed how reliable each candidate source is
 
 7. **A withdrawn curated model is disabled, not deleted.** When an authoritative source drops a model that has an overlay entry, the effective entry gets `enabled_by_default: false`, and a call by name fails with an "unavailable" error that names the model. The overlay entry stays until a person removes it.
 
-8. **The weekly audit opens an issue instead of a PR.** With facts coming from catalogs, its remaining output is curation work. That needs no committed report, and an issue avoids the branch-push path that failed in #233.
+8. **The weekly audit opens an issue instead of a PR.** With facts coming from catalogs, its remaining output is curation work. That needs no committed report, and an issue avoids the branch-push path that failed in #233. Drift the catalog corrects at run time is reported as needing no action, and a hand-written temperature setting that contradicts the catalog is flagged.
 
 ## Consequences
 

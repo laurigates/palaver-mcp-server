@@ -265,7 +265,7 @@ just models-audit-strict                           # exit 1 on drift (CI gate)
 
 With `OPENCODE_API_KEY` set, the OpenCode Go gateway's own model list replaces models.dev as the authority for `opencode_go_models.json`; without the key, or when that fetch fails, the audit falls back to models.dev for that file.
 
-The audit reports; it never edits a config. Deciding whether a model is genuinely withdrawn, which alias a successor inherits, and how a new entry scores against its siblings is judgment — `.claude/skills/model-registry-audit/SKILL.md` carries it, and `.github/workflows/model-registry-audit.yml` runs the audit weekly and opens a PR with the report attached.
+The audit reports; it never edits a config. Deciding whether a model is genuinely withdrawn, which alias a successor inherits, and how a new entry scores against its siblings is judgment — `.claude/skills/model-registry-audit/SKILL.md` carries it, and `.github/workflows/model-registry-audit.yml` runs the audit weekly and keeps one issue, `Model registry drift`, listing what needs a decision. Drift that the server corrects itself at startup, by reading the provider's catalog, is reported separately and needs no edit.
 
 One caveat worth knowing before deleting anything: findings marked `[review]` come from models.dev, which is community-maintained and omits live models. Absence there is a prompt to check the provider's own documentation, not proof the model is gone.
 

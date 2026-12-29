@@ -2,7 +2,7 @@ name: Model Registry Audit
 
 # Provider catalogs move on their own schedule; conf/*_models.json does not.
 # This job closes that gap: it diffs the configs against two public, keyless
-# catalogs weekly and opens a PR describing the drift.
+# catalogs weekly and keeps one issue describing the drift.
 #
 # It edits conf/*_models.json for one class of finding only: OpenRouter models
 # whose withdrawal is proven and that nothing else in the repo names
@@ -10,31 +10,32 @@ name: Model Registry Audit
 # checks pass. Everything else is judgment -- deciding that gpt-5.6 deserves
 # the `gpt5` alias, scoring a new model, trusting a models.dev absence -- and a
 # bot that guesses at capability metadata ships wrong context windows
-# silently. The report PR carries those findings; a human (or Claude, via the
-# model-registry-audit skill) makes the edits on the branch.
+# silently. The issue carries those findings; a human (or Claude, via the
+# model-registry-audit skill) makes the edits.
 
 on:
   schedule:
     # Mondays 06:00 UTC. Weekly is the right cadence: catalog churn is on the
-    # order of a few models a week, and a daily run would mostly reopen the
-    # same PR.
+    # order of a few models a week, and a daily run would mostly rewrite the
+    # same issue.
     - cron: "0 6 * * 1"
   workflow_dispatch:
     inputs:
       fail-on-drift:
-        description: "Fail the job when drift is found (instead of opening a PR)"
+        description: "Fail the job when drift is found (instead of updating the issue)"
         type: boolean
         default: false
 
-# A second run while the first is still opening its PR would race on the
-# branch; the newer catalog read is the one worth keeping.
+# A second run while the first is still writing would race on the issue and the
+# prune branch; the newer catalog read is the one worth keeping.
 concurrency:
   group: ${{ github.workflow }}
   cancel-in-progress: true
 
+# The prune PR is pushed and opened with the App token below, not this one.
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
+  issues: write
 
 jobs:
   audit:
@@ -58,7 +59,8 @@ jobs:
         # gating decision is made in the steps below.
         run: |
           set +e
-          python scripts/audit_model_registry.py --cache-dir .cache/model-catalogs --top-n 12 > audit-report.txt
+          python scripts/audit_model_registry.py --cache-dir .cache/model-catalogs --top-n 12 \
+            --issue-body audit-issue.md > audit-report.txt
           status=$?
           python scripts/audit_model_registry.py --cache-dir .cache/model-catalogs --offline --json > audit-report.json
           set -e
@@ -68,12 +70,7 @@ jobs:
             exit 1
           fi
           cat audit-report.txt
-          {
-            echo "actionable=$(grep -oP '(?<=^ACTIONABLE=)\d+' audit-report.txt)"
-            echo "deprecated=$(grep -oP '(?<=^DEPRECATED=)\d+' audit-report.txt)"
-            echo "stale=$(grep -oP '(?<=^STALE=)\d+' audit-report.txt)"
-            echo "missing=$(grep -oP '(?<=^MISSING=)\d+' audit-report.txt)"
-          } >> "$GITHUB_OUTPUT"
+          echo "actionable=$(grep -oP '(?<=^ACTIONABLE=)\d+' audit-report.txt)" >> "$GITHUB_OUTPUT"
 
       - name: Publish report to the job summary
         run: |
@@ -91,87 +88,39 @@ jobs:
           echo "::error::${{ steps.audit.outputs.actionable }} actionable drift finding(s)"
           exit 1
 
-      - name: Stage the report on a branch
-        if: ${{ !inputs.fail-on-drift && (steps.audit.outputs.actionable != '0' || steps.audit.outputs.missing != '0') }}
+      # One standing issue, rewritten each week, instead of a PR that carried the
+      # report (ADR-0001 decision 8): nothing to rebase, and closing it says the
+      # list is empty. Candidate additions are listed in it but do not open it,
+      # because new models appear every week.
+      - name: Update the drift issue
+        if: ${{ !inputs.fail-on-drift }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACTIONABLE: ${{ steps.audit.outputs.actionable }}
+          TITLE: Model registry drift
         run: |
-          mkdir -p docs/model-audit
-          cp audit-report.txt docs/model-audit/latest-audit.txt
-          cp audit-report.json docs/model-audit/latest-audit.json
-
-      # GITHUB_TOKEN cannot open PRs here: "Allow GitHub Actions to create and
-      # approve pull requests" is off (gitops can_approve_pull_request_reviews =
-      # false), and the job failed on exactly that from 2026-09-07 on. The
-      # release-please App credentials gitops already pushes to this repo can.
-      # A PR opened by an App token also triggers CI; one opened by GITHUB_TOKEN
-      # does not.
-      - name: Mint a GitHub App token
-        id: app-token
-        if: ${{ !inputs.fail-on-drift && (steps.audit.outputs.actionable != '0' || steps.audit.outputs.missing != '0') }}
-        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
-        with:
-          # A numeric App ID is accepted as the JWT issuer, as in the
-          # reusable release-please workflow.
-          client-id: ${{ vars.RELEASE_PLEASE_APP_ID }}
-          private-key: ${{ secrets.RELEASE_PLEASE_PRIVATE_KEY }}
-
-      - name: Open or update the drift PR
-        if: ${{ !inputs.fail-on-drift && (steps.audit.outputs.actionable != '0' || steps.audit.outputs.missing != '0') }}
-        uses: peter-evans/create-pull-request@22a9089034f40e5a961c8808d113e2c98fb63676 # v7.0.11
-        with:
-          token: ${{ steps.app-token.outputs.token }}
-          # A fixed branch name means a rerun updates the open PR instead of
-          # stacking a new one every Monday.
-          branch: chore/model-registry-drift
-          base: main
-          # Only the staged copies. The default commits every new or modified
-          # file, which put the scratch audit-report.{txt,json} from the repo
-          # root on main via #147, #163 and #206.
-          add-paths: |
-            docs/model-audit/latest-audit.txt
-            docs/model-audit/latest-audit.json
-          # Conventional commit: release-please parses these, and a bare
-          # subject would land in the changelog as an unclassified entry.
-          commit-message: "chore(models): refresh model registry drift report"
-          title: "chore(models): model registry drift — ${{ steps.audit.outputs.deprecated }} deprecated, ${{ steps.audit.outputs.stale }} stale, ${{ steps.audit.outputs.missing }} candidates"
-          labels: chore
-          delete-branch: true
-          body: |
-            Automated weekly audit of `conf/*_models.json` against
-            [OpenRouter's live catalog](https://openrouter.ai/api/v1/models) and
-            [models.dev](https://models.dev/api.json).
-
-            | Finding | Count |
-            |---|---|
-            | Deprecated | ${{ steps.audit.outputs.deprecated }} |
-            | Stale metadata | ${{ steps.audit.outputs.stale }} |
-            | Candidate additions | ${{ steps.audit.outputs.missing }} |
-
-            **This PR changes no model config.** It carries the report so the
-            drift is reviewable; the edits are a separate, deliberate step.
-
-            To act on it: check out this branch and run the
-            `model-registry-audit` skill, or work from
-            `docs/model-audit/latest-audit.txt` by hand.
-
-            Two things to keep in mind while reviewing:
-
-            - A `[review]` marker means the finding rests on models.dev, which
-              is community-maintained. Absence there is not proof a model was
-              withdrawn — confirm against the provider's own docs before
-              deleting a working entry.
-            - Candidate additions are ranked by release date, not by whether
-              they are worth exposing. Most of the list is noise; the point is
-              that the frontier releases are somewhere in it.
-
-            <sub>Generated by `.github/workflows/model-registry-audit.yml`</sub>
+          # Matched on title and author, so an issue a person opened is never rewritten.
+          number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --app github-actions --limit 100 \
+            --json number,title --jq '[.[] | select(.title == env.TITLE)][0].number // empty')
+          if [ "$ACTIONABLE" = 0 ]; then
+            if [ -n "$number" ]; then
+              gh issue close "$number" --repo "$GITHUB_REPOSITORY" --reason completed \
+                --comment "The audit found nothing left to decide: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            fi
+          elif [ -n "$number" ]; then
+            gh issue edit "$number" --repo "$GITHUB_REPOSITORY" --body-file audit-issue.md
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --label chore --body-file audit-issue.md
+          fi
 
       # Proven withdrawals only: confirmed OpenRouter findings whose endpoints
       # are gone (404 or zero endpoints) or whose expiration_date has passed,
-      # and that no other tracked file names. Runs after the report PR so its
-      # config edit cannot ride along on that branch.
+      # and that no other tracked file names. It reads the
+      # findings itself, "no action needed" ones included: a withdrawn model
+      # nothing routes to is exactly what can go without a person.
       - name: Prune withdrawn models
         id: prune
-        if: ${{ !inputs.fail-on-drift && steps.audit.outputs.deprecated != '0' }}
+        if: ${{ !inputs.fail-on-drift }}
         run: |
           set +e
           python scripts/prune_withdrawn_models.py --audit audit-report.json --report prune-report.md
@@ -182,6 +131,20 @@ jobs:
             3) echo "removed=false" >> "$GITHUB_OUTPUT" ;;
             *) echo "::error::prune could not run (exit $status)"; exit 1 ;;
           esac
+
+      # GITHUB_TOKEN cannot open PRs here: "Allow GitHub Actions to create and
+      # approve pull requests" is off (gitops can_approve_pull_request_reviews =
+      # false). The release-please App credentials gitops already pushes to this
+      # repo can, and a PR opened by an App token also triggers CI.
+      - name: Mint a GitHub App token
+        id: app-token
+        if: ${{ steps.prune.outputs.removed == 'true' }}
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          # A numeric App ID is accepted as the JWT issuer, as in the
+          # reusable release-please workflow.
+          client-id: ${{ vars.RELEASE_PLEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_PLEASE_PRIVATE_KEY }}
 
       - name: Open or update the prune PR
         id: prune-pr

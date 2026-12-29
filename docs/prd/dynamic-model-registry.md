@@ -84,4 +84,4 @@ Lauri answered the draft's open questions on 2026-11-17:
 | Default on or off | **On by default.** `PAL_DYNAMIC_REGISTRY=0` turns it off (requirement 7) |
 | Cache time-to-live | **Refresh in the background on every startup.** The cache is only a fallback until that fetch lands, and for offline starts (requirement 4) |
 | Withdrawn curated models | **Disable them.** They leave auto mode, calls by name fail with a clear "unavailable" error, and the audit reports them (requirement 6) |
-| Weekly audit output | **An issue, not a PR.** Once facts are dynamic, only curation work remains, and that needs no PR |
+| Weekly audit output | **An issue, not a PR.** Once facts are dynamic, only curation work remains, and that needs no PR. Done 2026-12-29: one standing issue, `Model registry drift` |
