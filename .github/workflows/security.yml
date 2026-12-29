@@ -35,15 +35,3 @@ jobs:
       # Pinned rather than inherited: upstream's default spans eight languages,
       # of which only Python exists here.
       file-patterns: '**/*.py'
-
-  # gitleaks only (#213): it scans every commit of every PR deterministically,
-  # bot PRs included, and its canary proved this repo's .gitleaks.toml loads
-  # rules on #292. The Claude scan stopped at 50 files and cost a model run
-  # per human PR. No secret is passed: only the Claude scan used one. Fork PRs
-  # stay skipped: the called workflow requests pull-requests: write and
-  # id-token: write, which a fork PR's token lacks, and a fork run is untested.
-  secrets-scan:
-    if: github.event.pull_request.head.repo.full_name == github.repository
-    uses: laurigates/.github/.github/workflows/reusable-security-secrets.yml@main
-    with:
-      claude-scan: false
