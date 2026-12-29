@@ -1220,7 +1220,7 @@ wheels = [
 
 [[package]]
 name = "palaver-mcp-server"
-version = "13.3.5"
+version = "13.4.0"
 source = { editable = "." }
 dependencies = [
     { name = "google-genai", version = "2.33.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
