@@ -381,7 +381,7 @@ class OpenAICompatibleProvider(ModelProvider):
     ) -> dict[str, Any]:
         """Assemble an OpenAI-compatible request payload (chat or responses).
 
-        ``history_messages`` (Stage D prototype, utils/message_history.py) are earlier
+        ``history_messages`` (utils/message_history.py) are earlier
         user/assistant messages placed between the system prompt and this input.
         """
         if not self.validate_model_name(model_name):

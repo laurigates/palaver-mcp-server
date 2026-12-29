@@ -1246,22 +1246,25 @@ async def reconstruct_thread_context(arguments: dict[str, Any], tool_name: str |
         from utils.message_history import build_history_messages, message_history_enabled
         from utils.token_utils import estimate_tokens
 
+        allocation = model_context.calculate_token_allocation()
         history_messages = (
             build_history_messages(
                 context,
                 tool_name=tool_name or context.tool_name,
-                history_budget=model_context.calculate_token_allocation().history_tokens,
+                # A replayed exchange carries its files, which the rendered
+                # history budgets separately.
+                history_budget=allocation.history_tokens + allocation.file_tokens,
                 estimate_tokens=estimate_tokens,
             )
             if message_history_enabled(model_context.provider)
             else None
         )
         if history_messages is not None:
-            # Stage D prototype: earlier turns go to the provider as the messages
+            # Earlier turns go to the provider as the messages
             # they were sent as, so this prompt carries only the new input.
             enhanced_prompt = f"{original_prompt}\n\n{follow_up_instructions}"
             history_tokens = sum(estimate_tokens(m["content"]) for m in history_messages)
-            remaining_tokens = max(0, model_context.calculate_token_allocation().content_tokens - history_tokens)
+            remaining_tokens = max(0, allocation.content_tokens - history_tokens)
             enhanced_arguments["_history_messages"] = history_messages
         else:
             enhanced_prompt, remaining_tokens = build_enhanced_prompt(

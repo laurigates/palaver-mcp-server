@@ -34,7 +34,7 @@ class OpenAIModelProvider(RegistryBackedProviderMixin, OpenAICompatibleProvider)
 
     REGISTRY_CLASS = OpenAIModelRegistry
     CATALOG_SOURCE = OPENAI_CATALOG
-    #: Accepts ``history_messages`` (Stage D prototype, utils/message_history.py).
+    #: Accepts ``history_messages`` (utils/message_history.py).
     SUPPORTS_MESSAGE_HISTORY = True
     MODEL_CAPABILITIES: ClassVar[dict[str, ModelCapabilities]] = {}
 

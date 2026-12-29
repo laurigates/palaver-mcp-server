@@ -14,8 +14,8 @@ All file references are at `288d446` (release 11.7.0) unless stated otherwise.
 | 0 — Measurement | #193 | code landed; Gemini control calls recorded, the others pending |
 | A — Stable continuation prefix | #194 | code and offline gates done; cassette re-record and M3 pending |
 | B — Append-only files and history | #195 | code and offline gates done; cassette re-record and M3 pending |
-| C — Strict prefix (decide after A/B results) | #196 | deferred |
-| D — Provider-specific explicit caching (decide after traffic data) | #197 | GPT-5.6+ message history prototyped behind `PAL_MESSAGE_HISTORY` (2026-11-28): M3 hit ratio 0.94 on gpt-6-luna, against 0.00 for Stage B |
+| C — Strict prefix (decide after A/B results) | #196 | not built (2026-12-29), see [Traffic](#traffic-and-the-decisions-taken-from-it) |
+| D — Provider-specific explicit caching (decide after traffic data) | #197 | done for OpenAI: message history on by default (2026-12-29), hit ratio 0.88–0.94 on four models; no Anthropic traffic, so no `cache_control` |
 
 Decisions taken (2026-10-09): implement Stages 0, A and B; decide Stage C from the
 Stage A/B measurements; build explicit caching only for the provider families
@@ -202,7 +202,8 @@ As built (2026-11-23):
   only while one request (prompt plus reply) stays below about 20% of the history
   budget. Simulated with `_compaction_start` on equal-sized turns: at 10% per request
   the start moved 5 times in 30 requests, never on two consecutive requests; at 30% it
-  moved on 18 of 29 requests. This matters for small-context models; #262 tracks it.
+  moved on 18 of 29 requests. This matters for small-context models, which carry no traffic,
+  so it stays as it is (#262, see [Traffic](#traffic-and-the-decisions-taken-from-it)).
 - Known limit: the compaction budget is the history budget minus the tokens of every
   embedded file, including the new input's attachments. Once a thread has compacted,
   attaching, editing or evicting a file changes that budget, and `_compaction_start`
@@ -211,7 +212,7 @@ As built (2026-11-23):
   `_compaction_start([5]*30, 85)` is 16. Below the first overflow the turns are
   unaffected. S3 never overflows and S5 attaches no files, so G2 and G7 do not cover it.
 
-### Stage C — Strict prefix (#196, deferred)
+### Stage C — Strict prefix (#196, not built)
 
 Move the constant end-of-prompt guidance (follow-up instructions without the
 remaining-exchanges count, the "continuing / do not repeat" trailer, "Please provide a
@@ -224,7 +225,7 @@ Decide after Stage A/B: if `just cache-report` shows most threads are 1–2 turn
 Stage C's turn-1 → 2 reuse and cross-thread system-prompt hits are where the remaining
 value is; if threads run long, A/B already captures most of it.
 
-### Stage D — Provider-specific explicit caching (#197, deferred)
+### Stage D — Provider-specific explicit caching (#197)
 
 - **GPT-5.6+**: pass history as separate messages (one per turn segment) and place an
   explicit cache breakpoint on the last stable segment. Without Stage C the breakpoint
@@ -238,20 +239,22 @@ value is; if threads run long, A/B already captures most of it.
 Build only for the families that carry real traffic in `just cache-report`, unless the
 Stage 0 GPT-5.6+ control call confirms a current cost bug.
 
-**Prototype (2026-11-28), pulled forward by the probes in [Results](#results).** GPT-5.6+
+**Message history (prototype 2026-11-28, default since 2026-12-29), pulled forward by the probes in [Results](#results).** GPT-5.6+
 reuses only the whole previous request, cut at a message boundary, so no layout of one
-growing user message can hit, whatever Stages A–C do to its bytes. With
-`PAL_MESSAGE_HISTORY=true`, for providers that set `SUPPORTS_MESSAGE_HISTORY` (the OpenAI
-provider), `utils/message_history.py` sends a simple-tool continuation as the system
+growing user message can hit, whatever Stages A–C do to its bytes. For providers that set
+`SUPPORTS_MESSAGE_HISTORY` (the OpenAI provider), unless `PAL_MESSAGE_HISTORY=false`,
+`utils/message_history.py` sends a simple-tool continuation as the system
 prompt, then each earlier turn's user message exactly as it was sent (stored as
 `sent_prompt` on the reply's `model_metadata`) and the reply, then the new input. Request
 j+1 is request j plus two messages (`tests/test_message_history_e2e.py`). Earlier turns'
-files stay in the message that attached them, so they are read from disk once, when sent.
-Falls back to the rendered history for a reply stored without `sent_prompt`, a cross-tool
-thread or a chained thread. When the replayed exchanges outgrow the history budget,
+files stay in the message that attached them, in the version that was sent. A file that
+changed since is sent again with the new input, whether or not it was attached again, so
+the model sees the current version as it does with the rendered history. The sent prompt
+stays in memory; transcripts leave it out, because it holds the attached files. Falls back to the rendered history for a reply stored without `sent_prompt`, a cross-tool
+thread or a chained thread. When the replayed exchanges outgrow the history and file budgets together,
 `_compaction_start` drops the oldest whole exchanges down to 60% of it in one step, the
 same rule as the rendered history, so requests keep appending between compactions (#283).
-Not yet handled: workflow tools, and an explicit breakpoint.
+Not handled: workflow tools and consensus, and an explicit breakpoint.
 
 Not planned: Gemini explicit `CachedContent` (implicit caching is already on for every
 listed Gemini model, and explicit caching adds per-hour storage cost and a lifecycle per
@@ -435,6 +438,22 @@ Earlier runs the same day on gpt-6-luna and gemini-3.8-flash (baseline, Stage A,
 read 0 on all 144 calls; the first of them sent no fixtures, because PAL refuses files
 under macOS's `/var` temp directories (fixed in the harness).
 
+Message history on and off (2026-12-29), one run per cell, T-A, through
+`just cache-experiment` with `PAL_MESSAGE_HISTORY` set to `true` or `false`:
+
+| Model | History | Hit ratio 3–6 (median, range) | Σ input / cached / written | Effective cost vs uncached |
+|---|---|---|---|---|
+| gpt-6.1-sol | messages | 0.94 (0.58–0.96) | 69,066 / 58,949 / 10,105 | 0.27 |
+| gpt-6-luna | messages | 0.94 (0.55–0.96) | 63,489 / 53,471 / 10,006 | 0.28 |
+| gpt-5.3-codex | messages | 0.93 (0.57–0.96) | 70,499 / 59,520 / 0 | 0.24 |
+| gpt-5.3-codex | rendered | 0.00 (0.00–0.00) | 51,399 / 0 / 0 | 1.00 |
+| gpt-5.5 | messages | 0.88 (0.53–0.95) | 69,418 / 56,320 / 0 | 0.27 |
+| gpt-5.5 | rendered | 0.63 (0.43–0.83) | 50,790 / 31,744 / 0 | 0.44 |
+
+Messages send more input tokens and cost less: in uncached-token equivalents, about
+16,900 against 51,400 on gpt-5.3-codex and 18,700 against 22,300 on gpt-5.5. T-B
+(consensus) read 0 on every model except gpt-5.5, where both arms hit.
+
 Control calls. Each sends a ~8.2k-token prompt that starts with a fresh nonce
 (guaranteed miss), then the identical request a few seconds later. Gemini was
 called through the `google-genai` SDK, and the response was passed to PAL's
@@ -509,6 +528,33 @@ read 0 cached tokens on all 144 calls, on every arm, and these probes locate why
   is the Stage 0 cost bug the GPT-5.6+ control call was meant to detect.
 - gemini-3.8-flash hit only on exact repeats; one write in the boundary case reported
   16,683 cached on a fresh nonce. Too few samples to say what it reuses.
+
+## Traffic and the decisions taken from it
+
+`just cache-report` over the transcripts of one developer machine, 2026-11-30 to
+2026-12-29 (30-day retention): 141 threads with recorded usage.
+
+| Provider calls in the thread | Threads |
+|---|---|
+| 1 | 127 |
+| 2 | 13 |
+| 4–5 | 1 |
+
+By model: gpt-5.3-codex 117 calls, gpt-6.1-sol 24, gemini-4-argon 14, and one each of
+gemini-3.8-flash, gpt-6-luna and gpt-6.2-sol. gpt-6.1-sol took 2.82M input tokens, wrote
+almost all of them to the cache at 1.25× and read none, over 11 follow-up calls.
+
+- **#262, 60% hysteresis: keep it.** No small-context model carried traffic.
+- **#196, Stage C: not built.** Its remaining gain is turn 1 → 2 reuse. On OpenAI, which
+  carried 143 of the 158 calls, message history already gives that, and GPT-5.6+ could not
+  read a longer prefix inside one message. The other calls are Gemini, where the
+  probe above read 0 even for an unchanged request with a message appended.
+- **#197, Stage D: message history on by default for OpenAI.** GPT-5.6+ paid the write
+  premium without reads. Nothing went to `anthropic/*`, so `cache_control` breakpoints
+  are not built.
+
+The first call of a thread still pays the write premium on GPT-5.6+, and 90% of threads
+stop there. Message history does not change that.
 
 ## Unverified provider facts
 

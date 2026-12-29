@@ -118,7 +118,7 @@ Each line is one UTF-8 JSON object. The `type` field selects the shape:
 | `type` | Written by | Fields |
 |---|---|---|
 | `thread` | `create_thread()`, once, first line | `thread_id`, `parent_thread_id` (or `null`), `tool_name`, `created_at` |
-| `turn` | `add_turn()`, after the turn is saved | `thread_id`, plus every `ConversationTurn` field: `role` (`user` or `assistant`), `content`, `timestamp`, `files`, `images`, `tool_name`, `model_provider`, `model_name`, `model_metadata` |
+| `turn` | `add_turn()`, after the turn is saved | `thread_id`, plus every `ConversationTurn` field: `role` (`user` or `assistant`), `content`, `timestamp`, `files`, `images`, `tool_name`, `model_provider`, `model_name`, `model_metadata` (without `sent_prompt`, the full text sent with the attached files) |
 
 A new thread's header and first user turn are written before the model is
 called, so a slow first request is visible while it runs and a failed one still

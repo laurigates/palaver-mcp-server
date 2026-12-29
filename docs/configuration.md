@@ -284,6 +284,10 @@ CONVERSATION_TIMEOUT_HOURS=5
 
 # Maximum conversation turns (each exchange = 2 turns)
 MAX_CONVERSATION_TURNS=20
+
+# OpenAI models get a thread's earlier turns as separate messages, which is what
+# their prompt cache can reuse. Set to false to send the history inside one prompt.
+PAL_MESSAGE_HISTORY=true
 ```
 
 **Logging Configuration:**

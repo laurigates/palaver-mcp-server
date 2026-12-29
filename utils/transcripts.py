@@ -13,7 +13,9 @@ Record format (one JSON object per line, UTF-8):
 * ``{"type": "turn", "thread_id", ...}`` -- one per ``add_turn()``, carrying every
   ``ConversationTurn`` field (``role``, ``content``, ``timestamp``, ``files``,
   ``images``, ``tool_name``, ``model_provider``, ``model_name``,
-  ``model_metadata``). Written only after the turn was saved to storage.
+  ``model_metadata``), except ``model_metadata["sent_prompt"]``: it holds the full
+  text of every attached file, which a transcript names but does not copy.
+  Written only after the turn was saved to storage.
 
 A file may start with a turn record when the server started mid-thread.
 
@@ -94,11 +96,13 @@ def record_thread_created(thread_id: str, parent_thread_id: str | None, tool_nam
 
 
 def record_turn(thread_id: str, turn: BaseModel) -> None:
-    """Write a turn record carrying every field of a ``ConversationTurn``; never raises."""
+    """Write a turn record carrying the fields of a ``ConversationTurn``; never raises."""
     if not transcripts_enabled():
         return
     try:
         turn_fields = turn.model_dump(mode="json")
+        if turn_fields.get("model_metadata"):
+            turn_fields["model_metadata"].pop("sent_prompt", None)
     except Exception as exc:
         logger.warning(f"[TRANSCRIPT] Could not serialize turn for thread {thread_id}: {type(exc).__name__}: {exc}")
         return
