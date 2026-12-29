@@ -271,6 +271,10 @@ Every server start fetches the model list of each configured provider below on a
 - Setting a provider's `*_MODELS_CONFIG_PATH` pins that file as-is and turns its refresh off. `GEMINI_BASE_URL` turns the Gemini refresh off, because a custom endpoint has its own models.
 - `listmodels` shows the source of each provider's entries (live, cache with its age, bundled, or pinned).
 
+**Outbound proxy:**
+
+Requests to providers honour `HTTPS_PROXY`, `HTTP_PROXY`, `ALL_PROXY` (`socks5://` included) and `NO_PROXY`. A `CUSTOM_API_URL` on this machine or its network never goes through the proxy: `localhost`, a private IP address, a host name without a dot, or one ending in `.local` or `.internal`.
+
 **Conversation Settings:**
 ```env
 # How long AI-to-AI conversation threads persist in memory (hours)

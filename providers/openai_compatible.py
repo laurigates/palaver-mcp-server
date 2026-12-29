@@ -97,6 +97,9 @@ def add_request_header(request: dict[str, Any], name: str, value: str) -> dict[s
     return request
 
 
+_PROXY_ENV_VARS = ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy")
+
+
 class OpenAICompatibleProvider(ModelProvider):
     """Shared implementation for OpenAI API lookalikes."""
 
@@ -242,6 +245,17 @@ class OpenAICompatibleProvider(ModelProvider):
         except Exception:
             return False
 
+    def _skips_proxy(self) -> bool:
+        """Whether requests ignore the proxy environment variables, whatever NO_PROXY says.
+
+        A server on this machine or its network is not reachable through an
+        outbound proxy, and NO_PROXY often does not list it.
+        """
+        if self._is_localhost_url():
+            return True
+        hostname = urlparse(self.base_url or "").hostname or ""
+        return bool(hostname) and ("." not in hostname or hostname.endswith((".local", ".internal")))
+
     def _validate_base_url(self) -> None:
         """Validate base URL for security (SSRF protection)."""
         if not self.base_url:
@@ -266,15 +280,17 @@ class OpenAICompatibleProvider(ModelProvider):
         if self._client is None:
             import httpx
 
-            proxy_env_vars = ["HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy"]
-            with suppress_env_vars(*proxy_env_vars):
+            test_transport = getattr(self, "_test_transport", None)
+            # httpx reads the proxy variables when the client is built, and a
+            # proxy from them would also take over from an injected transport.
+            hidden = _PROXY_ENV_VARS if self._skips_proxy() or test_transport is not None else ()
+            with suppress_env_vars(*hidden):
                 try:
                     timeout_config = (
                         self.timeout_config
                         if hasattr(self, "timeout_config") and self.timeout_config
                         else httpx.Timeout(30.0)
                     )
-                    test_transport = getattr(self, "_test_transport", None)
                     if test_transport is not None:
                         http_client = httpx.AsyncClient(
                             transport=test_transport,
