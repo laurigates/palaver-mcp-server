@@ -17,12 +17,14 @@ from typing import Any
 import pytest
 
 from providers.registries import base as base_module
+from providers.registries import dynamic as dynamic_module
 from providers.registries import openrouter as openrouter_module
 from providers.registries.base import CAPABILITY_FIELD_NAMES, CapabilityModelRegistry
-from providers.registries.openrouter import OpenRouterModelRegistry
+from providers.registries.dynamic import CatalogState
+from providers.registries.openrouter import OPENROUTER_CATALOG, OpenRouterModelRegistry
 from providers.shared import ModelCapabilities, ProviderType
 
-REGISTRY_SOURCES = {base_module.__file__, openrouter_module.__file__}
+REGISTRY_SOURCES = {base_module.__file__, dynamic_module.__file__, openrouter_module.__file__}
 
 # The reload moves the shared alias to another model, drops one entry and adds one.
 OLD = [
@@ -161,7 +163,8 @@ def test_withdrawn_names_and_source_swap_with_the_maps(monkeypatch):
 
     def set_catalog(context: int, fetched_at: float) -> None:
         payload = {"data": [{"id": "vendor/kept", "context_length": context}]}
-        monkeypatch.setattr(openrouter_module, "_current_catalog", lambda: (payload, fetched_at, "live"))
+        state = CatalogState(payload, fetched_at, "live")
+        monkeypatch.setattr(OPENROUTER_CATALOG, "current", lambda: state)
 
     def view() -> tuple:
         kept = registry.resolve("vendor/kept")
@@ -193,7 +196,8 @@ def test_provider_lookup_survives_a_refresh_that_withdraws_the_model(monkeypatch
 
     def set_catalog(*names: str) -> None:
         payload = {"data": [{"id": name, "context_length": 1_000} for name in names]}
-        monkeypatch.setattr(openrouter_module, "_current_catalog", lambda: (payload, 1.0, "live"))
+        state = CatalogState(payload, 1.0, "live")
+        monkeypatch.setattr(OPENROUTER_CATALOG, "current", lambda: state)
 
     line = 0
     while True:

@@ -11,6 +11,7 @@ if TYPE_CHECKING:
 
 from utils.env import get_env
 
+from .registries.dynamic import CatalogSource
 from .shared import ModelCapabilities, ModelResponse, ProviderType
 
 logger = logging.getLogger(__name__)
@@ -31,6 +32,9 @@ class ModelProvider(ABC):
     API_KEY_PLACEHOLDER: ClassVar[str | None] = None
     REQUIRED_ENV: ClassVar[tuple[str, ...]] = ()
     OPTIONAL_ENV: ClassVar[tuple[str, ...]] = ()
+
+    #: The provider's own model catalog, refreshed at server start (ADR-0001).
+    CATALOG_SOURCE: ClassVar[CatalogSource | None] = None
 
     MODEL_CAPABILITIES: dict[str, Any] = {}
     MAX_RETRIES: ClassVar[int] = 4

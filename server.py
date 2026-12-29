@@ -1693,15 +1693,15 @@ server = Server(
 def start_catalog_refreshes() -> list[str]:
     """Start a background catalog refresh for each configured provider that has one.
 
-    Returns the names of the providers whose refresh started. Only OpenRouter
-    has a catalog source so far (ADR-0001 phase 1).
+    Returns the names of the providers whose refresh started.
     """
-    from providers.openrouter import OpenRouterProvider
-    from providers.registries.openrouter import start_openrouter_catalog_refresh
+    from providers.registry import REGISTERED_PROVIDER_CLASSES
 
     started = []
-    if OpenRouterProvider.is_configured() and start_openrouter_catalog_refresh() is not None:
-        started.append("openrouter")
+    for provider_cls in REGISTERED_PROVIDER_CLASSES:
+        source = provider_cls.CATALOG_SOURCE
+        if source is not None and provider_cls.is_configured() and source.start_refresh() is not None:
+            started.append(provider_cls.provider_type().value)
     return started
 
 
@@ -1728,8 +1728,8 @@ async def main():
 
     prune_transcripts()
 
-    # Refresh OpenRouter model facts from its catalog in the background (#240).
-    # The registry already loaded from the cache or the bundled file, so
+    # Refresh model facts from the providers' catalogs in the background (#240).
+    # Each registry already loaded from the cache or the bundled file, so
     # nothing waits on this; PAL_DYNAMIC_REGISTRY=0 turns it off.
     start_catalog_refreshes()
 

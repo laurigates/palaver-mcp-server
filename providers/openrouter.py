@@ -7,7 +7,7 @@ from utils.env import get_env
 from utils.session_context import get_session_id
 
 from .openai_compatible import OpenAICompatibleProvider, add_request_header
-from .registries.openrouter import OpenRouterModelRegistry
+from .registries.openrouter import OPENROUTER_CATALOG, OpenRouterModelRegistry
 from .shared import (
     ModelCapabilities,
     ProviderType,
@@ -42,6 +42,8 @@ class OpenRouterProvider(OpenAICompatibleProvider):
     API_KEY_ENV = "OPENROUTER_API_KEY"
     API_KEY_PLACEHOLDER = "your_openrouter_api_key_here"
     OPTIONAL_ENV = ("OPENROUTER_REFERER", "OPENROUTER_TITLE", "OPENROUTER_MODELS_CONFIG_PATH")
+
+    CATALOG_SOURCE = OPENROUTER_CATALOG
 
     # The catalog lists max_tokens for models that reject temperature (#250).
     SEND_OUTPUT_LIMIT_WITHOUT_TEMPERATURE = True
@@ -96,13 +98,11 @@ class OpenRouterProvider(OpenAICompatibleProvider):
         """Fetch OpenRouter capabilities from the registry or build a generic fallback."""
 
         if isinstance(self._registry, OpenRouterModelRegistry):
-            capabilities, withdrawn = self._registry.lookup(canonical_name)
+            capabilities, unavailable = self._registry.lookup(canonical_name)
         else:
-            capabilities, withdrawn = self._registry.get_capabilities(canonical_name), False
-        if withdrawn:
-            raise ValueError(
-                f"Model '{requested_name or canonical_name}' is unavailable: the OpenRouter catalog no longer lists it."
-            )
+            capabilities, unavailable = self._registry.get_capabilities(canonical_name), None
+        if unavailable:
+            raise ValueError(f"Model '{requested_name or canonical_name}' is unavailable: {unavailable}.")
 
         if capabilities:
             return capabilities

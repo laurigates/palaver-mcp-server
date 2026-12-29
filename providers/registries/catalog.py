@@ -3,7 +3,7 @@
 ADR-0001 splits each registry entry into catalog facts (limits, modalities,
 tool calling, reasoning) and curated judgment (aliases, ``intelligence_score``,
 ``enabled_by_default``, ...). This module holds the provider-independent
-pieces of phase 1, the OpenRouter catalog:
+pieces and the OpenRouter record mapping (``dynamic.py`` applies them):
 
 * ``validate_openrouter_catalog`` / ``openrouter_index`` -- turn the
   ``GET /api/v1/models`` payload into id -> facts, dropping malformed records.
@@ -97,7 +97,7 @@ def dynamic_registry_enabled() -> bool:
 # ----------------------------------------------------------------------
 # Catalog normalisation
 # ----------------------------------------------------------------------
-def _bounded_limit(value: Any, ceiling: int = MAX_TOKEN_LIMIT) -> int | None:
+def bounded_limit(value: Any, ceiling: int = MAX_TOKEN_LIMIT) -> int | None:
     if isinstance(value, bool) or not isinstance(value, int):
         return None
     return value if 0 < value <= ceiling else None
@@ -183,11 +183,11 @@ def fact_fields(facts: dict[str, Any], curated_context: Any = None) -> dict[str,
     params = set(facts.get("supported_parameters") or [])
     inputs = [m.lower() for m in facts.get("input_modalities") or []]
     out: dict[str, Any] = {}
-    context = _bounded_limit(facts.get("context_window"))
+    context = bounded_limit(facts.get("context_window"))
     if context is not None:
         out["context_window"] = context
-    window = context or _bounded_limit(curated_context)
-    output = _bounded_limit(facts.get("max_output_tokens"), window or MAX_TOKEN_LIMIT)
+    window = context or bounded_limit(curated_context)
+    output = bounded_limit(facts.get("max_output_tokens"), window or MAX_TOKEN_LIMIT)
     if output is not None:
         out["max_output_tokens"] = output
     if inputs:
@@ -223,7 +223,7 @@ def entry_from_facts(facts: dict[str, Any]) -> dict[str, Any]:
     return entry
 
 
-def _is_new_model_candidate(facts: dict[str, Any]) -> bool:
+def is_new_model_candidate(facts: dict[str, Any]) -> bool:
     model_id = (facts.get("id") or "").lower()
     if model_id.startswith("~") or ":" in model_id:
         return False
@@ -238,6 +238,19 @@ def _is_new_model_candidate(facts: dict[str, Any]) -> bool:
 # ----------------------------------------------------------------------
 # Merge
 # ----------------------------------------------------------------------
+def claimed_names(entries: list[Any]) -> set[str]:
+    """Lowercased names and aliases the bundled entries already answer to."""
+    claimed: set[str] = set()
+    for entry in entries:
+        if not isinstance(entry, dict) or not isinstance(entry.get("model_name"), str):
+            continue
+        claimed.add(entry["model_name"].lower())
+        aliases = entry.get("aliases")
+        if isinstance(aliases, list):
+            claimed.update(alias.lower() for alias in aliases if isinstance(alias, str))
+    return claimed
+
+
 def merge_openrouter_catalog(
     curated: list[Any], records: list[dict[str, Any]]
 ) -> tuple[list[Any], dict[str, list[str]]]:
@@ -255,7 +268,7 @@ def merge_openrouter_catalog(
     effective: list[Any] = []
     withdrawn: list[str] = []
     absent: list[str] = []
-    claimed: set[str] = set()
+    claimed = claimed_names(curated)
 
     for raw in curated:
         if not isinstance(raw, dict) or not isinstance(raw.get("model_name"), str):
@@ -263,10 +276,6 @@ def merge_openrouter_catalog(
             continue
         entry = dict(raw)
         name = entry["model_name"]
-        claimed.add(name.lower())
-        aliases = entry.get("aliases")
-        if isinstance(aliases, list):
-            claimed.update(a.lower() for a in aliases if isinstance(a, str))
         provider = entry.get("provider")
         if isinstance(provider, str) and provider.lower() != "openrouter":
             effective.append(entry)
@@ -294,7 +303,7 @@ def merge_openrouter_catalog(
         slug = record.get("canonical_slug")
         if isinstance(slug, str):
             keys.add(slug.lower())
-        if model_id in seen or keys & claimed or not _is_new_model_candidate(facts):
+        if model_id in seen or keys & claimed or not is_new_model_candidate(facts):
             continue
         seen.add(model_id)
         claimed.add(model_id.lower())
@@ -311,11 +320,17 @@ def cache_path(filename: str) -> Path:
     return get_state_dir() / CACHE_SUBDIR / filename
 
 
-def write_cache(filename: str, payload: Any, fetched_at: float) -> Path:
-    """Write ``payload`` atomically (temp file plus rename) and return the path."""
+def write_cache(filename: str, payload: Any, fetched_at: float, memory: dict[str, Any] | None = None) -> Path:
+    """Write ``payload`` atomically (temp file plus rename) and return the path.
+
+    ``memory`` holds what earlier catalogs stated and this one may not
+    (``CatalogSource.remember`` in dynamic.py).
+    """
     path = cache_path(filename)
     path.parent.mkdir(parents=True, exist_ok=True)
     document = {"fetched_at": fetched_at, "payload": payload}
+    if memory:
+        document["memory"] = memory
     fd, tmp_name = tempfile.mkstemp(prefix=f".{filename}.", dir=path.parent)
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as handle:
@@ -327,8 +342,8 @@ def write_cache(filename: str, payload: Any, fetched_at: float) -> Path:
     return path
 
 
-def read_cache(filename: str) -> tuple[Any, float] | None:
-    """Return ``(payload, fetched_at)``, or ``None`` when absent or unreadable."""
+def read_cache_document(filename: str) -> dict[str, Any] | None:
+    """Return the cache document, or ``None`` when absent, unreadable or undated."""
     path = cache_path(filename)
     try:
         with open(path, encoding="utf-8") as handle:
@@ -342,13 +357,32 @@ def read_cache(filename: str) -> tuple[Any, float] | None:
     if isinstance(fetched_at, bool) or not isinstance(fetched_at, (int, float)):
         logger.warning("Ignoring registry cache %s: no fetched_at timestamp", path)
         return None
-    return document.get("payload"), float(fetched_at)
+    return document
 
 
-def fetch_json(url: str, timeout: float = FETCH_TIMEOUT_SECONDS) -> Any:
-    """GET ``url`` and decode the JSON body. Raises on any network or decode error."""
-    request = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "palaver-mcp-server"})
-    with urllib.request.urlopen(request, timeout=timeout) as response:  # noqa: S310 - fixed https URL
+def read_cache(filename: str) -> tuple[Any, float] | None:
+    """Return ``(payload, fetched_at)``, or ``None`` when absent or unreadable."""
+    document = read_cache_document(filename)
+    return None if document is None else (document.get("payload"), float(document["fetched_at"]))
+
+
+class _RefuseRedirects(urllib.request.HTTPRedirectHandler):
+    """urllib repeats the request headers, the API key included, at a redirect target."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def fetch_json(url: str, timeout: float = FETCH_TIMEOUT_SECONDS, headers: dict[str, str] | None = None) -> Any:
+    """GET ``url`` and decode the JSON body. Raises on any network or decode error.
+
+    A request with ``headers`` carries a key, so it does not follow redirects.
+    """
+    request = urllib.request.Request(
+        url, headers={"Accept": "application/json", "User-Agent": "palaver-mcp-server", **(headers or {})}
+    )
+    opener = urllib.request.build_opener(_RefuseRedirects) if headers else urllib.request.build_opener()
+    with opener.open(request, timeout=timeout) as response:
         return json.loads(response.read().decode("utf-8"))
 
 
