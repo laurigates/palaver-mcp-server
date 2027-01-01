@@ -1246,22 +1246,25 @@ async def reconstruct_thread_context(arguments: dict[str, Any], tool_name: str |
         from utils.message_history import build_history_messages, message_history_enabled
         from utils.token_utils import estimate_tokens
 
+        allocation = model_context.calculate_token_allocation()
         history_messages = (
             build_history_messages(
                 context,
                 tool_name=tool_name or context.tool_name,
-                history_budget=model_context.calculate_token_allocation().history_tokens,
+                # A replayed exchange carries its files, which the rendered
+                # history budgets separately.
+                history_budget=allocation.history_tokens + allocation.file_tokens,
                 estimate_tokens=estimate_tokens,
             )
             if message_history_enabled(model_context.provider)
             else None
         )
         if history_messages is not None:
-            # Stage D prototype: earlier turns go to the provider as the messages
+            # Earlier turns go to the provider as the messages
             # they were sent as, so this prompt carries only the new input.
             enhanced_prompt = f"{original_prompt}\n\n{follow_up_instructions}"
             history_tokens = sum(estimate_tokens(m["content"]) for m in history_messages)
-            remaining_tokens = max(0, model_context.calculate_token_allocation().content_tokens - history_tokens)
+            remaining_tokens = max(0, allocation.content_tokens - history_tokens)
             enhanced_arguments["_history_messages"] = history_messages
         else:
             enhanced_prompt, remaining_tokens = build_enhanced_prompt(
@@ -1693,15 +1696,15 @@ server = Server(
 def start_catalog_refreshes() -> list[str]:
     """Start a background catalog refresh for each configured provider that has one.
 
-    Returns the names of the providers whose refresh started. Only OpenRouter
-    has a catalog source so far (ADR-0001 phase 1).
+    Returns the names of the providers whose refresh started.
     """
-    from providers.openrouter import OpenRouterProvider
-    from providers.registries.openrouter import start_openrouter_catalog_refresh
+    from providers.registry import REGISTERED_PROVIDER_CLASSES
 
     started = []
-    if OpenRouterProvider.is_configured() and start_openrouter_catalog_refresh() is not None:
-        started.append("openrouter")
+    for provider_cls in REGISTERED_PROVIDER_CLASSES:
+        source = provider_cls.CATALOG_SOURCE
+        if source is not None and provider_cls.is_configured() and source.start_refresh() is not None:
+            started.append(provider_cls.provider_type().value)
     return started
 
 
@@ -1728,8 +1731,8 @@ async def main():
 
     prune_transcripts()
 
-    # Refresh OpenRouter model facts from its catalog in the background (#240).
-    # The registry already loaded from the cache or the bundled file, so
+    # Refresh model facts from the providers' catalogs in the background (#240).
+    # Each registry already loaded from the cache or the bundled file, so
     # nothing waits on this; PAL_DYNAMIC_REGISTRY=0 turns it off.
     start_catalog_refreshes()
 

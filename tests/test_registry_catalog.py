@@ -22,13 +22,8 @@ from pathlib import Path
 import pytest
 
 from providers.registries import catalog
-from providers.registries import openrouter as openrouter_registry_module
 from providers.registries.base import CapabilityModelRegistry
-from providers.registries.openrouter import (
-    OpenRouterModelRegistry,
-    refresh_openrouter_catalog,
-    start_openrouter_catalog_refresh,
-)
+from providers.registries.openrouter import OPENROUTER_CATALOG, OpenRouterModelRegistry
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 BUNDLED = json.loads((REPO_ROOT / "conf" / "openrouter_models.json").read_text())["models"]
@@ -68,9 +63,9 @@ def _curated(name: str, **fields) -> dict:
 def dynamic_on(monkeypatch):
     monkeypatch.setenv("PAL_DYNAMIC_REGISTRY", "1")
     monkeypatch.delenv("OPENROUTER_MODELS_CONFIG_PATH", raising=False)
-    openrouter_registry_module._reset_catalog_state()
+    OPENROUTER_CATALOG.reset()
     yield
-    openrouter_registry_module._reset_catalog_state()
+    OPENROUTER_CATALOG.reset()
 
 
 def _bundled_catalog(drop: str | None = None, output: int = 4_321) -> dict:
@@ -275,7 +270,7 @@ class TestSwitch:
 
     def test_suite_runs_with_the_dynamic_registry_off(self):
         assert catalog.dynamic_registry_enabled() is False
-        assert start_openrouter_catalog_refresh() is None
+        assert OPENROUTER_CATALOG.start_refresh() is None
 
 
 class TestCache:
@@ -342,7 +337,7 @@ class TestRegistry:
         registry = OpenRouterModelRegistry()
         monkeypatch.setattr(catalog, "fetch_json", lambda url, timeout=None: _bundled_catalog(output=1_111))
 
-        assert refresh_openrouter_catalog() is True
+        assert OPENROUTER_CATALOG.refresh() is True
 
         name = next(m["model_name"] for m in BUNDLED if not m.get("provider"))
         assert registry.get_model_config(name).max_output_tokens == 1_111
@@ -359,7 +354,7 @@ class TestRegistry:
             raise OSError("network down")
 
         monkeypatch.setattr(catalog, "fetch_json", boom)
-        assert refresh_openrouter_catalog() is False
+        assert OPENROUTER_CATALOG.refresh() is False
 
         name = next(m["model_name"] for m in BUNDLED if not m.get("provider"))
         assert registry.get_model_config(name).max_output_tokens == 2_222
@@ -369,7 +364,7 @@ class TestRegistry:
     def test_invalid_fetched_payload_is_not_cached(self, dynamic_on, monkeypatch):
         catalog.write_cache("openrouter_models.json", _bundled_catalog(output=2_222), 1000.0)
         monkeypatch.setattr(catalog, "fetch_json", lambda url, timeout=None: {"error": "rate limited"})
-        assert refresh_openrouter_catalog() is False
+        assert OPENROUTER_CATALOG.refresh() is False
         assert catalog.read_cache("openrouter_models.json")[1] == 1000.0
 
     def test_unwritable_cache_still_applies_the_fetch(self, dynamic_on, monkeypatch):
@@ -380,14 +375,14 @@ class TestRegistry:
             raise PermissionError("read-only home")
 
         monkeypatch.setattr(catalog, "write_cache", no_write)
-        assert refresh_openrouter_catalog() is True
+        assert OPENROUTER_CATALOG.refresh() is True
         name = next(m["model_name"] for m in BUNDLED if not m.get("provider"))
         assert registry.get_model_config(name).max_output_tokens == 3_333
 
     def test_background_refresh_runs_on_a_daemon_thread(self, dynamic_on, monkeypatch):
         calls = []
-        monkeypatch.setattr(openrouter_registry_module, "refresh_openrouter_catalog", lambda: calls.append(1))
-        thread = start_openrouter_catalog_refresh()
+        monkeypatch.setattr(OPENROUTER_CATALOG, "refresh", lambda: calls.append(1))
+        thread = OPENROUTER_CATALOG.start_refresh()
         assert thread is not None and thread.daemon
         thread.join(timeout=5)
         assert calls == [1]
@@ -411,7 +406,7 @@ class TestRegistry:
 
         # A later refresh that lists the model again makes it callable again.
         monkeypatch.setattr(catalog, "fetch_json", lambda url, timeout=None: _bundled_catalog())
-        assert refresh_openrouter_catalog() is True
+        assert OPENROUTER_CATALOG.refresh() is True
         assert provider.validate_model_name(withdrawn["model_name"]) is True
 
     def test_refresh_replaces_what_a_live_provider_cached(self, dynamic_on, monkeypatch):
@@ -429,7 +424,7 @@ class TestRegistry:
         assert name not in dict(provider.get_capabilities_by_rank())
 
         monkeypatch.setattr(catalog, "fetch_json", lambda url, timeout=None: _bundled_catalog(output=5_555))
-        assert refresh_openrouter_catalog() is True
+        assert OPENROUTER_CATALOG.refresh() is True
 
         assert provider._resolve_model_name(alias) == name
         assert provider.get_capabilities(alias).max_output_tokens == 5_555
@@ -465,7 +460,7 @@ class TestRegistry:
     def _refresh(monkeypatch, *names: str) -> None:
         payload = {"data": [_record(name) for name in names]}
         monkeypatch.setattr(catalog, "fetch_json", lambda url, timeout=None: payload)
-        assert refresh_openrouter_catalog() is True
+        assert OPENROUTER_CATALOG.refresh() is True
 
     def test_an_allowed_alias_follows_the_catalog(self, openrouter_policy, monkeypatch):
         """The canonical name is allowed exactly while the listed alias resolves to it."""
@@ -530,7 +525,7 @@ class TestRegistry:
 
     def test_pinned_env_var_turns_the_refresh_off(self, dynamic_on, monkeypatch, tmp_path):
         monkeypatch.setenv("OPENROUTER_MODELS_CONFIG_PATH", str(tmp_path / "x.json"))
-        assert start_openrouter_catalog_refresh() is None
+        assert OPENROUTER_CATALOG.start_refresh() is None
 
 
 def _load_script(name: str):

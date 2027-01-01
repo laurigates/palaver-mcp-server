@@ -26,6 +26,11 @@ opencode_go_models.json: on 2026-11-16 models.dev listed ``mimo-v2.5`` and
 ``mimo-v2.5-pro`` as live while the gateway answered 410 for both (#235).
 Without the key -- the scheduled CI run -- the audit falls back to models.dev.
 
+The configs are only half of what users run: the server lays the provider's own
+catalog over them at startup (ADR-0001). A finding that this already corrects,
+or that touches an entry nothing routes to, carries ``handled`` with the reason
+and does not count as actionable. The report lists it separately.
+
 Exit codes: 0 no drift, 1 drift found (with --fail-on-drift), 2 audit could not run.
 """
 
@@ -40,6 +45,7 @@ import sys
 import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -182,16 +188,32 @@ NON_MODEL_LITERALS = frozenset(
 # Findings that represent something broken now. Candidate additions are excluded
 # on purpose: a nonzero MISSING is the normal state of a curated registry, so
 # gating CI on it would make the gate meaningless.
-ACTIONABLE_KINDS = ("deprecated", "stale", "alias_collision", "orphan_ref", "schema")
+ACTIONABLE_KINDS = ("deprecated", "stale", "override", "alias_collision", "orphan_ref", "schema")
+
+# Limits the server takes from the provider's catalog at startup, per config, so
+# the configured value is only the offline fallback. Mirrors the ``merge`` of each
+# source in providers/registries/. Gemini's output limit stays curated: its list
+# understates it. OpenAI and OpenCode Go state no limits at run time.
+RUNTIME_LIMITS: dict[str, tuple[str, ...]] = {
+    "openrouter_models.json": ("context_window", "max_output_tokens"),
+    "gemini_models.json": ("context_window",),
+}
+
+UNROUTED = "disabled and without aliases, so nothing routes to it"
+RUNTIME = "the server reads this limit from the provider's catalog at startup"
+
+# GitHub refuses an issue body of 65,536 characters or more.
+ISSUE_BODY_LIMIT = 60_000
 
 
 @dataclass
 class Finding:
-    kind: str  # deprecated | missing | stale | alias_collision | schema | orphan_ref
+    kind: str  # deprecated | missing | stale | override | alias_collision | schema | orphan_ref
     config_file: str
     model_name: str
     detail: str
     confidence: str = "confirmed"  # confirmed | review
+    handled: str = ""  # why nobody has to act on it; empty when someone does
     extra: dict[str, Any] = field(default_factory=dict)
 
 
@@ -529,6 +551,38 @@ def check_provider_references(filename: str, module: str, models: list[dict[str,
     return out
 
 
+def release_day(created: Any) -> str:
+    """A catalog's release stamp as a date; OpenRouter gives epoch seconds, models.dev a date."""
+    if isinstance(created, int) and created > 0:
+        return datetime.fromtimestamp(created, tz=timezone.utc).date().isoformat()
+    return str(created or "unknown")
+
+
+def is_unrouted(model: dict[str, Any]) -> bool:
+    """A configured entry auto mode skips and no alias reaches."""
+    return model.get("enabled_by_default") is False and not model.get("aliases")
+
+
+def check_temperature(filename: str, model: dict[str, Any], facts: dict[str, Any]) -> Finding | None:
+    """A hand-written temperature setting that contradicts the provider's parameter list.
+
+    The hand-written value wins at run time, so nothing else corrects it.
+    """
+    params = facts.get("supported_parameters") or []
+    stated = model.get("supports_temperature")
+    if not params or not isinstance(stated, bool) or stated == ("temperature" in params):
+        return None
+    return Finding(
+        "override",
+        filename,
+        model["model_name"],
+        f"supports_temperature: configured {str(stated).lower()}, and it wins over the catalog's {str(not stated).lower()}",
+        "confirmed",
+        UNROUTED if is_unrouted(model) else "",
+        {"field": "supports_temperature", "configured": stated, "catalog": not stated},
+    )
+
+
 def audit_target(target: Target, catalogs: dict[str, Any], top_n: int) -> tuple[list[Finding], dict[str, Any]]:
     path = CONF_DIR / target.filename
     models, err = read_config(path)
@@ -567,6 +621,7 @@ def audit_target(target: Target, catalogs: dict[str, Any], top_n: int) -> tuple[
         if not name:
             continue
         facts = live.get(name) or live.get(name.split(":", 1)[0])
+        unrouted = UNROUTED if is_unrouted(m) else ""
         if facts is None:
             findings.append(
                 Finding(
@@ -575,6 +630,7 @@ def audit_target(target: Target, catalogs: dict[str, Any], top_n: int) -> tuple[
                     name,
                     f"absent from the {source} catalog",
                     confidence,
+                    unrouted,
                     {"aliases": m.get("aliases", [])},
                 )
             )
@@ -587,6 +643,7 @@ def audit_target(target: Target, catalogs: dict[str, Any], top_n: int) -> tuple[
                     name,
                     f"catalog sets expiration_date={facts['expiration_date']}",
                     "confirmed",
+                    unrouted,
                     {"aliases": m.get("aliases", []), "expires": facts["expiration_date"]},
                 )
             )
@@ -598,9 +655,12 @@ def audit_target(target: Target, catalogs: dict[str, Any], top_n: int) -> tuple[
                     name,
                     "catalog sets status=deprecated",
                     "review",
+                    unrouted,
                     {"aliases": m.get("aliases", [])},
                 )
             )
+        if target.source == "openrouter" and (override := check_temperature(target.filename, m, facts)):
+            findings.append(override)
         for cfg_field in ("context_window", "max_output_tokens"):
             have, want = m.get(cfg_field), facts.get(cfg_field)
             if not (isinstance(want, int) and isinstance(have, int) and want > 0 and have != want):
@@ -617,6 +677,7 @@ def audit_target(target: Target, catalogs: dict[str, Any], top_n: int) -> tuple[
                     name,
                     f"{cfg_field}: configured {have:,} vs catalog {want:,}",
                     confidence,
+                    RUNTIME if cfg_field in RUNTIME_LIMITS.get(target.filename, ()) else unrouted,
                     {"field": cfg_field, "configured": have, "catalog": want},
                 )
             )
@@ -630,9 +691,9 @@ def audit_target(target: Target, catalogs: dict[str, Any], top_n: int) -> tuple[
                 "missing",
                 target.filename,
                 facts["id"],
-                f"live in catalog (released/created {facts.get('created')}), not configured",
+                f"live in catalog since {release_day(facts.get('created'))}, not configured",
                 "review",
-                {
+                extra={
                     "context_window": facts.get("context_window"),
                     "max_output_tokens": facts.get("max_output_tokens"),
                     "released": facts.get("created"),
@@ -644,7 +705,32 @@ def audit_target(target: Target, catalogs: dict[str, Any], top_n: int) -> tuple[
     return findings, meta
 
 
-def emit_text(results: list[tuple[Target, list[Finding], dict[str, Any]]]) -> None:
+Results = list[tuple[Target, list[Finding], dict[str, Any]]]
+
+HEADINGS = (
+    ("deprecated", "DEPRECATED"),
+    ("stale", "STALE METADATA"),
+    ("override", "OVERRIDES THAT DISAGREE WITH THE CATALOG"),
+    ("alias_collision", "ALIAS COLLISIONS"),
+    ("orphan_ref", "STALE PROVIDER REFERENCES"),
+    ("schema", "SCHEMA"),
+    ("missing", "CANDIDATE ADDITIONS"),
+)
+
+
+def open_findings(results: Results, kind: str) -> list[Finding]:
+    return [f for _, fs, _ in results for f in fs if f.kind == kind and not f.handled]
+
+
+def handled_findings(results: Results) -> list[Finding]:
+    return [f for _, fs, _ in results for f in fs if f.handled]
+
+
+def actionable_count(results: Results) -> int:
+    return sum(len(open_findings(results, kind)) for kind in ACTIONABLE_KINDS)
+
+
+def emit_text(results: Results) -> None:
     print("=== COVERAGE ===")
     for target, _, meta in results:
         note = f" ({meta['reason']})" if meta.get("reason") else ""
@@ -654,32 +740,58 @@ def emit_text(results: list[tuple[Target, list[Finding], dict[str, Any]]]) -> No
             f"catalog={meta.get('catalog', 'n/a')} source={meta['source']}{note}{err}"
         )
 
-    for kind, heading in (
-        ("deprecated", "DEPRECATED"),
-        ("stale", "STALE METADATA"),
-        ("alias_collision", "ALIAS COLLISIONS"),
-        ("orphan_ref", "STALE PROVIDER REFERENCES"),
-        ("schema", "SCHEMA"),
-        ("missing", "CANDIDATE ADDITIONS"),
-    ):
-        rows = [f for _, fs, _ in results for f in fs if f.kind == kind]
+    for kind, heading in HEADINGS:
+        rows = open_findings(results, kind)
         print(f"\n=== {heading} ({len(rows)}) ===")
         for f in rows:
             mark = "" if f.confidence == "confirmed" else " [review]"
             print(f"{f.config_file}: {f.model_name} -- {f.detail}{mark}")
 
-    counts: dict[str, int] = dict.fromkeys(
-        ("deprecated", "stale", "alias_collision", "orphan_ref", "schema", "missing"), 0
-    )
-    for _, fs, _ in results:
-        for f in fs:
-            counts[f.kind] = counts.get(f.kind, 0) + 1
+    handled = handled_findings(results)
+    print(f"\n=== NO ACTION NEEDED ({len(handled)}) ===")
+    for f in handled:
+        print(f"{f.config_file}: {f.model_name} -- {f.detail} ({f.handled})")
+
     print("\n=== SUMMARY ===")
-    for k, v in counts.items():
-        print(f"{k.upper()}={v}")
-    actionable = sum(counts[k] for k in ACTIONABLE_KINDS)
+    for kind, _ in HEADINGS:
+        print(f"{kind.upper()}={len(open_findings(results, kind))}")
+    print(f"HANDLED={len(handled)}")
+    actionable = actionable_count(results)
     print(f"ACTIONABLE={actionable}")
     print(f"STATUS={'DRIFT' if actionable else 'CLEAN'}")
+
+
+def issue_body(results: Results, limit: int = ISSUE_BODY_LIMIT) -> str:
+    """The findings as Markdown for the standing issue, cut to fit ``limit``."""
+    lines = [
+        "Weekly audit of `conf/*_models.json` against the provider catalogs. The workflow rewrites this "
+        "text on every run and closes the issue when nothing is left to decide.",
+        "",
+        "To act on it, run the `model-registry-audit` skill, or `just models-audit` for the full report. "
+        "A **review** mark means the finding rests on models.dev, which is community-maintained: check "
+        "the provider's own documentation before removing anything.",
+    ]
+    for kind, heading in HEADINGS:
+        rows = open_findings(results, kind)
+        if not rows:
+            continue
+        lines += ["", f"## {heading.capitalize()} ({len(rows)})", ""]
+        for f in rows:
+            mark = "" if f.confidence == "confirmed" or kind == "missing" else " (**review**)"
+            lines.append(f"- `{f.model_name}` in `{f.config_file}`: {f.detail}{mark}")
+    handled = len(handled_findings(results))
+    footer = ["", f"{handled} more finding(s) need no action; the workflow run's summary lists them."]
+
+    note = "- and more; the workflow run's summary has the full list."
+    room = limit - len("\n".join([note, *footer])) - 1
+    kept: list[str] = []
+    for line in lines:
+        room -= len(line) + 1
+        if room < 0:
+            kept.append(note)
+            break
+        kept.append(line)
+    return "\n".join([*kept, *footer]) + "\n"
 
 
 def main() -> int:
@@ -693,6 +805,7 @@ def main() -> int:
         action="store_true",
         help="exit 1 when deprecated/stale/collision/schema findings exist (candidates alone never fail)",
     )
+    ap.add_argument("--issue-body", type=Path, help="also write the findings as Markdown for the standing issue here")
     ap.add_argument("--only", help="audit a single config file, e.g. openrouter_models.json")
     args = ap.parse_args()
 
@@ -710,6 +823,8 @@ def main() -> int:
 
     results = [(t, *audit_target(t, catalogs, args.top_n)) for t in targets]
 
+    if args.issue_body:
+        args.issue_body.write_text(issue_body(results))
     if args.json:
         print(
             json.dumps(
@@ -722,6 +837,7 @@ def main() -> int:
                             "model_name": f.model_name,
                             "detail": f.detail,
                             "confidence": f.confidence,
+                            "handled": f.handled,
                             **f.extra,
                         }
                         for _, fs, _ in results
@@ -736,8 +852,7 @@ def main() -> int:
 
     if any(meta.get("error") for _, _, meta in results):
         return 2
-    actionable = sum(1 for _, fs, _ in results for f in fs if f.kind in ACTIONABLE_KINDS)
-    return 1 if (args.fail_on_drift and actionable) else 0
+    return 1 if (args.fail_on_drift and actionable_count(results)) else 0
 
 
 if __name__ == "__main__":

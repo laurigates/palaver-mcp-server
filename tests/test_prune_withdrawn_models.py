@@ -119,7 +119,6 @@ class TestReferences:
     def test_excluded_files_do_not_count(self):
         tracked = {
             "conf/openrouter_models.json": '"v/gone"',
-            "docs/model-audit/latest-audit.txt": "v/gone",
             "CHANGELOG.md": "removed v/gone",
         }
         assert decided(prune.decide([finding("v/gone")], TODAY, endpoints({"v/gone": 0}), tracked)) == {"v/gone": True}

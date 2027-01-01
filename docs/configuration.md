@@ -249,21 +249,31 @@ OPENROUTER_MODELS_CONFIG_PATH=/path/to/openrouter_models.json
 CUSTOM_MODELS_CONFIG_PATH=/path/to/custom_models.json
 ```
 
-**OpenRouter catalog refresh ([ADR-0001](adr/0001-dynamic-model-registry.md)):**
+**Catalog refresh ([ADR-0001](adr/0001-dynamic-model-registry.md)):**
 ```env
-# On by default. Set to 0 to use only the bundled conf/openrouter_models.json.
+# On by default. Set to 0 to use only the bundled conf/*_models.json.
 PAL_DYNAMIC_REGISTRY=1
 ```
 
-When OpenRouter is configured, every server start fetches `https://openrouter.ai/api/v1/models` on a background thread and caches it at `<state dir>/registry-cache/openrouter_models.json`. Startup does not wait for it: the registry loads from that cache, or from the bundled file when there is no cache, and swaps to the fresh data when the fetch lands. A failed fetch keeps the previous data and logs a warning.
+Every server start fetches the model list of each configured provider below on a background thread and caches it under `<state dir>/registry-cache/`. Startup does not wait for it: the registry loads from that cache, or from the bundled file when there is no cache, and swaps to the fresh data when the fetch lands. A failed fetch keeps the previous data and logs a warning.
 
-- The catalog supplies `context_window`, `max_output_tokens`, `supports_images`, `supports_function_calling` and `supports_extended_thinking`. A missing or out-of-range catalog value keeps the bundled one, including the capability flags of a model whose catalog record lists no input modalities or supported parameters.
-- The bundled entry supplies everything else: aliases, `intelligence_score`, `allow_code_generation`, `enabled_by_default`, descriptions and temperature settings.
-- When a bundled entry sets neither `supports_temperature` nor `temperature_constraint` and the catalog does not list `temperature` among the model's supported parameters, the model is treated as rejecting temperature. A value written in the entry always wins. The output limit is still sent when it fits in the context window beside the input.
-- A bundled model the catalog no longer lists is disabled: it leaves auto mode and its aliases, a call by its full name fails with an error naming it as unavailable, and the log names it.
+| Provider | List | What it changes |
+|---|---|---|
+| OpenRouter | `https://openrouter.ai/api/v1/models`, no key | Limits and capability flags; disables models it no longer lists; adds new ones |
+| Gemini | `https://generativelanguage.googleapis.com/v1beta/models` with your key | Context window and thinking support, and an output limit where the bundled entry has none; disables a model it listed before and no longer does; adds new ones |
+| OpenAI | `https://api.openai.com/v1/models` with your key | Disables a model from the day after its `shutdown_date` |
+| OpenCode Go | `https://opencode.ai/zen/go/v1/models` with your key | Disables models the gateway no longer lists |
+
+- The bundled entry supplies everything else: aliases, `intelligence_score`, `allow_code_generation`, `enabled_by_default`, descriptions and temperature settings. A missing or out-of-range catalog value keeps the bundled one, including the capability flags of a model whose catalog record does not state them.
+- A disabled model leaves auto mode and its aliases, and the log names it. On OpenRouter, Gemini and OpenAI a call by its full name fails with an error naming it as unavailable. OpenCode Go has kept serving delisted ids for a while, so there the full name still works.
 - A catalog model with no bundled entry is added disabled, callable by its full id only.
-- Setting `OPENROUTER_MODELS_CONFIG_PATH` pins that file as-is and turns the refresh off.
-- `listmodels` shows the source of the OpenRouter entries (live, cache with its age, bundled, or pinned).
+- OpenRouter: when a bundled entry sets neither `supports_temperature` nor `temperature_constraint` and the catalog does not list `temperature` among the model's supported parameters, the model is treated as rejecting temperature. A value written in the entry always wins. The output limit is still sent when it fits in the context window beside the input.
+- Setting a provider's `*_MODELS_CONFIG_PATH` pins that file as-is and turns its refresh off. `GEMINI_BASE_URL` turns the Gemini refresh off, because a custom endpoint has its own models.
+- `listmodels` shows the source of each provider's entries (live, cache with its age, bundled, or pinned).
+
+**Outbound proxy:**
+
+Requests to providers honour `HTTPS_PROXY`, `HTTP_PROXY`, `ALL_PROXY` (`socks5://` included) and `NO_PROXY`. A `CUSTOM_API_URL` on this machine or its network never goes through the proxy: `localhost`, a private IP address, a host name without a dot, or one ending in `.local` or `.internal`.
 
 **Conversation Settings:**
 ```env
@@ -274,6 +284,10 @@ CONVERSATION_TIMEOUT_HOURS=5
 
 # Maximum conversation turns (each exchange = 2 turns)
 MAX_CONVERSATION_TURNS=20
+
+# OpenAI models get a thread's earlier turns as separate messages, which is what
+# their prompt cache can reuse. Set to false to send the history inside one prompt.
+PAL_MESSAGE_HISTORY=true
 ```
 
 **Logging Configuration:**

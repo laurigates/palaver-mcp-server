@@ -10,7 +10,7 @@ if TYPE_CHECKING:
 from utils.session_context import get_session_id
 
 from .openai_compatible import OpenAICompatibleProvider
-from .registries.openai import OpenAIModelRegistry
+from .registries.openai import OPENAI_CATALOG, OpenAIModelRegistry
 from .registry_provider_mixin import RegistryBackedProviderMixin
 from .shared import ModelCapabilities, ProviderType
 
@@ -33,7 +33,8 @@ class OpenAIModelProvider(RegistryBackedProviderMixin, OpenAICompatibleProvider)
     OPTIONAL_ENV = ("OPENAI_MODELS_CONFIG_PATH",)
 
     REGISTRY_CLASS = OpenAIModelRegistry
-    #: Accepts ``history_messages`` (Stage D prototype, utils/message_history.py).
+    CATALOG_SOURCE = OPENAI_CATALOG
+    #: Accepts ``history_messages`` (utils/message_history.py).
     SUPPORTS_MESSAGE_HISTORY = True
     MODEL_CAPABILITIES: ClassVar[dict[str, ModelCapabilities]] = {}
 

@@ -13,6 +13,7 @@ from typing import Any
 from mcp.types import TextContent
 
 from providers.registries.custom import CustomEndpointModelRegistry
+from providers.registries.dynamic import CatalogBackedRegistry
 from providers.registries.openrouter import OpenRouterModelRegistry
 from tools.models import ToolModelCategory, ToolOutput
 from tools.shared.base_models import ToolRequest
@@ -181,6 +182,9 @@ class ListModelsTool(BaseTool):
 
             if is_configured:
                 output_lines.append("**Status**: Configured and available")
+                registry = getattr(provider_cls, "_registry", None)
+                if isinstance(registry, CatalogBackedRegistry):
+                    output_lines.append(f"**Registry source**: {registry.describe_source()}")
                 has_restrictions = bool(restriction_service and restriction_service.has_restrictions(provider_type))
 
                 if has_restrictions:

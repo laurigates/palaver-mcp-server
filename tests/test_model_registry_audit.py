@@ -629,3 +629,110 @@ class TestLoadGatewayCatalogs:
         (tmp_path / "opencode_go.json").write_text(json.dumps({"data": [{"id": "glm-5.3"}]}))
         assert audit.load_gateway_catalogs(tmp_path, offline=True) == {"opencode_go": {"data": [{"id": "glm-5.3"}]}}
         assert audit.load_gateway_catalogs(tmp_path / "empty", offline=True) == {}
+
+
+class TestHandledFindings:
+    """Drift the running server already corrects is reported, not counted (#250)."""
+
+    OPENROUTER = audit.TARGETS[0]
+    GEMINI = audit.TARGETS[1]
+
+    @staticmethod
+    def _model(**fields):
+        return {"model_name": "vendor/live-model", "context_window": 200_000, "max_output_tokens": 64_000, **fields}
+
+    def test_a_limit_read_at_startup_is_handled(self, conf_dir, catalogs):
+        conf_dir("openrouter_models.json", [self._model(context_window=1)])
+        findings, _ = audit.audit_target(self.OPENROUTER, catalogs, 0)
+        assert [f.handled for f in _kinds(findings, "stale")] == [audit.RUNTIME]
+
+    def test_gemini_output_limit_stays_actionable(self, conf_dir, catalogs):
+        conf_dir("gemini_models.json", [{"model_name": "gemini-test", "context_window": 1, "max_output_tokens": 1}])
+        findings, _ = audit.audit_target(self.GEMINI, catalogs, 0)
+        assert {f.extra["field"]: bool(f.handled) for f in _kinds(findings, "stale")} == {
+            "context_window": True,
+            "max_output_tokens": False,
+        }
+
+    @pytest.mark.parametrize(
+        ("fields", "handled"),
+        [
+            ({}, False),
+            ({"enabled_by_default": False}, True),
+            ({"enabled_by_default": False, "aliases": ["short"]}, False),
+        ],
+    )
+    def test_a_withdrawal_matters_only_where_something_routes(self, conf_dir, catalogs, fields, handled):
+        conf_dir("openrouter_models.json", [{"model_name": "vendor/gone", **fields}])
+        findings, _ = audit.audit_target(self.OPENROUTER, catalogs, 0)
+        assert [bool(f.handled) for f in _kinds(findings, "deprecated")] == [handled]
+
+    @pytest.mark.parametrize(
+        ("params", "stated", "found"),
+        [
+            (["tools"], True, True),
+            (["tools", "temperature"], False, True),
+            (["tools"], False, False),
+            (["tools"], None, False),
+            ([], True, False),
+        ],
+    )
+    def test_temperature_override_that_disagrees(self, conf_dir, catalogs, params, stated, found):
+        catalogs["openrouter"]["data"][0]["supported_parameters"] = params
+        conf_dir(
+            "openrouter_models.json", [self._model(**({} if stated is None else {"supports_temperature": stated}))]
+        )
+        findings, _ = audit.audit_target(self.OPENROUTER, catalogs, 0)
+        assert bool(_kinds(findings, "override")) is found
+
+
+class TestRuntimeLimitsMatchTheRegistry:
+    """``RUNTIME_LIMITS`` is a copy of what each catalog source overrides; run the real merge to pin it."""
+
+    CURATED = {"model_name": "m", "context_window": 1_000, "max_output_tokens": 100}
+
+    @staticmethod
+    def _overridden(source, record):
+        merged = source.merge([dict(TestRuntimeLimitsMatchTheRegistry.CURATED)], [record], {}).models[0]
+        return tuple(
+            f
+            for f in ("context_window", "max_output_tokens")
+            if merged[f] != TestRuntimeLimitsMatchTheRegistry.CURATED[f]
+        )
+
+    def test_each_source(self):
+        from providers.registries.gemini import GEMINI_CATALOG
+        from providers.registries.openai import OPENAI_CATALOG
+        from providers.registries.opencode_go import OPENCODE_GO_CATALOG
+        from providers.registries.openrouter import OPENROUTER_CATALOG
+
+        listed = {"id": "m", "context_length": 5_000, "top_provider": {"max_completion_tokens": 500}}
+        records = {
+            OPENROUTER_CATALOG: listed,
+            GEMINI_CATALOG: {"name": "models/m", "inputTokenLimit": 5_000, "outputTokenLimit": 500},
+            OPENAI_CATALOG: listed,
+            OPENCODE_GO_CATALOG: listed,
+        }
+        for source, record in records.items():
+            assert self._overridden(source, record) == audit.RUNTIME_LIMITS.get(source.filename, ()), source.filename
+
+
+class TestIssueBody:
+    @staticmethod
+    def _results(count, **fields):
+        findings = [audit.Finding("deprecated", "x.json", f"v/m{i}", "gone", **fields) for i in range(count)]
+        return [(audit.TARGETS[0], findings, {})]
+
+    def test_lists_open_findings_and_counts_handled_ones(self):
+        results = self._results(1)
+        results[0][1].append(audit.Finding("stale", "x.json", "v/fine", "old", handled="corrected"))
+        body = audit.issue_body(results)
+        assert "`v/m0` in `x.json`: gone" in body
+        assert "v/fine" not in body
+        assert "1 more finding(s) need no action" in body
+
+    def test_stays_under_the_limit(self):
+        body = audit.issue_body(self._results(5_000), limit=2_000)
+        assert len(body) <= 2_000
+        assert "and more" in body
+        assert body.rstrip().endswith("summary lists them.")

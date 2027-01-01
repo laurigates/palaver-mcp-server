@@ -345,7 +345,7 @@ class SimpleTool(BaseTool):
 
                 field_value = self.get_request_prompt(request)
                 if history_messages:
-                    # Stage D prototype: server.py put the earlier turns in
+                    # server.py put the earlier turns in
                     # _history_messages; the prompt holds only the new input.
                     prompt = await self.prepare_prompt(request)
                 elif CONVERSATION_HISTORY_MARKER in field_value:
@@ -488,6 +488,8 @@ class SimpleTool(BaseTool):
             logger.info(f"Received response from {provider.get_provider_type().value} API for {self.get_name()}")
             await progress.update(f"{self.get_name()} · {model_name} · {summarize_usage(model_response.usage)}")
 
+            from utils.message_history import message_history_enabled
+
             # Process the model's response
             if model_response.content:
                 raw_text = model_response.content
@@ -498,8 +500,6 @@ class SimpleTool(BaseTool):
                     "model_name": model_name,
                     "model_response": model_response,
                 }
-                from utils.message_history import message_history_enabled
-
                 if message_history_enabled(provider):
                     # Kept with the reply so the next request can replay it verbatim.
                     model_info["sent_prompt"] = prompt
@@ -553,6 +553,7 @@ class SimpleTool(BaseTool):
                                     thinking_mode=thinking_mode if supports_thinking else None,
                                     images=images if images else None,
                                     max_output_tokens=capabilities.get_effective_max_output_tokens(),
+                                    **({"history_messages": history_messages} if history_messages else {}),
                                 )
 
                             if retry_response.content:
@@ -566,6 +567,8 @@ class SimpleTool(BaseTool):
                                     "model_name": model_name,
                                     "model_response": retry_response,
                                 }
+                                if message_history_enabled(provider):
+                                    model_info["sent_prompt"] = retry_prompt
 
                                 # Parse the retry response
                                 tool_output = self._parse_response(raw_text, request, model_info, new_thread_id)
@@ -892,11 +895,13 @@ class SimpleTool(BaseTool):
         self._validate_token_limit(content_to_validate, "Content")
 
         # Add context files if provided (does not affect MCP boundary enforcement)
+        continuation_id = self.get_request_continuation_id(request)
         files = self.get_request_files(request)
+        files = [*files, *self.get_changed_history_files(continuation_id, files)]
         if files:
             file_content, processed_files = self._prepare_file_content_for_prompt(
                 files,
-                self.get_request_continuation_id(request),
+                continuation_id,
                 "Context files",
                 model_context=getattr(self, "_model_context", None),
             )

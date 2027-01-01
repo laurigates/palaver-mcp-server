@@ -26,6 +26,7 @@ from providers.shared import ProviderType
 from utils import estimate_tokens
 from utils.conversation_memory import (
     ConversationTurn,
+    ThreadContext,
     get_conversation_file_list,
     get_history_embedded_files,
     get_thread,
@@ -744,10 +745,10 @@ class BaseTool(ABC):
             # Thread not found, no files embedded
             return []
 
-        if (getattr(self, "_current_arguments", None) or {}).get("_history_messages"):
-            # Stage D prototype: earlier turns' files are in the user messages they
-            # were sent with; the request being answered (the last turn) embeds its own.
-            return list(dict.fromkeys(f for turn in thread_context.turns[:-1] for f in turn.files or []))
+        if self._history_messages():
+            # Earlier turns' files are in the user messages they were sent with. One
+            # that changed since is not embedded: the model holds the old version.
+            return [f for f in self._thread_files(thread_context) if self._sent_file_state(f) == "current"]
 
         # A listed file the history's budget left out is not embedded: count
         # only what the history built for this model holds, so the tool embeds
@@ -759,6 +760,40 @@ class BaseTool(ABC):
             embedded_files = get_conversation_file_list(thread_context)
         logger.debug(f"[FILES] {self.name}: Found {len(embedded_files)} embedded files")
         return embedded_files
+
+    def _history_messages(self) -> list[dict[str, str]]:
+        """The earlier turns this request replays as messages; empty with the rendered history."""
+        return (getattr(self, "_current_arguments", None) or {}).get("_history_messages") or []
+
+    @staticmethod
+    def _thread_files(thread_context: ThreadContext) -> list[str]:
+        """Every file the thread's turns attached, directories expanded, in first-use order."""
+        return list(dict.fromkeys(expand_directories([f for turn in thread_context.turns for f in turn.files or []])))
+
+    def _sent_file_state(self, path: str) -> str:
+        """Whether the replayed messages hold ``path`` as it is on disk now (``sent_file_state``)."""
+        from utils.message_history import sent_file_state
+
+        block, _ = read_file_content(path, include_line_numbers=self.wants_line_numbers_by_default())
+        return sent_file_state(self._history_messages(), path, block)
+
+    def get_changed_history_files(self, continuation_id: str | None, requested_files: list[str]) -> list[str]:
+        """Files earlier messages sent in an older version, beyond ``requested_files``.
+
+        The rendered history shows every file as it is on disk; replayed messages
+        cannot, so the caller sends these again. Deleted files are left alone.
+        """
+        if not continuation_id or not self._history_messages():
+            return []
+        thread_context = get_thread(continuation_id)
+        if not thread_context:
+            return []
+        requested = set(expand_directories(requested_files))
+        return [
+            f
+            for f in self._thread_files(thread_context)
+            if f not in requested and os.path.isfile(f) and self._sent_file_state(f) == "changed"
+        ]
 
     def filter_new_files(self, requested_files: list[str], continuation_id: str | None) -> list[str]:
         """
@@ -1088,6 +1123,18 @@ class BaseTool(ABC):
                     reserve_tokens=reserve_tokens,
                     include_line_numbers=self.wants_line_numbers_by_default(),
                 )
+                if self._history_messages():
+                    changed = [
+                        f
+                        for f in expanded_files
+                        if f"--- BEGIN FILE: {f} ---" in file_content and self._sent_file_state(f) == "changed"
+                    ]
+                    if changed:
+                        content_parts.append(
+                            "--- NOTE: Changed since it was last sent; the version below replaces the earlier one ---\n"
+                            + "\n".join(f"  - {f}" for f in changed)
+                            + "\n--- END NOTE ---\n"
+                        )
                 # Note: No need to validate against MCP_PROMPT_SIZE_LIMIT here
                 # read_files already handles token-aware truncation based on model's capabilities
                 content_parts.append(file_content)

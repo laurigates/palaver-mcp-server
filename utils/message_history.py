@@ -1,4 +1,4 @@
-"""Stage D prototype: send a thread's history as role messages (#197, #260).
+"""Send a thread's history as role messages (prompt-caching Stage D, #197).
 
 GPT-5.6+ caches the whole previous request and reuses it only when the next
 request starts with it, message for message: changing or extending the last
@@ -9,19 +9,23 @@ models never read their cache and pay the write premium on every call.
 
 Here each turn's user message is kept exactly as it was sent (``sent_prompt`` on
 the reply's ``model_metadata``) and replayed, followed by the reply, so request
-j+1 is request j plus two messages. Behind ``PAL_MESSAGE_HISTORY=true`` and only
-for providers that declare ``SUPPORTS_MESSAGE_HISTORY``; anything this cannot
-replay (a reply without its sent prompt, a cross-tool or chained thread) falls
-back to the rendered history.
+j+1 is request j plus two messages. On for providers that declare
+``SUPPORTS_MESSAGE_HISTORY`` unless ``PAL_MESSAGE_HISTORY=false``; anything this
+cannot replay (a reply without its sent prompt, a cross-tool or chained thread)
+falls back to the rendered history.
+
+The rendered history reads files from disk on every request. A replayed message
+keeps the version it was sent with, so a file that changed since is sent again
+with the new input (:func:`sent_file_state`).
 """
 
 from __future__ import annotations
 
-import os
 from collections.abc import Callable
-from typing import Any
+from typing import Any, Literal
 
 from utils.conversation_memory import ThreadContext, _compaction_start
+from utils.env import get_env
 
 MESSAGE_HISTORY_ENV = "PAL_MESSAGE_HISTORY"
 #: model_metadata key holding the user message exactly as it was sent for that reply.
@@ -29,7 +33,7 @@ SENT_PROMPT_KEY = "sent_prompt"
 
 
 def message_history_enabled(provider: Any) -> bool:
-    if os.environ.get(MESSAGE_HISTORY_ENV, "").strip().lower() not in {"1", "true", "yes", "on"}:
+    if (get_env(MESSAGE_HISTORY_ENV) or "").strip().lower() in {"0", "false", "no", "off"}:
         return False
     return bool(getattr(provider, "SUPPORTS_MESSAGE_HISTORY", False))
 
@@ -50,6 +54,8 @@ def build_history_messages(
     compacted away by ``_compaction_start``, the same replayed rule the rendered
     history uses (#195, #283). An exchange (sent prompt plus reply) is dropped
     whole, and between compactions each request still extends the previous one.
+    A budget that holds no exchange at all falls back too: the rendered history
+    can still show the reply without the files.
     """
     if context.parent_thread_id:
         return None
@@ -70,4 +76,20 @@ def build_history_messages(
         for i in range(0, len(messages), 2)
     ]
     start = _compaction_start(exchange_tokens, history_budget)
-    return messages[2 * start :]
+    return messages[2 * start :] or None
+
+
+def sent_file_state(messages: list[dict[str, str]], path: str, block: str) -> Literal["absent", "current", "changed"]:
+    """How the replayed messages hold ``path``, whose content now formats as ``block``.
+
+    Read from the messages themselves, so a file whose exchange was compacted
+    away, or that never fitted its request, counts as absent.
+    """
+    header = f"--- BEGIN FILE: {path} ---\n"
+    for message in reversed(messages):
+        if message["role"] != "user":
+            continue
+        at = message["content"].rfind(header)
+        if at >= 0:
+            return "current" if message["content"].startswith(block.strip("\n"), at) else "changed"
+    return "absent"

@@ -27,8 +27,8 @@ The 2026-11-16 refresh (#236, #238) showed how reliable each candidate source is
 | Source | Covers | Reliability observed |
 |---|---|---|
 | OpenRouter `/api/v1/models` | OpenRouter slugs | Authoritative: it is the serving list. `top_provider.max_completion_tokens` changes from week to week (#234), which is a reason to read it live, not a defect |
-| Gemini `models.list` | Gemini direct | Returns `inputTokenLimit`, `outputTokenLimit`, `thinking`, `maxTemperature` (Gemini API reference). Image and tool support are not returned. Not yet exercised with a key |
-| OpenAI `/v1/models` | OpenAI direct | Returns `id`, `created`, `owned_by`, `shutdown_date`, and no token limits (developers.openai.com API reference) |
+| Gemini `models.list` | Gemini direct | Returns `inputTokenLimit`, `outputTokenLimit`, `thinking`, `maxTemperature` (Gemini API reference). Image and tool support are not returned. `thinking` is present only when true (2026-12-29, 75 models). `outputTokenLimit` is not always the ceiling: 32,768 for `gemini-4-argon`, where Google documents 65,536, so it only fills a blank |
+| OpenAI `/v1/models` | OpenAI direct | Returns `id`, `created`, `owned_by`, `shutdown_date`, and no token limits (developers.openai.com API reference). A model leaves the list once it is shut down: on 2026-12-29 the ones shut down on 2026-12-11 were gone, and every date still listed was in the future |
 | OpenCode Go gateway `/v1/models` | OpenCode Go | Authoritative for the curated id list. Delisted ids have kept routing for a while (`tests/test_opencode_go_provider.py`), so a missing id is a strong but not conclusive signal |
 | models.dev | Gemini, OpenAI, xAI, OpenCode Go | Wrong on 2026-11-16 for `gemini-4-argon`'s output limit (32,768 against Google's documented 65,536), both deep-research context windows (131,072 against 1,048,576), and two OpenCode Go ids the gateway answers with 410 |
 | xAI list endpoint | xAI direct | Fields not verified. The fetched API reference pages document only the Responses endpoints |
@@ -43,8 +43,8 @@ The 2026-11-16 refresh (#236, #238) showed how reliable each candidate source is
    |---|---|---|
    | OpenRouter | Catalog (keyless) | Yes |
    | Gemini | `models.list` with key | Yes, for ids that `models.list` returned before |
-   | OpenAI | `/v1/models` for `shutdown_date` only. Limits stay in the overlay | No. Disable after `shutdown_date` passes |
-   | OpenCode Go | Gateway `/v1/models` ids only | No. Disable, and report to the audit (#235) |
+   | OpenAI | `/v1/models` for `shutdown_date` only. Limits stay in the overlay | No. Disable after `shutdown_date` passes. The date is kept in the cache, because the model then leaves the list |
+   | OpenCode Go | Gateway `/v1/models` ids only | No. Disable without refusing calls by name, and report to the audit (#235) |
    | xAI, DIAL, Azure, Custom | None. Static file as today | — |
 
    models.dev stays an input to the weekly audit.
@@ -59,7 +59,7 @@ The 2026-11-16 refresh (#236, #238) showed how reliable each candidate source is
 
 7. **A withdrawn curated model is disabled, not deleted.** When an authoritative source drops a model that has an overlay entry, the effective entry gets `enabled_by_default: false`, and a call by name fails with an "unavailable" error that names the model. The overlay entry stays until a person removes it.
 
-8. **The weekly audit opens an issue instead of a PR.** With facts coming from catalogs, its remaining output is curation work. That needs no committed report, and an issue avoids the branch-push path that failed in #233.
+8. **The weekly audit opens an issue instead of a PR.** With facts coming from catalogs, its remaining output is curation work. That needs no committed report, and an issue avoids the branch-push path that failed in #233. Drift the catalog corrects at run time is reported as needing no action, and a hand-written temperature setting that contradicts the catalog is flagged.
 
 ## Consequences
 

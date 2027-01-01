@@ -73,6 +73,8 @@ The facts PAL sends to providers reflect the provider's catalog as of the last s
 | 3 | OpenAI | `/v1/models` `shutdown_date` only. It carries no limits, so limits stay curated | Phase 1 machinery |
 | 4 | OpenCode Go | Gateway `/v1/models` id list (needs `OPENCODE_API_KEY`) | #235 |
 
+Phase 1 shipped in 13.3.x. Phases 2 to 4 follow it on the same machinery (`providers/registries/dynamic.py`).
+
 ## Decisions
 
 Lauri answered the draft's open questions on 2026-11-17:
@@ -82,4 +84,4 @@ Lauri answered the draft's open questions on 2026-11-17:
 | Default on or off | **On by default.** `PAL_DYNAMIC_REGISTRY=0` turns it off (requirement 7) |
 | Cache time-to-live | **Refresh in the background on every startup.** The cache is only a fallback until that fetch lands, and for offline starts (requirement 4) |
 | Withdrawn curated models | **Disable them.** They leave auto mode, calls by name fail with a clear "unavailable" error, and the audit reports them (requirement 6) |
-| Weekly audit output | **An issue, not a PR.** Once facts are dynamic, only curation work remains, and that needs no PR |
+| Weekly audit output | **An issue, not a PR.** Once facts are dynamic, only curation work remains, and that needs no PR. Done 2026-12-29: one standing issue, `Model registry drift` |

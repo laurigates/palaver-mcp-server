@@ -1,4 +1,4 @@
-"""Stage D prototype: history as role messages, appended request by request (#197, #260).
+"""Stage D: history as role messages, appended request by request (#197, #260).
 
 GPT-5.6+ caches only the whole previous request as a prefix, cut at a message
 boundary: a probe on gpt-6-luna (2026-11-28) read 0 when the last message changed
@@ -18,7 +18,7 @@ import pytest
 
 from providers.openai import OpenAIModelProvider
 from utils.conversation_memory import ConversationTurn, ThreadContext
-from utils.message_history import SENT_PROMPT_KEY, build_history_messages, message_history_enabled
+from utils.message_history import SENT_PROMPT_KEY, build_history_messages, message_history_enabled, sent_file_state
 
 NOW = datetime.now(timezone.utc).isoformat()
 
@@ -129,21 +129,47 @@ class TestCompaction:
         assert next_request[: len(after_compaction)] == after_compaction
         assert len(next_request) == len(after_compaction) + 2
 
-    def test_a_single_exchange_over_budget_is_dropped(self):
+    def test_falls_back_when_the_budget_holds_no_exchange(self):
+        # An empty list would read as "no history" and drop the reply silently.
         messages = build_history_messages(
             self._thread(1, size=80), tool_name="chat", history_budget=100, estimate_tokens=self._length
         )
-        assert messages == []
+        assert messages is None
+
+
+class TestSentFileState:
+    BLOCK = "\n--- BEGIN FILE: /a.py ---\nnew\n--- END FILE: /a.py ---\n"
+    OLD = BLOCK.replace("new", "old")
+
+    @staticmethod
+    def _user(text):
+        return {"role": "user", "content": f"q\n{text}\nrest"}
+
+    def test_absent_when_no_message_holds_it(self):
+        assert sent_file_state([self._user("no file")], "/a.py", self.BLOCK) == "absent"
+
+    def test_a_reply_quoting_the_file_does_not_count(self):
+        messages = [self._user("no file"), {"role": "assistant", "content": self.BLOCK}]
+        assert sent_file_state(messages, "/a.py", self.BLOCK) == "absent"
+
+    def test_current_when_the_latest_version_matches(self):
+        messages = [self._user(self.OLD), self._user(self.BLOCK)]
+        assert sent_file_state(messages, "/a.py", self.BLOCK) == "current"
+
+    def test_changed_when_reverted_to_an_earlier_version(self):
+        messages = [self._user(self.BLOCK), self._user(self.OLD)]
+        assert sent_file_state(messages, "/a.py", self.BLOCK) == "changed"
 
 
 class TestEnabled:
-    def test_off_by_default(self, monkeypatch):
+    def test_on_by_default(self, monkeypatch):
         monkeypatch.delenv("PAL_MESSAGE_HISTORY", raising=False)
-        assert not message_history_enabled(OpenAIModelProvider("k"))
-
-    def test_on_for_a_provider_that_supports_it(self, monkeypatch):
-        monkeypatch.setenv("PAL_MESSAGE_HISTORY", "true")
         assert message_history_enabled(OpenAIModelProvider("k"))
+
+    @pytest.mark.parametrize("value", ["false", "0", "no", "OFF"])
+    def test_can_be_turned_off(self, monkeypatch, value):
+        monkeypatch.setenv("PAL_MESSAGE_HISTORY", value)
+        assert not message_history_enabled(OpenAIModelProvider("k"))
 
     def test_off_for_a_provider_that_does_not(self, monkeypatch):
         from providers.gemini import GeminiModelProvider

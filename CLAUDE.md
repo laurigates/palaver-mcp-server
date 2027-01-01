@@ -55,7 +55,7 @@ Simulator options: `--list-tests`, `--individual <name>`, `--verbose`. After cod
 
 `conf/*_models.json` drifts from provider catalogs silently. `just models-audit` diffs it against OpenRouter's live list and models.dev; the `model-registry-audit` skill covers acting on the findings.
 
-The weekly `model-registry-audit.yml` acts on one class of finding itself: `scripts/prune_withdrawn_models.py` removes OpenRouter models whose withdrawal is proven (endpoints API 404 or zero endpoints, or a past `expiration_date`) and that no other tracked file names, and the resulting `fix(models)` PR auto-merges when the required checks pass. A referenced model, a future expiration or any models.dev finding stays in the report PR for a human.
+The server lays the provider's own catalog over these files at startup, so the audit counts only what that does not correct: findings under `NO ACTION NEEDED` are listed, not actionable. The weekly `model-registry-audit.yml` keeps one issue, `Model registry drift`, with the rest and closes it when nothing is left. It acts on one class of finding itself: `scripts/prune_withdrawn_models.py` removes OpenRouter models whose withdrawal is proven (endpoints API 404 or zero endpoints, or a past `expiration_date`) and that no other tracked file names, and the resulting `fix(models)` PR auto-merges when the required checks pass. A referenced model, a future expiration or any models.dev finding stays in the issue for a human.
 
 ## Tool surface
 
